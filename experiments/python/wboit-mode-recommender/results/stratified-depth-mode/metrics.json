@@ -1,0 +1,143 @@
+{
+  "target": "depth_mode",
+  "row_count": 544,
+  "features": [
+    "preset_type",
+    "category",
+    "color_family",
+    "brightness",
+    "color_status",
+    "color_r",
+    "color_g",
+    "color_b",
+    "color_source_count",
+    "default_color_count"
+  ],
+  "excluded_leakage_columns": [
+    "depth_formula",
+    "depth_mode",
+    "k_depth",
+    "mode_pair"
+  ],
+  "class_counts": {
+    "0": 261,
+    "1": 283
+  },
+  "split": {
+    "strategy": "stratified",
+    "train_rows": 435,
+    "test_rows": 109,
+    "test_size": 0.2,
+    "random_state": 42,
+    "stratified_by": "depth_mode"
+  },
+  "dummy_test": {
+    "accuracy": 0.5229357798165137,
+    "balanced_accuracy": 0.5,
+    "f1_macro": 0.3433734939759036,
+    "roc_auc": 0.5,
+    "confusion_matrix": [
+      [
+        0,
+        52
+      ],
+      [
+        0,
+        57
+      ]
+    ],
+    "classification_report": {
+      "0": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 52.0
+      },
+      "1": {
+        "precision": 0.5229357798165137,
+        "recall": 1.0,
+        "f1-score": 0.6867469879518072,
+        "support": 57.0
+      },
+      "accuracy": 0.5229357798165137,
+      "macro avg": {
+        "precision": 0.26146788990825687,
+        "recall": 0.5,
+        "f1-score": 0.3433734939759036,
+        "support": 109.0
+      },
+      "weighted avg": {
+        "precision": 0.2734618298123053,
+        "recall": 0.5229357798165137,
+        "f1-score": 0.3591245716812203,
+        "support": 109.0
+      }
+    }
+  },
+  "logistic_test": {
+    "accuracy": 0.6146788990825688,
+    "balanced_accuracy": 0.6130229419703104,
+    "f1_macro": 0.6130831643002028,
+    "roc_auc": 0.6551956815114709,
+    "confusion_matrix": [
+      [
+        30,
+        22
+      ],
+      [
+        20,
+        37
+      ]
+    ],
+    "classification_report": {
+      "0": {
+        "precision": 0.6,
+        "recall": 0.5769230769230769,
+        "f1-score": 0.5882352941176471,
+        "support": 52.0
+      },
+      "1": {
+        "precision": 0.6271186440677966,
+        "recall": 0.6491228070175439,
+        "f1-score": 0.6379310344827587,
+        "support": 57.0
+      },
+      "accuracy": 0.6146788990825688,
+      "macro avg": {
+        "precision": 0.6135593220338983,
+        "recall": 0.6130229419703104,
+        "f1-score": 0.6130831643002028,
+        "support": 109.0
+      },
+      "weighted avg": {
+        "precision": 0.6141813092831596,
+        "recall": 0.6146788990825688,
+        "f1-score": 0.6142229748590357,
+        "support": 109.0
+      }
+    }
+  },
+  "logistic_cross_validation": {
+    "accuracy": {
+      "mean": 0.5448275862068966,
+      "std": 0.026808974229173763
+    },
+    "balanced_accuracy": {
+      "mean": 0.5438293861199481,
+      "std": 0.027317648316472844
+    },
+    "f1_macro": {
+      "mean": 0.5423887596610633,
+      "std": 0.026078775193688532
+    },
+    "roc_auc": {
+      "mean": 0.6035510893411211,
+      "std": 0.06553637427537133
+    }
+  },
+  "limitations": [
+    "The model reproduces existing author choices, not visual quality.",
+    "The category column is a filename and metadata heuristic.",
+    "Related preset variants can appear in both train and test splits."
+  ]
+}

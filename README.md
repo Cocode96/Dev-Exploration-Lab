@@ -46,6 +46,7 @@ Question → Hypothesis → Reproducible Experiment → Measurement → Conclusi
 ### Experiment tooling
 
 - [Python benchmark runner](experiments/python/benchmark-runner/README.md), 반복 실행, 워밍업, CSV 기록을 위한 경량 측정 도구
+- [WB-OIT mode recommender baseline](experiments/python/wboit-mode-recommender/README.md), 기존 프리셋으로 Depth Weight 모드 선택을 재현하는 로지스틱 회귀 실험
 - [Q004 raw benchmark results](experiments/python/benchmark-runner/reports/q004-dll-architecture-comparison/raw_results.csv)
 - [DX11 Update break-even experiment](experiments/cpp/dx11-update-break-even/README.md), CPU 단일 스레드, 작업 스레드, Compute Shader 비교
 

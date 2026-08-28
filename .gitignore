@@ -2,5 +2,8 @@
 Thumbs.db
 .idea/
 .vscode/
+.venv/
+__pycache__/
+.pytest_cache/
 AGENTS.md
 experiments/cpp/windows/dll/q004-runtime-renderer-swap/build/
