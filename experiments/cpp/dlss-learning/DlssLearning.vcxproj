@@ -19,6 +19,7 @@
   <PropertyGroup>
     <OutDir>$(ProjectDir)x64\$(Configuration)\</OutDir><IntDir>$(OutDir)obj\</IntDir>
     <TargetName>DlssLearning</TargetName><NgxRoot>$(ProjectDir)external\DLSS</NgxRoot>
+    <ImGuiRoot>$(ProjectDir)..\dx11-wboit-benchmark\ThirdParty\imgui</ImGuiRoot>
     <NgxLibrary Condition="'$(Configuration)'=='Debug'">nvsdk_ngx_d_dbg.lib</NgxLibrary>
     <NgxLibrary Condition="'$(Configuration)'=='Release'">nvsdk_ngx_d.lib</NgxLibrary>
   </PropertyGroup>
@@ -27,17 +28,24 @@
       <WarningLevel>Level4</WarningLevel><SDLCheck>true</SDLCheck><ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard><AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
       <PreprocessorDefinitions>NOMINMAX;WIN32_LEAN_AND_MEAN;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>$(NgxRoot)\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(NgxRoot)\include;$(ImGuiRoot);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebugDLL</RuntimeLibrary>
       <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreadedDLL</RuntimeLibrary>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem><GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalLibraryDirectories>$(NgxRoot)\lib\Windows_x86_64\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>$(NgxLibrary);d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>$(NgxLibrary);d3d11.lib;dxgi.lib;d3dcompiler.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
-  <ItemGroup><ClCompile Include="main.cpp" /></ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="main.cpp" /><ClCompile Include="RenderTargetViewer.cpp" />
+    <ClInclude Include="RenderTargetViewer.h" /><ClInclude Include="define_render.h" />
+    <ClCompile Include="$(ImGuiRoot)\imgui.cpp" /><ClCompile Include="$(ImGuiRoot)\imgui_draw.cpp" />
+    <ClCompile Include="$(ImGuiRoot)\imgui_tables.cpp" /><ClCompile Include="$(ImGuiRoot)\imgui_widgets.cpp" />
+    <ClCompile Include="$(ImGuiRoot)\backends\imgui_impl_dx11.cpp" /><ClCompile Include="$(ImGuiRoot)\backends\imgui_impl_win32.cpp" />
+    <None Include="Scene.hlsl" />
+  </ItemGroup>
   <ItemGroup><None Include="README.md" /><None Include="Setup-Sdk.ps1" /><None Include="Run.ps1" /><None Include="Package.ps1" /></ItemGroup>
   <Target Name="CheckSdk" BeforeTargets="PrepareForBuild">
     <Error Condition="!Exists('$(NgxRoot)\lib\Windows_x86_64\rel\nvngx_dlss.dll')" Text="Run Setup-Sdk.ps1 before building." />
@@ -45,6 +53,8 @@
   <Target Name="CopyNgxRuntime" AfterTargets="Build">
     <Copy SourceFiles="$(NgxRoot)\lib\Windows_x86_64\rel\nvngx_dlss.dll" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
     <Copy SourceFiles="$(NgxRoot)\LICENSE.txt" DestinationFiles="$(OutDir)NVIDIA-DLSS-LICENSE.txt" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(ImGuiRoot)\LICENSE.txt" DestinationFiles="$(OutDir)Dear-ImGui-LICENSE.txt" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(ProjectDir)Scene.hlsl" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
   </Target>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

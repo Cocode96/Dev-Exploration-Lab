@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="RenderTargetViewer"><UniqueIdentifier>{B30B828F-A954-4E0C-9D98-5A57C6CD4D85}</UniqueIdentifier></Filter>
+    <Filter Include="RenderConfig"><UniqueIdentifier>{B21C1205-57FB-44B4-A310-224177BE70EC}</UniqueIdentifier></Filter>
+    <Filter Include="Shader"><UniqueIdentifier>{A7508852-A6DC-4EF6-9A60-41EDEAE1C56C}</UniqueIdentifier></Filter>
+    <Filter Include="ThirdParty"><UniqueIdentifier>{4C827CD5-E6A0-4B4E-814F-C18A4A0F1CF3}</UniqueIdentifier></Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="main.cpp" />
+    <ClCompile Include="RenderTargetViewer.cpp"><Filter>RenderTargetViewer</Filter></ClCompile>
+    <ClCompile Include="$(ImGuiRoot)\imgui.cpp"><Filter>ThirdParty</Filter></ClCompile>
+    <ClCompile Include="$(ImGuiRoot)\imgui_draw.cpp"><Filter>ThirdParty</Filter></ClCompile>
+    <ClCompile Include="$(ImGuiRoot)\imgui_tables.cpp"><Filter>ThirdParty</Filter></ClCompile>
+    <ClCompile Include="$(ImGuiRoot)\imgui_widgets.cpp"><Filter>ThirdParty</Filter></ClCompile>
+    <ClCompile Include="$(ImGuiRoot)\backends\imgui_impl_dx11.cpp"><Filter>ThirdParty</Filter></ClCompile>
+    <ClCompile Include="$(ImGuiRoot)\backends\imgui_impl_win32.cpp"><Filter>ThirdParty</Filter></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="RenderTargetViewer.h"><Filter>RenderTargetViewer</Filter></ClInclude>
+    <ClInclude Include="define_render.h"><Filter>RenderConfig</Filter></ClInclude>
+    <None Include="Scene.hlsl"><Filter>Shader</Filter></None>
+  </ItemGroup>
+</Project>
