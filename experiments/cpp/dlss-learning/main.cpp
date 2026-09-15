@@ -1,4 +1,4 @@
-#include "Lesson.h"
+#include <nvsdk_ngx.h>
 
 #include <Windows.h>
 #include <d3d11.h>
@@ -19,10 +19,9 @@ void print_ngx_failure(const char* operation, NVSDK_NGX_Result result)
     cerr << operation << " failed: 0x" << hex << static_cast<unsigned int>(result) << dec << '\n';
 }
 
-int run_lesson()
+int run()
 {
-    // 환경 준비 코드. 이번 실습에서 수정할 곳은 Lesson.cpp 한 함수다.
-    cout << "DLSS Learning 0.1.0-scaffold\n";
+    cout << "DLSS Learning 0.1.1-scaffold\n";
     ComPtr<IDXGIFactory6> factory;
     if (FAILED(CreateDXGIFactory1(IID_PPV_ARGS(&factory))))
     {
@@ -87,7 +86,7 @@ int run_lesson()
     // ProjectID는 이 실험의 고유 식별자이며 NVIDIA가 발급하는 ApplicationID와 다르다.
     const auto init_result = NVSDK_NGX_D3D11_Init_with_ProjectID(
         "a8b9e375-5f79-4d9f-b0b5-2217e270ca64", NVSDK_NGX_ENGINE_TYPE_CUSTOM,
-        "0.1.0", log_directory.c_str(), device.Get(), &info);
+        "0.1.1", log_directory.c_str(), device.Get(), &info);
     if (NVSDK_NGX_FAILED(init_result))
     {
         print_ngx_failure("NGX initialization", init_result);
@@ -107,9 +106,11 @@ int run_lesson()
     {
         cout << "Capability parameters: OK\n";
         int available = 0;
-        const auto result = read_dlss_availability(parameters, available);
+        // TODO: SDK에서 DLSS 지원 여부를 읽어 available에 저장한다.
+        // 아래 임시 값을 실제 조회 호출로 교체한다.
+        const auto result = NVSDK_NGX_Result_FAIL_NotImplemented;
         if (result == NVSDK_NGX_Result_FAIL_NotImplemented)
-            cout << "TODO: implement read_dlss_availability in Lesson.cpp.\n";
+            cout << "TODO: query DLSS availability here in main.cpp.\n";
         else if (NVSDK_NGX_FAILED(result))
         {
             print_ngx_failure("Availability query", result);
@@ -140,7 +141,7 @@ int main()
 {
     try
     {
-        return run_lesson();
+        return run();
     }
     catch (const exception& error)
     {

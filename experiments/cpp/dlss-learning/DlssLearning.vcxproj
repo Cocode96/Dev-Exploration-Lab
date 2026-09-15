@@ -37,7 +37,7 @@
       <AdditionalDependencies>$(NgxLibrary);d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
-  <ItemGroup><ClCompile Include="main.cpp" /><ClCompile Include="Lesson.cpp" /><ClInclude Include="Lesson.h" /></ItemGroup>
+  <ItemGroup><ClCompile Include="main.cpp" /></ItemGroup>
   <ItemGroup><None Include="README.md" /><None Include="Setup-Sdk.ps1" /><None Include="Run.ps1" /><None Include="Package.ps1" /></ItemGroup>
   <Target Name="CheckSdk" BeforeTargets="PrepareForBuild">
     <Error Condition="!Exists('$(NgxRoot)\lib\Windows_x86_64\rel\nvngx_dlss.dll')" Text="Run Setup-Sdk.ps1 before building." />

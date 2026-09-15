@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 & (Join-Path $PSScriptRoot 'Run.ps1') -Configuration Release
-$packageName = 'DlssLearning-0.1.0-scaffold'
+$packageName = 'DlssLearning-0.1.1-scaffold'
 $packageRoot = Join-Path $PSScriptRoot 'packages'
 $packageDirectory = Join-Path $packageRoot $packageName
 New-Item -ItemType Directory -Force -Path $packageDirectory | Out-Null
