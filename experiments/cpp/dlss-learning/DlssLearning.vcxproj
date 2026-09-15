@@ -19,7 +19,8 @@
   <PropertyGroup>
     <OutDir>$(ProjectDir)x64\$(Configuration)\</OutDir><IntDir>$(OutDir)obj\</IntDir>
     <TargetName>DlssLearning</TargetName><NgxRoot>$(ProjectDir)external\DLSS</NgxRoot>
-    <ImGuiRoot>$(ProjectDir)..\dx11-wboit-benchmark\ThirdParty\imgui</ImGuiRoot>
+    <SharedUiRoot>$(ProjectDir)..\dx11-wboit-benchmark</SharedUiRoot>
+    <ImGuiRoot>$(SharedUiRoot)\ThirdParty\imgui</ImGuiRoot>
     <NgxLibrary Condition="'$(Configuration)'=='Debug'">nvsdk_ngx_d_dbg.lib</NgxLibrary>
     <NgxLibrary Condition="'$(Configuration)'=='Release'">nvsdk_ngx_d.lib</NgxLibrary>
   </PropertyGroup>
@@ -27,20 +28,32 @@
     <ClCompile>
       <WarningLevel>Level4</WarningLevel><SDLCheck>true</SDLCheck><ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard><AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
-      <PreprocessorDefinitions>NOMINMAX;WIN32_LEAN_AND_MEAN;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>$(NgxRoot)\include;$(ImGuiRoot);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>NOMINMAX;WIN32_LEAN_AND_MEAN;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)Client\Public;$(ProjectDir)Engine\Public;$(SharedUiRoot)\Engine\Public;$(NgxRoot)\include;$(ImGuiRoot);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebugDLL</RuntimeLibrary>
       <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreadedDLL</RuntimeLibrary>
     </ClCompile>
     <Link>
-      <SubSystem>Console</SubSystem><GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem><GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalLibraryDirectories>$(NgxRoot)\lib\Windows_x86_64\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>$(NgxLibrary);d3d11.lib;dxgi.lib;d3dcompiler.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="main.cpp" /><ClCompile Include="RenderTargetViewer.cpp" />
-    <ClInclude Include="RenderTargetViewer.h" /><ClInclude Include="define_render.h" />
+    <ClCompile Include="Client\Private\Client.cpp" />
+    <ClCompile Include="Client\Private\MainApp.cpp" />
+    <ClCompile Include="Client\Private\DlssDebugPanel.cpp" />
+    <ClCompile Include="Engine\Private\ApplicationContext.cpp" />
+    <ClCompile Include="Engine\Private\Renderer.cpp" />
+    <ClCompile Include="Engine\Private\DlssManager.cpp" />
+    <ClCompile Include="$(SharedUiRoot)\Engine\Private\DebugUiManager.cpp" />
+    <ClInclude Include="Client\Public\MainApp.h" />
+    <ClInclude Include="Client\Public\DlssDebugPanel.h" />
+    <ClInclude Include="Engine\Public\ApplicationContext.h" />
+    <ClInclude Include="Engine\Public\Renderer.h" />
+    <ClInclude Include="Engine\Public\DlssManager.h" />
+    <ClInclude Include="Engine\Public\define_render.h" />
+    <ClInclude Include="$(SharedUiRoot)\Engine\Public\DebugUiManager.h" />
     <ClCompile Include="$(ImGuiRoot)\imgui.cpp" /><ClCompile Include="$(ImGuiRoot)\imgui_draw.cpp" />
     <ClCompile Include="$(ImGuiRoot)\imgui_tables.cpp" /><ClCompile Include="$(ImGuiRoot)\imgui_widgets.cpp" />
     <ClCompile Include="$(ImGuiRoot)\backends\imgui_impl_dx11.cpp" /><ClCompile Include="$(ImGuiRoot)\backends\imgui_impl_win32.cpp" />

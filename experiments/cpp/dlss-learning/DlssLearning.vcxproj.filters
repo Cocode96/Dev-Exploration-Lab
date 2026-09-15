@@ -1,24 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Filter Include="RenderTargetViewer"><UniqueIdentifier>{B30B828F-A954-4E0C-9D98-5A57C6CD4D85}</UniqueIdentifier></Filter>
-    <Filter Include="RenderConfig"><UniqueIdentifier>{B21C1205-57FB-44B4-A310-224177BE70EC}</UniqueIdentifier></Filter>
-    <Filter Include="Shader"><UniqueIdentifier>{A7508852-A6DC-4EF6-9A60-41EDEAE1C56C}</UniqueIdentifier></Filter>
-    <Filter Include="ThirdParty"><UniqueIdentifier>{4C827CD5-E6A0-4B4E-814F-C18A4A0F1CF3}</UniqueIdentifier></Filter>
+    <Filter Include="Client" />
+    <Filter Include="Client\MainApp" />
+    <Filter Include="Client\DlssDebugPanel" />
+    <Filter Include="Engine" />
+    <Filter Include="Engine\ApplicationContext" />
+    <Filter Include="Engine\Renderer" />
+    <Filter Include="Engine\DlssManager" />
+    <Filter Include="Engine\DebugUiManager" />
+    <Filter Include="Engine\Definitions" />
+    <Filter Include="Shader" />
+    <Filter Include="ThirdParty" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="main.cpp" />
-    <ClCompile Include="RenderTargetViewer.cpp"><Filter>RenderTargetViewer</Filter></ClCompile>
+    <ClCompile Include="Client\Private\Client.cpp" />
+    <ClInclude Include="Client\Public\MainApp.h"><Filter>Client\MainApp</Filter></ClInclude>
+    <ClCompile Include="Client\Private\MainApp.cpp"><Filter>Client\MainApp</Filter></ClCompile>
+    <ClInclude Include="Client\Public\DlssDebugPanel.h"><Filter>Client\DlssDebugPanel</Filter></ClInclude>
+    <ClCompile Include="Client\Private\DlssDebugPanel.cpp"><Filter>Client\DlssDebugPanel</Filter></ClCompile>
+    <ClInclude Include="Engine\Public\ApplicationContext.h"><Filter>Engine\ApplicationContext</Filter></ClInclude>
+    <ClCompile Include="Engine\Private\ApplicationContext.cpp"><Filter>Engine\ApplicationContext</Filter></ClCompile>
+    <ClInclude Include="Engine\Public\Renderer.h"><Filter>Engine\Renderer</Filter></ClInclude>
+    <ClCompile Include="Engine\Private\Renderer.cpp"><Filter>Engine\Renderer</Filter></ClCompile>
+    <ClInclude Include="Engine\Public\DlssManager.h"><Filter>Engine\DlssManager</Filter></ClInclude>
+    <ClCompile Include="Engine\Private\DlssManager.cpp"><Filter>Engine\DlssManager</Filter></ClCompile>
+    <ClInclude Include="$(SharedUiRoot)\Engine\Public\DebugUiManager.h"><Filter>Engine\DebugUiManager</Filter></ClInclude>
+    <ClCompile Include="$(SharedUiRoot)\Engine\Private\DebugUiManager.cpp"><Filter>Engine\DebugUiManager</Filter></ClCompile>
+    <ClInclude Include="Engine\Public\define_render.h"><Filter>Engine\Definitions</Filter></ClInclude>
+    <None Include="Scene.hlsl"><Filter>Shader</Filter></None>
     <ClCompile Include="$(ImGuiRoot)\imgui.cpp"><Filter>ThirdParty</Filter></ClCompile>
     <ClCompile Include="$(ImGuiRoot)\imgui_draw.cpp"><Filter>ThirdParty</Filter></ClCompile>
     <ClCompile Include="$(ImGuiRoot)\imgui_tables.cpp"><Filter>ThirdParty</Filter></ClCompile>
     <ClCompile Include="$(ImGuiRoot)\imgui_widgets.cpp"><Filter>ThirdParty</Filter></ClCompile>
     <ClCompile Include="$(ImGuiRoot)\backends\imgui_impl_dx11.cpp"><Filter>ThirdParty</Filter></ClCompile>
     <ClCompile Include="$(ImGuiRoot)\backends\imgui_impl_win32.cpp"><Filter>ThirdParty</Filter></ClCompile>
-  </ItemGroup>
-  <ItemGroup>
-    <ClInclude Include="RenderTargetViewer.h"><Filter>RenderTargetViewer</Filter></ClInclude>
-    <ClInclude Include="define_render.h"><Filter>RenderConfig</Filter></ClInclude>
-    <None Include="Scene.hlsl"><Filter>Shader</Filter></None>
   </ItemGroup>
 </Project>

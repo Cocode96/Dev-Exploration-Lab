@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
-& (Join-Path $PSScriptRoot 'Run.ps1') -Configuration Release -SmokeTest
-$packageName = 'DlssLearning-0.2.0-scaffold'
+& (Join-Path $PSScriptRoot 'Run.ps1') -Configuration Release -BuildOnly
+$packageName = 'DlssLearning-0.3.0-source'
 $packageRoot = Join-Path $PSScriptRoot 'packages'
 $packageDirectory = Join-Path $packageRoot $packageName
 New-Item -ItemType Directory -Force -Path $packageDirectory | Out-Null
@@ -12,8 +12,7 @@ New-Item -ItemType Directory -Force -Path (Join-Path $packageDirectory 'Docs') |
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Docs/render-targets.png') -Destination (Join-Path $packageDirectory 'Docs') -Force
 @'
 @echo off
-"%~dp0DlssLearning.exe"
-pause
+start "" "%~dp0DlssLearning.exe"
 '@ | Set-Content -LiteralPath (Join-Path $packageDirectory 'START.cmd') -Encoding ascii
 $archive = Join-Path $packageRoot "$packageName.zip"
 Compress-Archive -LiteralPath $packageDirectory -DestinationPath $archive -Force
