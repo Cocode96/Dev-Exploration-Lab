@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Camera_EffectTool"><UniqueIdentifier>{1f9a57ab-f11f-4ba7-a712-4a8c1f83a80d}</UniqueIdentifier></Filter>
+    <Filter Include="Console_Tool"><UniqueIdentifier>{415f2bab-4d48-4006-b1ee-a201b76fe761}</UniqueIdentifier></Filter>
+    <Filter Include="EffectImageLibrary"><UniqueIdentifier>{3373ad5a-017a-4e0b-9686-c9f4766cbdcf}</UniqueIdentifier></Filter>
+    <Filter Include="EffectMeshEditor"><UniqueIdentifier>{b6d99ee6-9d96-447d-91e9-7f6ae357fee8}</UniqueIdentifier></Filter>
+    <Filter Include="EffectPresetObject"><UniqueIdentifier>{558eebf6-53f6-40eb-9a2b-3b92e74d99da}</UniqueIdentifier></Filter>
+    <Filter Include="EffectPresetSerializer"><UniqueIdentifier>{be31368b-d2c7-49eb-84af-d31f109d4ac1}</UniqueIdentifier></Filter>
+    <Filter Include="EffectToolApp"><UniqueIdentifier>{167f1979-bdf2-4aa5-97c3-40e34e815701}</UniqueIdentifier></Filter>
+    <Filter Include="EffectToolMain"><UniqueIdentifier>{def4c4f3-6ec7-4efe-b843-6eea3879d195}</UniqueIdentifier></Filter>
+    <Filter Include="Effect_Tool"><UniqueIdentifier>{6389a7fa-c212-4dd3-8a0e-4a5479134318}</UniqueIdentifier></Filter>
+    <Filter Include="ImGui_Manager"><UniqueIdentifier>{15e4b0d3-9216-4077-ac53-4721b4859bd2}</UniqueIdentifier></Filter>
+    <Filter Include="Json_Manager"><UniqueIdentifier>{ea62d0a2-b24c-414e-afc8-8f438b006041}</UniqueIdentifier></Filter>
+    <Filter Include="MeshEffect_Preview"><UniqueIdentifier>{4e2454d5-e832-443e-823f-39c0ca0e02c2}</UniqueIdentifier></Filter>
+    <Filter Include="PointParticle_Preview"><UniqueIdentifier>{00c56d8a-efd7-4ba9-96ab-7e65ccf08908}</UniqueIdentifier></Filter>
+    <Filter Include="QuadParticle_Preview"><UniqueIdentifier>{f6d2789e-d6a3-4301-b0d8-f50c1422201b}</UniqueIdentifier></Filter>
+    <Filter Include="Tool"><UniqueIdentifier>{232e13b8-ba2d-432f-a8ab-2005ca6507f8}</UniqueIdentifier></Filter>
+    <Filter Include="TrailParticle_Preview"><UniqueIdentifier>{3298bfd5-996e-4e2a-9fb8-d51c3cfd9144}</UniqueIdentifier></Filter>
+    <Filter Include="imgui"><UniqueIdentifier>{e2b7fcee-f0f9-498b-9ee2-b1ccc47e9e49}</UniqueIdentifier></Filter>
+    <Filter Include="imgui_draw"><UniqueIdentifier>{7631dd59-6d28-4882-b900-2742b759eb4c}</UniqueIdentifier></Filter>
+    <Filter Include="imgui_impl_dx11"><UniqueIdentifier>{583d6408-4298-41a7-bcdd-1f37ba2bcf8b}</UniqueIdentifier></Filter>
+    <Filter Include="imgui_impl_win32"><UniqueIdentifier>{89dfb8ea-4362-4a48-a6e7-e592a1e264f2}</UniqueIdentifier></Filter>
+    <Filter Include="imgui_tables"><UniqueIdentifier>{af90eeb7-7b57-4957-9d85-ffaef5d3dffd}</UniqueIdentifier></Filter>
+    <Filter Include="imgui_widgets"><UniqueIdentifier>{7ed886b3-a254-45c2-abc9-2897fccbc762}</UniqueIdentifier></Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\Private\Effect_Tool.cpp"><Filter>Effect_Tool</Filter></ClCompile>
+    <ClCompile Include="..\Private\EffectPresetSerializer.cpp"><Filter>EffectPresetSerializer</Filter></ClCompile>
+    <ClCompile Include="..\Private\EffectMeshEditor.cpp"><Filter>EffectMeshEditor</Filter></ClCompile>
+    <ClCompile Include="..\Private\EffectImageLibrary.cpp"><Filter>EffectImageLibrary</Filter></ClCompile>
+    <ClCompile Include="..\Private\EffectImageLibrary_Legacy.cpp"><Filter>EffectImageLibrary</Filter></ClCompile>
+    <ClCompile Include="..\Private\ImGui_Manager.cpp"><Filter>ImGui_Manager</Filter></ClCompile>
+    <ClCompile Include="..\Private\Console_Tool.cpp"><Filter>Console_Tool</Filter></ClCompile>
+    <ClCompile Include="..\Private\Tool.cpp"><Filter>Tool</Filter></ClCompile>
+    <ClCompile Include="..\Private\Json_Manager.cpp"><Filter>Json_Manager</Filter></ClCompile>
+    <ClCompile Include="..\Private\EffectPresetObject.cpp"><Filter>EffectPresetObject</Filter></ClCompile>
+    <ClCompile Include="..\Private\PointParticle_Preview.cpp"><Filter>PointParticle_Preview</Filter></ClCompile>
+    <ClCompile Include="..\Private\QuadParticle_Preview.cpp"><Filter>QuadParticle_Preview</Filter></ClCompile>
+    <ClCompile Include="..\Private\TrailParticle_Preview.cpp"><Filter>TrailParticle_Preview</Filter></ClCompile>
+    <ClCompile Include="..\Private\MeshEffect_Preview.cpp"><Filter>MeshEffect_Preview</Filter></ClCompile>
+    <ClCompile Include="..\Private\Camera_EffectTool.cpp"><Filter>Camera_EffectTool</Filter></ClCompile>
+    <ClCompile Include="$(MabinogiRoot)\Client\IMGUI\private\imgui.cpp"><Filter>imgui</Filter></ClCompile>
+    <ClCompile Include="$(MabinogiRoot)\Client\IMGUI\private\imgui_draw.cpp"><Filter>imgui_draw</Filter></ClCompile>
+    <ClCompile Include="$(MabinogiRoot)\Client\IMGUI\private\imgui_tables.cpp"><Filter>imgui_tables</Filter></ClCompile>
+    <ClCompile Include="$(MabinogiRoot)\Client\IMGUI\private\imgui_widgets.cpp"><Filter>imgui_widgets</Filter></ClCompile>
+    <ClCompile Include="$(MabinogiRoot)\Client\IMGUI\private\imgui_impl_dx11.cpp"><Filter>imgui_impl_dx11</Filter></ClCompile>
+    <ClCompile Include="$(MabinogiRoot)\Client\IMGUI\private\imgui_impl_win32.cpp"><Filter>imgui_impl_win32</Filter></ClCompile>
+    <ClCompile Include="..\Private\EffectToolApp.cpp"><Filter>EffectToolApp</Filter></ClCompile>
+    <ClCompile Include="..\Private\EffectToolMain.cpp"><Filter>EffectToolMain</Filter></ClCompile>
+    <ClInclude Include="..\Public\Effect_Tool.h"><Filter>Effect_Tool</Filter></ClInclude>
+    <ClInclude Include="..\Public\EffectPresetSerializer.h"><Filter>EffectPresetSerializer</Filter></ClInclude>
+    <ClInclude Include="..\Public\EffectMeshEditor.h"><Filter>EffectMeshEditor</Filter></ClInclude>
+    <ClInclude Include="..\Public\EffectImageLibrary.h"><Filter>EffectImageLibrary</Filter></ClInclude>
+    <ClInclude Include="..\Public\ImGui_Manager.h"><Filter>ImGui_Manager</Filter></ClInclude>
+    <ClInclude Include="..\Public\Console_Tool.h"><Filter>Console_Tool</Filter></ClInclude>
+    <ClInclude Include="..\Public\Tool.h"><Filter>Tool</Filter></ClInclude>
+    <ClInclude Include="..\Public\Json_Manager.h"><Filter>Json_Manager</Filter></ClInclude>
+    <ClInclude Include="..\Public\EffectPresetObject.h"><Filter>EffectPresetObject</Filter></ClInclude>
+    <ClInclude Include="..\Public\PointParticle_Preview.h"><Filter>PointParticle_Preview</Filter></ClInclude>
+    <ClInclude Include="..\Public\QuadParticle_Preview.h"><Filter>QuadParticle_Preview</Filter></ClInclude>
+    <ClInclude Include="..\Public\TrailParticle_Preview.h"><Filter>TrailParticle_Preview</Filter></ClInclude>
+    <ClInclude Include="..\Public\MeshEffect_Preview.h"><Filter>MeshEffect_Preview</Filter></ClInclude>
+    <ClInclude Include="..\Public\Camera_EffectTool.h"><Filter>Camera_EffectTool</Filter></ClInclude>
+    <ClInclude Include="..\Public\EffectToolApp.h"><Filter>EffectToolApp</Filter></ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="EffectToolLayout" />
+    <ClCompile Include="..\Private\EffectToolLayout.cpp"><Filter>EffectToolLayout</Filter></ClCompile>
+    <ClInclude Include="..\Public\EffectToolLayout.h"><Filter>EffectToolLayout</Filter></ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Support" />
+    <ClInclude Include="..\Public\Client_Defines.h"><Filter>Support</Filter></ClInclude>
+    <ClInclude Include="..\Public\Client_Enum.h"><Filter>Support</Filter></ClInclude>
+    <ClInclude Include="..\Public\Client_Struct.h"><Filter>Support</Filter></ClInclude>
+    <ClInclude Include="..\Public\Client_Util.h"><Filter>Support</Filter></ClInclude>
+    <ClInclude Include="..\Public\Effect_Tool_Helper.h"><Filter>Support</Filter></ClInclude>
+    <ClInclude Include="..\Public\Light_Tool.h"><Filter>Support</Filter></ClInclude>
+    <ClInclude Include="..\Public\RenderPass_Tool.h"><Filter>Support</Filter></ClInclude>
+    <ClInclude Include="..\Public\RenderTarget_Tool.h"><Filter>Support</Filter></ClInclude>
+    <ClInclude Include="..\build\define_version.h"><Filter>Support</Filter></ClInclude>
+    <Filter Include="ThirdParty" />
+    <ClInclude Include="..\ThirdParty\json\json.hpp"><Filter>ThirdParty</Filter></ClInclude>
+  </ItemGroup>
+</Project>

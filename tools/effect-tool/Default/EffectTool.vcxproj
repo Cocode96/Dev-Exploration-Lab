@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64"><Configuration>Debug</Configuration><Platform>x64</Platform></ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64"><Configuration>Release</Configuration><Platform>x64</Platform></ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals"><ProjectGuid>{6691728D-FC81-49CD-B76B-16BD043C3CB5}</ProjectGuid><RootNamespace>EffectTool</RootNamespace><WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion></PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration"><ConfigurationType>Application</ConfigurationType><PlatformToolset>v143</PlatformToolset><CharacterSet>Unicode</CharacterSet><UseDebugLibraries Condition="'$(Configuration)'=='Debug'">true</UseDebugLibraries><UseDebugLibraries Condition="'$(Configuration)'=='Release'">false</UseDebugLibraries></PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <Import Project="Mabinogi.local.props" Condition="Exists('Mabinogi.local.props')" />
+  <PropertyGroup><OutDir>$(ProjectDir)..\Bin\</OutDir><IntDir>$(ProjectDir)x64\$(Configuration)\</IntDir><TargetName>EffectTool</TargetName><LocalDebuggerWorkingDirectory>$(ProjectDir)</LocalDebuggerWorkingDirectory></PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile><WarningLevel>Level3</WarningLevel><MultiProcessorCompilation>true</MultiProcessorCompilation><LanguageStandard>stdcpp17</LanguageStandard><ConformanceMode>true</ConformanceMode><AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions><PreprocessorDefinitions>NOMINMAX;EFFECT_TOOL;TRACY_ENABLE;TRACY_IMPORTS;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions><AdditionalIncludeDirectories>..\Public;..\build;..\ThirdParty\json;$(MabinogiRoot)\Engine\Public;$(MabinogiRoot)\Engine\Public\tracy;$(MabinogiRoot)\Client\IMGUI\public;$(MabinogiRoot)\Client\IMGUI\private;$(MabinogiRoot)\Client\FMod;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories></ClCompile>
+    <Link><SubSystem>Windows</SubSystem><AdditionalLibraryDirectories>..\Bin;$(MabinogiRoot)\Engine\ThirdPartyLib;$(MabinogiRoot)\Engine\FMod;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories><AdditionalDependencies>Engine.lib;d3d11.lib;d3dcompiler.lib;dxgi.lib;dxguid.lib;dinput8.lib;ole32.lib;shell32.lib;shlwapi.lib;comdlg32.lib;%(AdditionalDependencies)</AdditionalDependencies><GenerateDebugInformation>true</GenerateDebugInformation></Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'"><ClCompile><Optimization>MaxSpeed</Optimization><RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary><PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions></ClCompile><Link><AdditionalDependencies>DirectXTK.lib;fmod_vc.lib;%(AdditionalDependencies)</AdditionalDependencies></Link></ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'"><ClCompile><Optimization>Disabled</Optimization><RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary><PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions></ClCompile><Link><AdditionalDependencies>DirectXTKd.lib;fmodL_vc.lib;%(AdditionalDependencies)</AdditionalDependencies></Link></ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="..\Private\Effect_Tool.cpp" />
+    <ClCompile Include="..\Private\EffectPresetSerializer.cpp" />
+    <ClCompile Include="..\Private\EffectMeshEditor.cpp" />
+    <ClCompile Include="..\Private\EffectImageLibrary.cpp" />
+    <ClCompile Include="..\Private\EffectImageLibrary_Legacy.cpp" />
+    <ClCompile Include="..\Private\ImGui_Manager.cpp" />
+    <ClCompile Include="..\Private\Console_Tool.cpp" />
+    <ClCompile Include="..\Private\Tool.cpp" />
+    <ClCompile Include="..\Private\Json_Manager.cpp" />
+    <ClCompile Include="..\Private\EffectPresetObject.cpp" />
+    <ClCompile Include="..\Private\PointParticle_Preview.cpp" />
+    <ClCompile Include="..\Private\QuadParticle_Preview.cpp" />
+    <ClCompile Include="..\Private\TrailParticle_Preview.cpp" />
+    <ClCompile Include="..\Private\MeshEffect_Preview.cpp" />
+    <ClCompile Include="..\Private\Camera_EffectTool.cpp" />
+    <ClCompile Include="$(MabinogiRoot)\Client\IMGUI\private\imgui.cpp" />
+    <ClCompile Include="$(MabinogiRoot)\Client\IMGUI\private\imgui_draw.cpp" />
+    <ClCompile Include="$(MabinogiRoot)\Client\IMGUI\private\imgui_tables.cpp" />
+    <ClCompile Include="$(MabinogiRoot)\Client\IMGUI\private\imgui_widgets.cpp" />
+    <ClCompile Include="$(MabinogiRoot)\Client\IMGUI\private\imgui_impl_dx11.cpp" />
+    <ClCompile Include="$(MabinogiRoot)\Client\IMGUI\private\imgui_impl_win32.cpp" />
+    <ClCompile Include="..\Private\EffectToolApp.cpp" />
+    <ClCompile Include="..\Private\EffectToolMain.cpp" />
+    <ClInclude Include="..\Public\Effect_Tool.h" />
+    <ClInclude Include="..\Public\EffectPresetSerializer.h" />
+    <ClInclude Include="..\Public\EffectMeshEditor.h" />
+    <ClInclude Include="..\Public\EffectImageLibrary.h" />
+    <ClInclude Include="..\Public\ImGui_Manager.h" />
+    <ClInclude Include="..\Public\Console_Tool.h" />
+    <ClInclude Include="..\Public\Tool.h" />
+    <ClInclude Include="..\Public\Json_Manager.h" />
+    <ClInclude Include="..\Public\EffectPresetObject.h" />
+    <ClInclude Include="..\Public\PointParticle_Preview.h" />
+    <ClInclude Include="..\Public\QuadParticle_Preview.h" />
+    <ClInclude Include="..\Public\TrailParticle_Preview.h" />
+    <ClInclude Include="..\Public\MeshEffect_Preview.h" />
+    <ClInclude Include="..\Public\Camera_EffectTool.h" />
+    <ClInclude Include="..\Public\EffectToolApp.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\Private\EffectToolLayout.cpp" />
+    <ClInclude Include="..\Public\EffectToolLayout.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\Public\Client_Defines.h" />
+    <ClInclude Include="..\Public\Client_Enum.h" />
+    <ClInclude Include="..\Public\Client_Struct.h" />
+    <ClInclude Include="..\Public\Client_Util.h" />
+    <ClInclude Include="..\Public\Effect_Tool_Helper.h" />
+    <ClInclude Include="..\Public\Light_Tool.h" />
+    <ClInclude Include="..\Public\RenderPass_Tool.h" />
+    <ClInclude Include="..\Public\RenderTarget_Tool.h" />
+    <ClInclude Include="..\build\define_version.h" />
+    <ClInclude Include="..\ThirdParty\json\json.hpp" />
+  </ItemGroup>
+  <Target Name="ValidateMabinogiRoot" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('$(MabinogiRoot)\Engine\Public\GameInstance.h')" Text="Run Build.ps1 -MabinogiRoot &quot;path to Mabinogi-Project&quot; first." />
+  </Target>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>
