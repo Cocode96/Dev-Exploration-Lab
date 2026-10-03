@@ -1,0 +1,6 @@
+TimestepLab
+
+This package uses Windows system APIs and a statically linked Microsoft C++ runtime.
+No third-party artwork, game engine, shader library or downloaded media is included.
+The repository does not currently contain a root software license. This notice
+does not establish or change the source code's licensing terms.
