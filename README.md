@@ -51,6 +51,7 @@ Question → Hypothesis → Reproducible Experiment → Measurement → Conclusi
 - [런타임 렌더러 DLL 교체 구조](questions/game-development/q004-runtime-renderer-dll-swap/README.md)
 - [작은 Update의 CPU, 멀티스레드, Compute Shader 손익분기점](questions/game-development/q005-update-parallel-break-even/README.md)
 - [게임 루프 시간 간격과 보간](experiments/cpp/game-loop-timestep/README.md), 가변 dt와 고정 120Hz를 18조건에서 비교한 실행 장면 및 원시 측정 결과
+- [게임 루프 갱신 순서](experiments/cpp/game-loop-update-order/README.md), 이동/포즈/무기/카메라의 24순열을 144조건에서 비교한 위치 오차 및 입력 버전 기록
 
 ### Experiment tooling
 
