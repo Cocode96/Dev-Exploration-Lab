@@ -8,7 +8,7 @@
 | [Animated Characters Protagonists](https://kenney.nl/assets/animated-characters-protagonists) | characterMedium, idle/run, 스킨 3종 |
 | [ufbx](https://github.com/ufbx/ufbx/tree/1d097696e33b367bb3152b175aeb2d95193f9b6e) | 개발 시 FBX 읽기, 애니메이션 평가와 스키닝. 런타임에 포함하지 않음 |
 
-원본 라이선스는 이 폴더의 `Kenney-City-LICENSE.txt`, `Kenney-Characters-LICENSE.txt`, `ufbx-LICENSE.txt`다. 길 바닥, 배치, 주민 경로와 카메라는 프로젝트 코드에서 만든다.
+원본 라이선스는 이 폴더의 `Kenney-City-LICENSE.txt`, `Kenney-Characters-LICENSE.txt`, `ufbx-LICENSE.txt`다. 길 바닥, 외곽 산 지형, 배치, 주민 경로와 카메라는 프로젝트 코드에서 만든다.
 
 `Setup-Village.ps1`은 고정 URL과 SHA-256으로 두 원본 ZIP을 확인하고 고정 커밋의 ufbx로 변환 도구를 빌드한다. 다운로드는 `external/`에 저장한다. 평상시 게임 빌드는 변환된 에셋만 읽으므로 네트워크가 필요 없다.
 
