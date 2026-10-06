@@ -1,18 +1,20 @@
 $ErrorActionPreference = 'Stop'
-& (Join-Path $PSScriptRoot 'Run.ps1') -Configuration Release -BuildOnly
-$packageName = 'DlssLearning-0.3.0-source'
+& (Join-Path $PSScriptRoot 'Run.ps1') -Configuration Release -Experience Museum -BuildOnly
+$packageName = 'DlssMuseum-0.4.0-museum'
 $packageRoot = Join-Path $PSScriptRoot 'packages'
 $packageDirectory = Join-Path $packageRoot $packageName
 New-Item -ItemType Directory -Force -Path $packageDirectory | Out-Null
-foreach ($packageFile in @('DlssLearning.exe', 'nvngx_dlss.dll', 'NVIDIA-DLSS-LICENSE.txt', 'Dear-ImGui-LICENSE.txt', 'Scene.hlsl')) {
-    Copy-Item -LiteralPath (Join-Path $PSScriptRoot "x64/Release/$packageFile") -Destination $packageDirectory -Force
+foreach ($packageFile in @('DlssMuseum-0.4.0-museum.exe', 'Dear-ImGui-LICENSE.txt')) {
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot "x64/ReleaseMuseum/$packageFile") -Destination $packageDirectory -Force
 }
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'README.md') -Destination $packageDirectory -Force
 New-Item -ItemType Directory -Force -Path (Join-Path $packageDirectory 'Docs') | Out-Null
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Docs/render-targets.png') -Destination (Join-Path $packageDirectory 'Docs') -Force
+if (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'Docs/museum.png')) {
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Docs/museum.png') -Destination (Join-Path $packageDirectory 'Docs') -Force
+}
 @'
 @echo off
-start "" "%~dp0DlssLearning.exe"
+start "" "%~dp0DlssMuseum-0.4.0-museum.exe"
 '@ | Set-Content -LiteralPath (Join-Path $packageDirectory 'START.cmd') -Encoding ascii
 $archive = Join-Path $packageRoot "$packageName.zip"
 Compress-Archive -LiteralPath $packageDirectory -DestinationPath $archive -Force

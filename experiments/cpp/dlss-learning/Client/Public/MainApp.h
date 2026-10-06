@@ -1,6 +1,10 @@
 #pragma once
 
+#ifdef DLSS_MUSEUM
+#include "DlssMuseumPanel.h"
+#else
 #include "DlssDebugPanel.h"
+#endif
 #include <Windows.h>
 #include <memory>
 
@@ -31,6 +35,10 @@ private:
     HINSTANCE m_instance{};
     bool m_initialized{};
     unique_ptr<Engine::ApplicationContext> m_context;
+#ifdef DLSS_MUSEUM
+    DlssMuseumPanel m_debug_panel;
+#else
     DlssDebugPanel m_debug_panel;
+#endif
 };
 }

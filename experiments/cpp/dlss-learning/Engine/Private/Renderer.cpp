@@ -47,13 +47,22 @@ bool Renderer::initialize(ApplicationContext& context, HWND window, unsigned int
     }
     if (!adapter)
     {
+#ifndef DLSS_MUSEUM
         context.debug_ui_manager().log(DebugLogLevel::Error, "NVIDIA GPU를 찾을 수 없습니다.");
         return false;
+#endif
     }
     const D3D_FEATURE_LEVEL requested = D3D_FEATURE_LEVEL_11_0;
-    if (!check(D3D11CreateDevice(adapter.Get(), D3D_DRIVER_TYPE_UNKNOWN, nullptr, 0,
+    if (!check(D3D11CreateDevice(adapter.Get(), adapter ? D3D_DRIVER_TYPE_UNKNOWN : D3D_DRIVER_TYPE_HARDWARE, nullptr, 0,
         &requested, 1, D3D11_SDK_VERSION, &m_device, nullptr, &m_device_context), "DX11 장치 생성"))
         return false;
+#ifdef DLSS_MUSEUM
+    D3D11_SAMPLER_DESC sampler{};
+    sampler.Filter = D3D11_FILTER_MIN_MAG_MIP_POINT;
+    sampler.AddressU = sampler.AddressV = sampler.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
+    sampler.MaxLOD = D3D11_FLOAT32_MAX;
+    if (!check(m_device->CreateSamplerState(&sampler, &m_museum_sampler), "전시 표시 샘플러 생성")) return false;
+#endif
     DXGI_SWAP_CHAIN_DESC1 desc{};
     desc.Width = width;
     desc.Height = height;
@@ -168,6 +177,24 @@ bool Renderer::render_input()
     m_device_context->OMSetRenderTargets(0, nullptr, nullptr);
     return true;
 }
+
+#ifdef DLSS_MUSEUM
+bool Renderer::upload_museum_image(unsigned int index, const uint32_t* pixels, unsigned int width, unsigned int height)
+{
+    if (index >= m_museum_targets.size() || !pixels || !width || !height) return false;
+    auto& target = m_museum_targets[index];
+    if (!target.texture && !create_target(target, width, height, false)) return false;
+    ID3D11ShaderResourceView* no_srv = nullptr;
+    m_device_context->PSSetShaderResources(0, 1, &no_srv);
+    m_device_context->UpdateSubresource(target.texture.Get(), 0, nullptr, pixels, width * sizeof(uint32_t), 0);
+    return true;
+}
+
+ID3D11ShaderResourceView* Renderer::museum_srv(unsigned int index) const
+{
+    return index < m_museum_targets.size() ? m_museum_targets[index].srv.Get() : nullptr;
+}
+#endif
 
 bool Renderer::present()
 {

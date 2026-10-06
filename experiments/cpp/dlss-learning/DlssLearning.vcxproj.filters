@@ -4,10 +4,12 @@
     <Filter Include="Client" />
     <Filter Include="Client\MainApp" />
     <Filter Include="Client\DlssDebugPanel" />
+    <Filter Include="Client\DlssMuseumPanel" />
     <Filter Include="Engine" />
     <Filter Include="Engine\ApplicationContext" />
     <Filter Include="Engine\Renderer" />
     <Filter Include="Engine\DlssManager" />
+    <Filter Include="Engine\MuseumSimulation" />
     <Filter Include="Engine\DebugUiManager" />
     <Filter Include="Engine\Definitions" />
     <Filter Include="Shader" />
@@ -19,6 +21,10 @@
     <ClCompile Include="Client\Private\MainApp.cpp"><Filter>Client\MainApp</Filter></ClCompile>
     <ClInclude Include="Client\Public\DlssDebugPanel.h"><Filter>Client\DlssDebugPanel</Filter></ClInclude>
     <ClCompile Include="Client\Private\DlssDebugPanel.cpp"><Filter>Client\DlssDebugPanel</Filter></ClCompile>
+    <ClInclude Include="Client\Public\DlssMuseumPanel.h"><Filter>Client\DlssMuseumPanel</Filter></ClInclude>
+    <ClCompile Include="Client\Private\DlssMuseumPanel.cpp"><Filter>Client\DlssMuseumPanel</Filter></ClCompile>
+    <ClInclude Include="Engine\Public\MuseumSimulation.h"><Filter>Engine\MuseumSimulation</Filter></ClInclude>
+    <ClCompile Include="Engine\Private\MuseumSimulation.cpp"><Filter>Engine\MuseumSimulation</Filter></ClCompile>
     <ClInclude Include="Engine\Public\ApplicationContext.h"><Filter>Engine\ApplicationContext</Filter></ClInclude>
     <ClCompile Include="Engine\Private\ApplicationContext.cpp"><Filter>Engine\ApplicationContext</Filter></ClCompile>
     <ClInclude Include="Engine\Public\Renderer.h"><Filter>Engine\Renderer</Filter></ClInclude>
