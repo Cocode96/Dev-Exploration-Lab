@@ -28,6 +28,7 @@ class VillageScene final
         float history_weight{0.85f};
         float speed{1};
         float motion_range{2}; // output pixels per frame for diagnostic saturation
+        bool motion_include_jitter{}; // diagnostic only; reprojection always uses the original vectors
         int resolution{1};
         int camera{};
         int diagnostic{1}; // 1 depth, 2 motion, 3 rejected history
@@ -103,7 +104,8 @@ class VillageScene final
         XMMATRIX world, current_vp, previous_world, previous_vp;
         XMFLOAT4 parameters; // weight, reproject, reject, reset
         XMFLOAT4 eye;
-        XMFLOAT4 display;    // diagnostic, input width, input height, reserved
+        XMFLOAT4 display;    // diagnostic, input width, input height, motion saturation range
+        XMFLOAT4 jitter;     // previous-current UV sample offset, include in diagnostic, reserved
     };
     bool load_mesh(ID3D11Device *device, const filesystem::path &path, Mesh &mesh);
     bool load_texture(ID3D11Device *device, const filesystem::path &path, ComPtr<ID3D11ShaderResourceView> &srv);
@@ -133,6 +135,7 @@ class VillageScene final
     Constants m_data{};
     XMMATRIX m_reference_vp;
     XMFLOAT3 m_eye{}, m_previous_eye{};
+    XMFLOAT2 m_jitter_uv{};
     VillageSimulation m_simulation;
 };
 } // namespace Village

@@ -447,6 +447,8 @@ bool VillageScene::render(ID3D11Device* device, ID3D11DeviceContext* context, co
         auto projection = XMMatrixPerspectiveFovLH(XM_PIDIV4, 16.0f / 9, .1f, 1200);
         m_reference_vp = view_matrix * projection;
         m_data.previous_vp = m_data.current_vp;
+        auto previous_jitter = m_jitter_uv;
+        m_jitter_uv = {};
         if (settings.jitter)
         {
             // Alternating input-pixel sample locations, compensated by motion reprojection.
@@ -455,12 +457,14 @@ bool VillageScene::render(ID3D11Device* device, ID3D11DeviceContext* context, co
             float sign = m_frame % 2 ? 1.0f : -1.0f;
             p._31 += sign * .5f / width;
             p._32 -= sign * .5f / height;
+            m_jitter_uv = {sign * .25f / width, sign * .25f / height};
             projection = XMLoadFloat4x4(&p);
         }
         m_data.current_vp = view_matrix * projection;
         if (m_reset)
         {
             m_data.previous_vp = m_data.current_vp;
+            previous_jitter = m_jitter_uv;
             const float clear[4]{};
             for (auto &image : m_history)
                 context->ClearRenderTargetView(image.rtv.Get(), clear);
@@ -468,6 +472,8 @@ bool VillageScene::render(ID3D11Device* device, ID3D11DeviceContext* context, co
         m_data.parameters = {settings.history_weight, settings.reproject ? 1.0f : 0, settings.reject_depth ? 1.0f : 0,
                              m_reset ? 1.0f : 0};
         m_data.display = {0, float(width), float(height), max(.05f,settings.motion_range)};
+        m_data.jitter = {previous_jitter.x - m_jitter_uv.x, previous_jitter.y - m_jitter_uv.y,
+                        settings.motion_include_jitter ? 1.0f : 0, 0};
         const float sky[]{.55f, .71f, .8f, 1}, clear[]{0, 0, 0, 0};
         context->ClearRenderTargetView(m_reference.rtv.Get(), sky);
         context->ClearDepthStencilView(m_reference_depth.Get(), D3D11_CLEAR_DEPTH, 1, 0);
@@ -586,7 +592,93 @@ bool VillageScene::verify_readback(ID3D11Device* device, ID3D11DeviceContext* co
         }
     }
     context->Unmap(staging.Get(), 0);
-    return dynamic_pixels > 0 && static_pixels > 100;
+    if (dynamic_pixels == 0 || static_pixels <= 100) return false;
+
+    const auto read_pixels = [&](const Target& source)
+    {
+        D3D11_TEXTURE2D_DESC description{};
+        source.texture->GetDesc(&description);
+        description.Usage = D3D11_USAGE_STAGING;
+        description.BindFlags = 0;
+        description.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
+        ComPtr<ID3D11Texture2D> copy;
+        vector<XMFLOAT4> pixels;
+        if (FAILED(device->CreateTexture2D(&description, nullptr, &copy))) return pixels;
+        context->CopyResource(copy.Get(), source.texture.Get());
+        D3D11_MAPPED_SUBRESOURCE mapped{};
+        if (FAILED(context->Map(copy.Get(), 0, D3D11_MAP_READ, 0, &mapped))) return pixels;
+        pixels.resize(size_t(description.Width) * description.Height);
+        for (UINT y = 0; y < description.Height; ++y)
+            memcpy(pixels.data() + size_t(y) * description.Width,
+                   static_cast<const uint8_t*>(mapped.pData) + y * mapped.RowPitch,
+                   size_t(description.Width) * sizeof(XMFLOAT4));
+        context->Unmap(copy.Get(), 0);
+        return pixels;
+    };
+    // A stationary scene with alternating jitter must stay gray in the default diagnostic,
+    // while the untouched reprojection vectors retain the known half-input-pixel offset.
+    freeze.camera_paused = freeze.residents_paused = true;
+    freeze.jitter = true;
+    freeze.diagnostic = 2;
+    for (int resolution = 0; resolution < 3; ++resolution)
+    {
+        freeze.resolution = resolution;
+        freeze.motion_include_jitter = false;
+        if (!render(device, context, freeze, 1.0f / 60)) return false;
+        const float expected_x = .5f / (160 << resolution);
+        const float expected_y = .5f / ((160 << resolution) * 9 / 16);
+        float last_x = 0;
+        for (float range : {.1f, 8.0f})
+        {
+            freeze.motion_range = range;
+            if (!render(device, context, freeze, 1.0f / 60)) return false;
+            const auto raw = read_pixels(m_motion);
+            const auto diagnostic = read_pixels(m_diagnostic);
+            if (raw.empty() || diagnostic.empty()) return false;
+            for (const auto& p : raw)
+                if (p.w > 0 && (abs(abs(p.x) - expected_x) > .00002f
+                    || abs(abs(p.y) - expected_y) > .00002f)) return false;
+            for (const auto& p : diagnostic)
+                if (!isfinite(p.x) || !isfinite(p.y) || !isfinite(p.z)
+                    || max({abs(p.x - .5f), abs(p.y - .5f), abs(p.z - .5f)}) > .015f) return false;
+            const auto surface_pixel = find_if(raw.begin(), raw.end(), [](const auto& p) { return p.w > 0; });
+            if (surface_pixel == raw.end() || (last_x != 0 && last_x * surface_pixel->x >= 0)) return false;
+            last_x = surface_pixel->x;
+        }
+        freeze.motion_range = .1f;
+        freeze.motion_include_jitter = true;
+        if (!render(device, context, freeze, 1.0f / 60)) return false;
+        const auto with_jitter = read_pixels(m_diagnostic);
+        if (with_jitter.empty()) return false;
+        const auto colored = count_if(with_jitter.begin(), with_jitter.end(), [](const auto& p)
+        {
+            return max({p.x, p.y, p.z}) - min({p.x, p.y, p.z}) > .5f;
+        });
+        if (colored < 100) return false;
+    }
+    // After freezing the sample phase too, display-only controls must leave both raw
+    // vectors unchanged and the accumulated output stable (history weight 1, zero motion).
+    freeze.paused = true;
+    freeze.history_weight = 1;
+    freeze.reject_depth = false;
+    if (!render(device, context, freeze, 0) || !render(device, context, freeze, 0)) return false;
+    const auto raw_before = read_pixels(m_motion);
+    const auto temporal_before = read_pixels(m_temporal);
+    freeze.motion_include_jitter = false;
+    freeze.motion_range = 8;
+    if (!render(device, context, freeze, 0)) return false;
+    const auto raw_after = read_pixels(m_motion);
+    const auto temporal_after = read_pixels(m_temporal);
+    if (raw_before.empty() || temporal_before.empty() || raw_before.size() != raw_after.size()
+        || temporal_before.size() != temporal_after.size()) return false;
+    // Linear texture fetches can introduce rounding even at a stationary pixel center.
+    for (size_t i = 0; i < raw_before.size(); ++i)
+        if (memcmp(&raw_before[i], &raw_after[i], sizeof(XMFLOAT4)) != 0) return false;
+    for (size_t i = 0; i < temporal_before.size(); ++i)
+        if (max({abs(temporal_before[i].x - temporal_after[i].x),
+                 abs(temporal_before[i].y - temporal_after[i].y),
+                 abs(temporal_before[i].z - temporal_after[i].z)}) > .0001f) return false;
+    return true;
 }
 
 bool VillageScene::verify_paths()

@@ -45,7 +45,7 @@ bool VillageDemo::initialize(HINSTANCE instance, bool verify)
     wc.lpfnWndProc=window_proc; wc.hInstance=instance;
     wc.lpszClassName=L"VillageSceneDemo"; wc.hCursor=LoadCursorW(nullptr,IDC_ARROW);
     if (!RegisterClassW(&wc)) return false;
-    m_window=CreateWindowW(wc.lpszClassName,L"Village Scene 0.1.0 - 독립 마을 모듈",WS_OVERLAPPEDWINDOW,
+    m_window=CreateWindowW(wc.lpszClassName,L"Village Scene 0.1.1 - 독립 마을 모듈",WS_OVERLAPPEDWINDOW,
                            CW_USEDEFAULT,CW_USEDEFAULT,1280,760,nullptr,nullptr,instance,this);
     if (!m_window) return false;
     DXGI_SWAP_CHAIN_DESC desc{};
@@ -109,7 +109,9 @@ bool VillageDemo::frame(float delta)
         if (m_settings.diagnostic==2)
         {
             ImGui::SetNextItemWidth(220);
-            ImGui::SliderFloat("색 포화 px/프레임",&m_settings.motion_range,.1f,8,"%.2f");
+            ImGui::SliderFloat("진한 색 기준 (px/프레임)",&m_settings.motion_range,.1f,8,"%.2f");
+            ImGui::Checkbox("지터까지 색으로 보기",&m_settings.motion_include_jitter);
+            ImGui::TextWrapped("기준을 낮추면 작은 이동도 진해집니다. 기본 표시는 지터를 제외하며 재투영 입력은 그대로입니다.");
             ImGui::TextWrapped("회색=정지 / 현재 -> 이전 위치: 빨강=오른쪽, 연두=위, 청록=왼쪽, 보라=아래");
         }
     }
@@ -157,6 +159,7 @@ int VillageDemo::run(HINSTANCE instance, bool verify)
             ofstream report(m_directory/"village-verification.txt");
             report << "PASS: independent DX11 consumer, 360 GPU frames, all cameras/resolutions, finite motion/depth, frozen zero motion\n"
                    << "PASS: 120 simulated seconds, 16 independent routes, forward headings, bounded steps, mixed moving/resting actors, closed camera paths\n";
+            report << "PASS: GPU motion diagnostic, 3 resolutions, alternating jitter removed at 0.1/8 px ranges, raw vectors preserved, temporal output stable\n";
             return report ? 0 : 5;
         }
     }

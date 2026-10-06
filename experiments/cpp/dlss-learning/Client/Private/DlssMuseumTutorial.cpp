@@ -61,6 +61,9 @@ void DlssMuseumPanel::select_lesson(int index)
     m_step = 0;
     m_room = MuseumCourse::lessons[m_lesson].room;
     reset();
+    m_shape_view = m_lesson >= 3 && m_lesson <= 5 ? 4 : 2;
+    m_village_settings = {};
+    m_village_view = m_lesson >= 5 && m_lesson <= 7 ? 3 : 0;
     m_village_mode = m_lesson >= 5;
     if (m_lesson == 3)
         m_settings.movement = 0;
@@ -78,7 +81,7 @@ void DlssMuseumPanel::render_lesson()
 {
     const auto &lesson = MuseumCourse::lessons[m_lesson];
     ImGui::TextColored({.4f, .85f, .76f, 1}, "%s", lesson.title);
-    const char *steps[]{"1 원리", "2 숫자 예시", "3 직접 관찰", "4 정리"};
+    const char *steps[]{"1 장면과 원리", "2 숫자로 따라가기", "3 조작과 관찰", "4 연결해서 이해하기"};
     ImGui::Text("%s", steps[m_step]);
     ImGui::Separator();
     ImGui::Spacing();
@@ -107,8 +110,10 @@ void DlssMuseumPanel::render_lesson()
                                .4f * m_exposure);
         }
         if (m_lesson == 9 || m_lesson == 10)
-            ImGui::TextWrapped("Renderer: 색상 / 깊이 / 모션 / 지터\n  -> query_support\n  -> create_feature\n  -> "
-                               "evaluate (매 프레임)\n  -> 출력 / 후처리 / UI / Present\n종료: release_feature");
+            ImGui::TextWrapped("준비: 초기화 -> query_support -> 입력 크기 결정 -> create_feature\n\n"
+                               "매 프레임: Renderer의 색상 / 깊이 / 모션 + 지터 값\n"
+                               "  -> evaluate -> 출력 / 후처리 / UI / Present\n\n"
+                               "종료: GPU 사용 완료 -> release_feature -> SDK 종료");
         if (m_lesson == 11)
         {
             ImGui::SliderFloat("CPU 비용 ms", &m_cpu_ms, 2, 30);
@@ -142,9 +147,6 @@ void DlssMuseumPanel::render_lesson()
             m_playing = false;
         }
     }
-    if (m_lesson >= 5)
-        ImGui::TextWrapped("마을 장면에서는 실제 카메라/주민 변환으로 모션을 만들고 깊이로 이력을 검사합니다. '장면 "
-                           "집중' 또는 '마을 실습'에서 확인하세요.");
     if (m_step == 3 && m_lesson == 13)
         ImGui::TextWrapped("여기까지 강의 경로를 둘러봤습니다. 진행 완료는 열람 기록이며 이해도 자동 판정은 아닙니다.");
 }
@@ -251,6 +253,24 @@ void DlssMuseumPanel::render_exercise(ApplicationContext &context)
     ImGui::EndPopup();
 }
 
+void DlssMuseumPanel::render_motion_controls()
+{
+    ImGui::SetNextItemWidth(180);
+    ImGui::SliderFloat("진한 색 기준 (px/프레임)", &m_village_settings.motion_range, .1f, 8, "%.2f");
+    ImGui::Checkbox("지터까지 색으로 보기", &m_village_settings.motion_include_jitter);
+    ImGui::TextWrapped("색=이전 위치 방향 / 회색=이동 없음. 기준을 낮추면 작은 이동도 진해집니다.");
+    if (ImGui::CollapsingHeader("모션 색 읽는 법"))
+    {
+        ImGui::TextWrapped("출력 640 x 360 기준입니다. 1 px/프레임은 두 화면 사이의 1픽셀 이동입니다. "
+                           "기준이 2이면 2픽셀 이상에서 가장 진한 색이 됩니다. 해상도나 이동 속도를 바꾸는 설정은 아닙니다.\n\n"
+                           "현재 -> 이전 위치: 빨강=오른쪽, 연두=위, 청록=왼쪽, 보라=아래. "
+                           "오른쪽으로 걷는 주민의 이전 위치는 왼쪽이므로 청록 계열로 보입니다.\n\n"
+                           "지터를 포함하면 샘플 위치의 교대 이동도 색에 섞여 번갈아 번쩍일 수 있습니다. "
+                           "기본 표시는 이 성분을 뺍니다. 시간 재구성에는 원래 벡터를 그대로 씁니다. "
+                           "카메라가 움직이면 정지한 건물도 화면 안에서는 이동합니다.");
+    }
+}
+
 void DlssMuseumPanel::render_village(ApplicationContext &context)
 {
     if (!m_village_attempted)
@@ -281,9 +301,13 @@ void DlssMuseumPanel::render_village(ApplicationContext &context)
         ImGui::Combo("진단", &settings.diagnostic, "선택 없음\0깊이\0모션\0이력 거부\0");
     if (settings.diagnostic == 2 && (m_village_view == 3 || m_large_village))
     {
-        ImGui::SliderFloat("모션 색 포화 px", &settings.motion_range, .1f, 8, "%.2f");
-        ImGui::TextWrapped("출력 640 x 360 기준 px/프레임. 빨강=오른쪽, 연두=위, 청록=왼쪽, 보라=아래. 현재에서 이전 위치로 향하는 벡터입니다.");
+        render_motion_controls();
     }
+    if (m_village_view == 3 && settings.diagnostic == 1)
+        ImGui::TextWrapped("검정=카메라 앞쪽에 가까움, 흰색=멀리 있음. 재질 색이 아니라 깊이입니다. 60 이상은 흰색으로 표시합니다.");
+    if (m_village_view == 3 && settings.diagnostic == 3)
+        ImGui::TextWrapped("빨강=이전 정보를 버린 픽셀. 주민이 지나간 자리와 건물 경계를 보세요. "
+                           "림라이트가 아니며 새로 드러난 면도 빨강이 될 수 있습니다.");
     if (ImGui::CollapsingHeader("실험 설정"))
     {
         ImGui::Combo("입력 크기", &settings.resolution, "160 x 90\0 320 x 180\0 640 x 360\0");
@@ -295,7 +319,11 @@ void DlssMuseumPanel::render_village(ApplicationContext &context)
         ImGui::SameLine();
         ImGui::Checkbox("모션 재투영", &settings.reproject);
         ImGui::Checkbox("깊이로 이력 거부", &settings.reject_depth);
+        if (ImGui::IsItemHovered())
+            ImGui::SetTooltip("예상한 이전 깊이와 저장한 깊이가 다르면 이전 색을 쓰지 않습니다. 화면 밖 이력은 항상 버립니다.");
         ImGui::SliderFloat("이력 비중", &settings.history_weight, 0, .98f, "%.2f");
+        if (ImGui::IsItemHovered())
+            ImGui::SetTooltip("사용 가능한 이전 정보의 비중입니다. 0은 현재만 사용, 0.9는 이전 90%% + 현재 10%%입니다.");
         if (ImGui::Button("이력 초기화"))
             m_village.reset_history();
     }
@@ -331,9 +359,7 @@ void DlssMuseumPanel::render_village(ApplicationContext &context)
             ImGui::Combo("진단", &settings.diagnostic, "선택 없음\0깊이\0모션\0이력 거부\0");
             if (settings.diagnostic == 2)
             {
-                ImGui::SetNextItemWidth(220);
-                ImGui::SliderFloat("색 포화 px/프레임", &settings.motion_range, .1f, 8, "%.2f");
-                ImGui::TextWrapped("회색=0 / 현재 -> 이전: 빨강=오른쪽, 연두=위, 청록=왼쪽, 보라=아래");
+                render_motion_controls();
             }
             const float image_height = max(20.0f, (ImGui::GetContentRegionAvail().y - 96) / 2);
             if (ImGui::BeginTable("Village comparisons", 2, ImGuiTableFlags_SizingStretchSame))

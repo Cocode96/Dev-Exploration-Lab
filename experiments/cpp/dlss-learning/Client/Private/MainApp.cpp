@@ -135,6 +135,7 @@ int MainApp::run()
             if (!GetModuleFileNameW(nullptr, executable_path, 32768)) return 1;
             ofstream report(filesystem::path(executable_path).parent_path() / "museum-verification.txt");
             report << "PASS: title, guide, 14 lessons x 4 steps, 12 village settings, GPU depth/motion readback, Catmull-Rom loop, code popup, return, 288 DX11 frames, resize\n";
+            report << "PASS: GPU motion diagnostic, 3 resolutions, alternating jitter removed at 0.1/8 px ranges, raw vectors preserved, temporal output stable\n";
             return report ? 0 : 1;
         }
 #endif

@@ -35,6 +35,7 @@ private:
     void save_progress();
     void load_progress();
     void render_village(Engine::ApplicationContext& context);
+    void render_motion_controls();
     void reset();
 
     Engine::MuseumSimulation m_simulation;

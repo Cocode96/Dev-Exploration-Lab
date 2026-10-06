@@ -6,7 +6,7 @@ if (!$msbuild) { throw 'Visual Studio C++ v145 is required.' }
 & $msbuild (Join-Path $PSScriptRoot 'VillageDemo.vcxproj') /m /nologo /verbosity:minimal "/p:Configuration=$Configuration" /p:Platform=x64
 if ($LASTEXITCODE -ne 0) { throw 'Village build failed' }
 if (!$BuildOnly) {
-    $options=@{FilePath=(Join-Path $PSScriptRoot "x64/$Configuration/VillageDemo-0.1.0.exe");PassThru=$true;WindowStyle='Normal'}
+    $options=@{FilePath=(Join-Path $PSScriptRoot "x64/$Configuration/VillageDemo-0.1.1.exe");PassThru=$true;WindowStyle='Normal'}
     if ($Verify) { $options.WindowStyle='Hidden'; $options.ArgumentList='--verify' }
     $app=Start-Process @options
     $appHandle=$app.Handle

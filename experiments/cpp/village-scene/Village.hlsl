@@ -6,6 +6,7 @@ cbuffer Constants : register(b0) {
     float4 parameters;
     float4 eye;
     float4 display;
+    float4 jitter;
 };
 Texture2D colorMap : register(t0);
 Texture2D motionMap : register(t1);
@@ -74,8 +75,11 @@ float4 PostPS(Fullscreen v):SV_Target {
     int mode=(int)display.x;
     if(mode==1) {float d=saturate(motion.w/60);return float4(d,d,d,1);}
     if(mode==2) {
-        float2 pixels=motion.xy*float2(640,360);
+        // Separate sample-grid movement from surface movement only in the visualization.
+        float2 diagnosticMotion=motion.xy-(jitter.z>.5 ? float2(0,0):jitter.xy);
+        float2 pixels=motion.w>0 ? diagnosticMotion*float2(640,360):float2(0,0);
         float magnitude=length(pixels);
+        if(magnitude<.001) return float4(.5,.5,.5,1);
         float angle=atan2(-pixels.y,pixels.x)/6.2831853;
         float3 hue=saturate(abs(frac(angle+float3(0,2.0/3,1.0/3))*6-3)-1);
         float strength=saturate(magnitude/display.w);
