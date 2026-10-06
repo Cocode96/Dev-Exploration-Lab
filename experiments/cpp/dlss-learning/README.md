@@ -1,6 +1,6 @@
 # DLSS 박물관과 실습 프레임워크
 
-`0.4.0-museum`은 기존 `MainApp → ApplicationContext → Renderer / DebugUiManager` 흐름에서 실행하는 DX11/ImGui 전시관이다. NVIDIA SDK 없이 실행하며, 같은 클래스의 h/cpp를 함께 배치하는 Visual Studio 필터와 기존 명명 방식을 유지한다. 도형의 샘플, 보간과 두 프레임 혼합은 CPU가 계산하고, DX11 텍스처 업로드와 화면 표시는 GPU가 수행한다.
+`0.5.1-museum`은 기존 `MainApp → ApplicationContext → Renderer / DebugUiManager` 흐름에서 실행하는 DX11/ImGui 전시관이다. NVIDIA SDK 없이 실행하며, 같은 클래스의 h/cpp를 함께 배치하는 Visual Studio 필터와 기존 명명 방식을 유지한다. 도형의 샘플, 보간과 두 프레임 혼합은 CPU가 계산하고, DX11 텍스처 업로드와 화면 표시는 GPU가 수행한다.
 
 ## 박물관 실행
 
@@ -8,7 +8,11 @@
 .\Run.ps1 -Configuration Release
 ```
 
-실행 파일은 `x64/ReleaseMuseum/DlssMuseum-0.4.0-museum.exe`다. 빌드에는 Visual Studio C++ 데스크톱 개발 도구, v145와 Windows SDK가 필요하다. 배포 파일 실행에는 Windows, DX11 GPU와 x64 MSVC 런타임이 필요하다. 이 PC 외의 GPU나 새 Windows 설치 환경은 검증하지 않았다.
+실행 파일은 `x64/ReleaseMuseum/DlssMuseum-0.5.1-museum.exe`다. 빌드에는 Visual Studio C++ 데스크톱 개발 도구, v145와 Windows SDK가 필요하다. 배포 파일 실행에는 Windows, DX11 GPU와 x64 MSVC 런타임이 필요하다. 이 PC 외의 GPU나 새 Windows 설치 환경은 검증하지 않았다.
+
+실행하면 도킹 작업창 대신 게임 형태의 타이틀이 먼저 나타난다. 움직이는 픽셀 격자와 큰 제목을 배경으로 `전시 시작`, `관람 안내`, `종료`를 선택할 수 있다. 전시의 `타이틀로 돌아가기`는 재생을 멈추며, 다시 시작하면 첫 전시를 기본 조건으로 연다. 작은 창에서는 타이틀 메뉴 영역을 스크롤할 수 있다.
+
+![DLSS 박물관 타이틀](Docs/title.png)
 
 | 전시 | 비교와 조작 |
 |---|---|
@@ -44,9 +48,16 @@
 .\Package.ps1
 ```
 
-`-Verify`는 창을 숨긴 상태에서 모형의 수치 검증, 세 전시의 12개 설정, 48번의 이미지 업로드/ImGui/Present와 렌더러 크기 변경을 검사하고 종료한다. 결과는 실행 파일 옆의 `museum-verification.txt`에 저장한다. 이 검사는 실제 마우스 입력이나 새 PC의 설치를 검증하지 않는다.
+`-Verify`는 창을 숨긴 상태에서 모형의 수치 검증, 타이틀, 관람 안내, 전시 시작과 복귀 상태 전환, 세 전시의 12개 설정, 60번의 이미지 업로드/ImGui/Present와 렌더러 크기 변경을 검사하고 종료한다. 결과는 실행 파일 옆의 `museum-verification.txt`에 저장한다. 이 검사는 실제 마우스 입력이나 새 PC의 설치를 검증하지 않는다.
 
-2026-10-06 검증:
+2026-10-06 타이틀 검증 (`0.5.1-museum`):
+
+- Debug/Release x64 빌드와 각각 60프레임 자동 실행 검사를 통과했다. 타이틀, 안내, 전시 진입과 복귀, 세 전시의 12개 설정과 렌더러 크기 변경을 검사한다.
+- 실제 GUI에서 전시 시작, 관람 안내와 복귀, 전시에서 타이틀로 복귀, 종료 버튼을 클릭해 확인했다. 종료 후 해당 실행 프로세스가 없는 것을 확인했다.
+- `Docs/title.png`는 실제 실행 화면이다. 제목용 글꼴은 ImGui atlas가 소유하며, 외부 배경 이미지나 별도 게임 엔진을 추가하지 않았다.
+- ZIP을 별도 폴더에 풀고 TEMP를 작업 디렉터리로 사용한 실행에서도 60프레임 검사를 통과했다. 패키지의 EXE, README와 타이틀 캡처는 원본과 SHA-256이 일치했다. 같은 PC에서 검증했다.
+
+2026-10-06 기존 전시 검증 (`0.4.0-museum`):
 
 - Museum Debug/Release x64 빌드와 각각 48프레임 자동 실행 검사를 통과했다.
 - 쌍선형 중앙값, 최근접 선택과 경계 clamp, 정지 이력, 비중 0, 재투영 방향, 정렬 해제 시 변화, 출력 크기와 값 범위를 검사했다. 16/32/64 입력 폭과 양/음 이동의 내부 영역도 비교했다.
@@ -54,7 +65,7 @@
 - Integration Release 빌드는 원래 비어 있던 `DlssManager`의 세 반환 구간에서 C2561로 중단됐다. 실제 DLSS 실행 성공으로 보고하지 않는다.
 - ZIP을 별도 폴더에 풀고 작업 디렉터리를 TEMP로 바꾸어 패키지 EXE의 동일한 48프레임 검사를 통과했다. 소스 빌드 EXE와 압축 해제 EXE의 SHA-256이 일치했다. 이는 같은 PC에서의 압축 해제 검증이다.
 
-패키지는 `packages/DlssMuseum-0.4.0-museum.zip`이며 EXE, ImGui 라이선스, README와 `START.cmd`를 포함한다. DLL이나 NVIDIA 모델을 배포하지 않는다. SDK, 실행 파일, 로컬 검증 보고서와 패키지는 Git에서 제외한다.
+패키지는 `packages/DlssMuseum-0.5.1-museum.zip`이며 EXE, ImGui 라이선스, README와 `START.cmd`를 포함한다. DLL이나 NVIDIA 모델을 배포하지 않는다. SDK, 실행 파일, 로컬 검증 보고서와 패키지는 Git에서 제외한다.
 
 ## 기존 SDK 실습 프레임워크
 
