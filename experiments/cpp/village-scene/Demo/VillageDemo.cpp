@@ -45,7 +45,7 @@ bool VillageDemo::initialize(HINSTANCE instance, bool verify)
     wc.lpfnWndProc=window_proc; wc.hInstance=instance;
     wc.lpszClassName=L"VillageSceneDemo"; wc.hCursor=LoadCursorW(nullptr,IDC_ARROW);
     if (!RegisterClassW(&wc)) return false;
-    m_window=CreateWindowW(wc.lpszClassName,L"Village Scene 0.1.1 - 독립 마을 모듈",WS_OVERLAPPEDWINDOW,
+    m_window=CreateWindowW(wc.lpszClassName,L"Village Scene 0.2.0 - 독립 마을 모듈",WS_OVERLAPPEDWINDOW,
                            CW_USEDEFAULT,CW_USEDEFAULT,1280,760,nullptr,nullptr,instance,this);
     if (!m_window) return false;
     DXGI_SWAP_CHAIN_DESC desc{};
@@ -160,6 +160,7 @@ int VillageDemo::run(HINSTANCE instance, bool verify)
             report << "PASS: independent DX11 consumer, 360 GPU frames, all cameras/resolutions, finite motion/depth, frozen zero motion\n"
                    << "PASS: 120 simulated seconds, 16 independent routes, forward headings, bounded steps, mixed moving/resting actors, closed camera paths\n";
             report << "PASS: GPU motion diagnostic, 3 resolutions, alternating jitter removed at 0.1/8 px ranges, raw vectors preserved, temporal output stable\n";
+            report << "PASS: same-scene jitter A/B, 3 resolutions, off equality, alternating samples, stable reference, first-frame/history-zero equality, disabled view invalidation\n";
             return report ? 0 : 5;
         }
     }

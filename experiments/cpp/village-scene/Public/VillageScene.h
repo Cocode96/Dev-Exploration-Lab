@@ -29,9 +29,16 @@ class VillageScene final
         float speed{1};
         float motion_range{2}; // output pixels per frame for diagnostic saturation
         bool motion_include_jitter{}; // diagnostic only; reprojection always uses the original vectors
+        bool jitter_comparison{}; // render an additional unjittered input at the same resolution
         int resolution{1};
         int camera{};
         int diagnostic{1}; // 1 depth, 2 motion, 3 rejected history
+    };
+    struct JitterAnalysis
+    {
+        bool valid{};
+        array<float, 3> reference_difference{}; // mean absolute RGB difference: off, current, temporal
+        float sampling_difference{}; // mean absolute RGB difference: off vs current
     };
     bool initialize(ID3D11Device* device, const filesystem::path &directory);
     bool render(ID3D11Device* device, ID3D11DeviceContext* context, const Settings &settings, float delta);
@@ -48,6 +55,8 @@ class VillageScene final
         return m_error;
     }
     ID3D11ShaderResourceView *view(int index) const;
+    XMFLOAT2 jitter_uv() const { return m_jitter_uv; }
+    JitterAnalysis analyze_jitter(ID3D11Device* device, ID3D11DeviceContext* context) const;
     int resident_count() const
     {
         return static_cast<int>(m_residents.size());
@@ -112,17 +121,21 @@ class VillageScene final
     bool target(ID3D11Device *device, Target &result, int width, int height, DXGI_FORMAT format);
     void update_residents(ID3D11DeviceContext *context, float delta);
     void draw_scene(ID3D11DeviceContext *context, bool reference);
-    void post_process(ID3D11DeviceContext *context, Target &output, int mode);
-    bool m_ready{}, m_reset{true};
+    void post_process(ID3D11DeviceContext *context, Target &output, int mode,
+                      ID3D11ShaderResourceView* color = nullptr);
+    vector<XMFLOAT4> read_pixels(ID3D11Device* device, ID3D11DeviceContext* context, const Target& source) const;
+    bool m_ready{}, m_reset{true}, m_comparison_ready{};
     string m_error;
     float m_time{}, m_camera_time{};
     int m_resolution{-1}, m_camera{-1}, m_history_index{};
+    int m_comparison_resolution{-1};
     unsigned int m_triangles{}, m_frame{};
     array<Mesh, 13> m_meshes;
     vector<Object> m_objects;
     vector<Resident> m_residents;
     array<ComPtr<ID3D11ShaderResourceView>, 4> m_textures;
     Target m_color, m_motion, m_reference, m_current, m_diagnostic, m_temporal;
+    Target m_unjittered_input, m_unjittered_output;
     array<Target, 2> m_history;
     ComPtr<ID3D11DepthStencilView> m_depth, m_reference_depth;
     ComPtr<ID3D11VertexShader> m_vs, m_fullscreen_vs;

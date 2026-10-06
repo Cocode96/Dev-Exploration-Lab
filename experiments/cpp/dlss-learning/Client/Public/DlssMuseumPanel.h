@@ -36,6 +36,8 @@ private:
     void load_progress();
     void render_village(Engine::ApplicationContext& context);
     void render_motion_controls();
+    void render_jitter_comparison(Engine::ApplicationContext& context);
+    void render_concept_model();
     void reset();
 
     Engine::MuseumSimulation m_simulation;
@@ -65,6 +67,11 @@ private:
     bool m_show_outline{};
     bool m_disoccluded{};
     float m_exposure{2}, m_cpu_ms{10}, m_gpu_ms{8}, m_fps{60};
+    bool m_jitter_playing{true};
+    unsigned int m_jitter_frames{};
+    float m_jitter_clock{}, m_jitter_zoom{2};
+    float m_jitter_center_x{.45f}, m_jitter_center_y{.6f};
+    Village::VillageScene::JitterAnalysis m_jitter_analysis;
     std::string m_save_status;
 };
 }

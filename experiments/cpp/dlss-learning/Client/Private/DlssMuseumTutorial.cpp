@@ -61,18 +61,39 @@ void DlssMuseumPanel::select_lesson(int index)
     m_step = 0;
     m_room = MuseumCourse::lessons[m_lesson].room;
     reset();
-    m_shape_view = m_lesson >= 3 && m_lesson <= 5 ? 4 : 2;
+    m_shape_view = m_lesson < 2 ? 1 : m_lesson <= 5 && m_lesson >= 3 ? 4 : 2;
     m_village_settings = {};
-    m_village_view = m_lesson >= 5 && m_lesson <= 7 ? 3 : 0;
-    m_village_mode = m_lesson >= 5;
+    m_large_village = false;
+    m_village_view = m_lesson >= 5 && m_lesson <= 7 ? 3 : m_lesson < 3 ? 1 : 2;
+    m_village_mode = m_lesson == 3 || m_lesson >= 5;
+    m_jitter_zoom = 2;
+    m_jitter_center_x = .45f;
+    m_jitter_center_y = .6f;
+    m_jitter_playing = true;
+    m_jitter_frames = 0;
+    m_jitter_clock = 0;
+    m_jitter_analysis = {};
     if (m_lesson == 3)
+    {
         m_settings.movement = 0;
+        m_village_settings.camera_paused = m_village_settings.residents_paused = true;
+        m_village_settings.jitter_comparison = true;
+        m_village_settings.resolution = 0;
+    }
+    if (m_lesson == 6) m_settings.movement = 8;
+    if (m_lesson == 4) m_settings.jitter = false;
     if (m_lesson == 4 || m_lesson == 11)
     {
         m_settings.movement = 8;
         m_settings.reproject = false;
     }
-    m_village_settings.camera = m_lesson == 7 ? 2 : m_lesson >= 5 ? 1 : 0;
+    m_village_settings.camera = m_lesson == 3 || m_lesson == 7 ? 2 : m_lesson >= 4 ? 1 : 0;
+    if (m_lesson == 4)
+    {
+        m_village_settings.jitter = false;
+        m_village_settings.reproject = false;
+        m_village_settings.history_weight = .5f;
+    }
     m_village_settings.diagnostic = m_lesson == 5 ? 2 : m_lesson == 7 ? 3 : 1;
     m_village.reset_history();
 }
@@ -103,17 +124,6 @@ void DlssMuseumPanel::render_lesson()
                                m_disoccluded ? "서로 다른 표면 -> 이력 거부"
                                              : "같은 거리 -> 이력 후보 (거리만으로 확정하지 않음)");
         }
-        if (m_lesson == 8)
-        {
-            ImGui::SliderFloat("현재 노출 스케일", &m_exposure, .25f, 4, "%.2f");
-            ImGui::TextWrapped("이전: 0.40 / 현재: %.2f\n현재 스케일로 환산한 이전: %.2f", .4f * m_exposure,
-                               .4f * m_exposure);
-        }
-        if (m_lesson == 9 || m_lesson == 10)
-            ImGui::TextWrapped("준비: 초기화 -> query_support -> 입력 크기 결정 -> create_feature\n\n"
-                               "매 프레임: Renderer의 색상 / 깊이 / 모션 + 지터 값\n"
-                               "  -> evaluate -> 출력 / 후처리 / UI / Present\n\n"
-                               "종료: GPU 사용 완료 -> release_feature -> SDK 종료");
         if (m_lesson == 11)
         {
             ImGui::SliderFloat("CPU 비용 ms", &m_cpu_ms, 2, 30);
@@ -121,16 +131,7 @@ void DlssMuseumPanel::render_lesson()
             ImGui::TextWrapped("병렬 실행을 단순화한 처리율 상한: 약 %.0f FPS\n실측이 아닌 비용 모형",
                                1000 / max(m_cpu_ms, m_gpu_ms));
         }
-        if (m_lesson == 12)
-            ImGui::TextWrapped("SR: 낮은 해상도 -> 높은 해상도\nDLAA: 출력 해상도에서 안티앨리어싱\nRR: 광선 샘플 "
-                               "재구성\nFG: 시간 축의 추가 표시 프레임");
-        if (m_lesson == 13)
-        {
-            ImGui::SliderFloat("실제 렌더 FPS", &m_fps, 20, 120, "%.0f");
-            ImGui::TextWrapped("매 렌더 프레임 사이에 1장을 추가하는 예시\n표시: %.0f FPS / %.2f ms\n시뮬레이션이 "
-                               "렌더와 같은 빈도라면: %.2f ms",
-                               m_fps * 2, 500 / m_fps, 1000 / m_fps);
-        }
+
     }
     if (lesson.exercise >= 0)
     {
@@ -283,6 +284,11 @@ void DlssMuseumPanel::render_village(ApplicationContext &context)
         ImGui::TextWrapped("마을 로딩 실패: %s", m_village.error().c_str());
         return;
     }
+    if (m_lesson == 3)
+    {
+        render_jitter_comparison(context);
+        return;
+    }
     auto &settings = m_village_settings;
     const bool wide = ImGui::GetContentRegionAvail().x >= 820;
     if (!wide)
@@ -378,6 +384,145 @@ void DlssMuseumPanel::render_village(ApplicationContext &context)
                 m_large_village = false;
         }
         ImGui::End();
+    }
+}
+
+void DlssMuseumPanel::render_jitter_comparison(ApplicationContext &context)
+{
+    auto &settings = m_village_settings;
+    ImGui::TextWrapped("같은 장면 / 같은 입력 크기 / 샘플 위치만 변경");
+    ImGui::SetNextItemWidth(160);
+    bool reset = ImGui::Combo("입력 크기", &settings.resolution, "160 x 90\0 320 x 180\0 640 x 360\0");
+    ImGui::Checkbox("천천히 재생", &m_jitter_playing);
+    ImGui::SameLine();
+    bool step = ImGui::Button("한 프레임");
+    if (step) m_jitter_playing = false;
+    ImGui::SameLine();
+    reset |= ImGui::Button("누적 초기화");
+    if (reset)
+    {
+        m_village.reset_history();
+        m_jitter_frames = 0;
+        m_jitter_clock = 0;
+    }
+    if (m_jitter_playing) m_jitter_clock += min(ImGui::GetIO().DeltaTime, .1f);
+    if (!m_jitter_frames || step || (m_jitter_playing && m_jitter_clock >= .35f))
+    {
+        settings.paused = false;
+        settings.camera_paused = settings.residents_paused = true;
+        settings.jitter = settings.reproject = settings.reject_depth = settings.jitter_comparison = true;
+        if (!m_village.render(context.renderer().device(), context.renderer().device_context(), settings, 1.0f / 60))
+        {
+            ImGui::TextWrapped("%s", m_village.error().c_str());
+            return;
+        }
+        ++m_jitter_frames;
+        m_jitter_clock = 0;
+        m_jitter_analysis = {};
+    }
+    const int input_width = 160 << settings.resolution;
+    const auto offset = m_village.jitter_uv();
+    ImGui::TextWrapped("%u번째 관측 / 샘플 오프셋 (%+.2f, %+.2f) 입력 px",
+                       m_jitter_frames, offset.x * input_width, offset.y * input_width * 9 / 16);
+    ImGui::SetNextItemWidth(140);
+    ImGui::SliderFloat("같은 영역 확대", &m_jitter_zoom, 1, 4, "%.1fx");
+    if (ImGui::CollapsingHeader("관찰 영역 이동"))
+    {
+        ImGui::SliderFloat("가로 중심", &m_jitter_center_x, 0, 1);
+        ImGui::SliderFloat("세로 중심", &m_jitter_center_y, 0, 1);
+    }
+    const float half = .5f / m_jitter_zoom;
+    const float x = clamp(m_jitter_center_x, half, 1 - half);
+    const float y = clamp(m_jitter_center_y, half, 1 - half);
+    const int views[]{4, 1, 2, 0};
+    const char *labels[]{"A 지터 끔 / 저해상도 확대", "B 지터 적용 / 현재 한 장",
+                         "C 지터 + 누적 / 교육용 필터", "D 기준 / 640 x 360 직접 렌더"};
+    const float image_height = clamp((ImGui::GetContentRegionAvail().y - 175) / 2, 80.0f, 230.0f);
+    if (ImGui::BeginTable("Jitter comparisons", 2, ImGuiTableFlags_SizingStretchSame))
+    {
+        for (int i = 0; i < 4; ++i)
+        {
+            ImGui::TableNextColumn();
+            ImGui::TextWrapped("%s", labels[i]);
+            const float width = max(16.0f, min(ImGui::GetContentRegionAvail().x, image_height * 16 / 9));
+            ImGui::Image(static_cast<ImTextureID>(reinterpret_cast<uintptr_t>(m_village.view(views[i]))),
+                         {width, width * 9 / 16}, {x - half, y - half}, {x + half, y + half});
+        }
+        ImGui::EndTable();
+    }
+    ImGui::TextWrapped("A는 고정, B는 지붕과 창틀 경계가 교대합니다. C는 유효한 이전 결과를 정렬해 85%% 섞습니다. "
+                       "지터만으로 선명해지는 것은 아니며 이 단순 필터는 흐려질 수도 있습니다.");
+    if (ImGui::Button("현재 네 영상 비교 분석"))
+    {
+        m_jitter_playing = false;
+        m_jitter_analysis = m_village.analyze_jitter(context.renderer().device(), context.renderer().device_context());
+    }
+    if (m_jitter_analysis.valid)
+    {
+        const auto &a = m_jitter_analysis;
+        ImGui::TextWrapped("전체 640 x 360 RGB 평균 절대 차이 (0~1, 확대 영역만의 값 아님)\n"
+                           "A-D %.5f / B-D %.5f / C-D %.5f\nA-B %.5f",
+                           a.reference_difference[0], a.reference_difference[1], a.reference_difference[2],
+                           a.sampling_difference);
+        ImGui::TextWrapped("D도 한 번 직접 렌더한 참고 영상입니다. 차이가 작다는 사실만으로 선명도나 시간 안정성이 "
+                           "더 좋다고 판정할 수 없습니다. B-D에는 샘플 위치 이동에 따른 차이도 포함됩니다.");
+    }
+}
+
+void DlssMuseumPanel::render_concept_model()
+{
+    ImGui::TextColored({.4f, .85f, .76f, 1}, "이 장의 관찰 모형");
+    if (m_lesson == 8)
+    {
+        ImGui::TextWrapped("노출이 달라진 두 프레임을 같은 스케일로 맞추기");
+        ImGui::SliderFloat("현재 노출 스케일", &m_exposure, .25f, 4, "%.2f");
+        const float values[]{.4f, .4f * m_exposure, .4f * m_exposure};
+        const char *labels[]{"이전 원본", "현재", "환산한 이전"};
+        for (int i = 0; i < 3; ++i)
+        {
+            ImGui::Text("%s: %.2f", labels[i], values[i]);
+            ImGui::ProgressBar(values[i] / 1.6f, {-1, 24}, "");
+        }
+        ImGui::TextWrapped("막대의 전체 범위는 0~1.60입니다. 이전 노출을 1로 가정하고 이전 값에 현재/이전 노출 비율을 "
+                           "곱합니다. 같은 표면도 노출 스케일이 다르면 숫자가 달라집니다. 이 모형은 마을 밝기를 바꾸지 않습니다.");
+    }
+    if (m_lesson == 9 || m_lesson == 10)
+    {
+        ImGui::TextWrapped("준비 (기능을 만들 때)\n초기화 -> query_support -> 입력 크기 결정 -> create_feature");
+        ImGui::Separator();
+        ImGui::TextWrapped("반복 (매 렌더 프레임)\nRenderer: 색상 / 깊이 / 모션 + 지터 값\n"
+                           "  -> evaluate -> 출력 / 후처리 / UI / Present");
+        ImGui::Separator();
+        ImGui::TextWrapped("종료 (GPU 사용 완료 후)\nrelease_feature -> SDK 종료");
+        ImGui::Spacing();
+        ImGui::TextWrapped("C++ 객체를 만들고 반복 호출한 뒤 정리하는 흐름과 연결해 보세요. 색상은 표면의 값, "
+                           "깊이는 앞뒤 관계, 모션은 이전 위치를 찾는 단서, 지터는 이번 샘플 위치입니다.\n\n"
+                           "이 지도는 연결 순서를 설명합니다. 이 앱은 NVIDIA SDK를 실행하지 않으며 비워 둔 NGX 함수는 그대로입니다.");
+    }
+    if (m_lesson == 12)
+    {
+        const char *names[]{"SR", "DLAA", "RR", "FG"};
+        const char *roles[]{"낮은 해상도 입력 -> 높은 해상도 출력", "출력 해상도 입력 -> 경계의 계단과 깜빡임 완화",
+                            "적은 광선 샘플의 신호 -> 재구성된 광선 추적 영상", "렌더된 프레임들 -> 추가 표시 프레임"};
+        for (int i = 0; i < 4; ++i)
+        {
+            ImGui::TextColored({.4f, .85f, .76f, 1}, "%s", names[i]);
+            ImGui::TextWrapped("%s", roles[i]);
+            ImGui::Separator();
+        }
+        ImGui::TextWrapped("SR/DLAA는 공간의 픽셀, FG는 시간 사이의 표시 프레임에 주목하세요. RR은 광선 추적 신호를 "
+                           "다룹니다. 여기서는 역할을 비교하며 실제 각 기능의 출력 비교를 실행하지 않습니다.");
+    }
+    if (m_lesson == 13)
+    {
+        ImGui::SliderFloat("실제 렌더 FPS", &m_fps, 20, 120, "%.0f");
+        ImGui::TextWrapped("한 장을 추가하는 시간 순서 모형\n\n렌더 A -> 생성 G -> 렌더 B -> 생성 G -> 렌더 C\n\n"
+                           "렌더 간격: %.2f ms\n표시 간격: %.2f ms (%.0f FPS)", 1000 / m_fps, 500 / m_fps, m_fps * 2);
+        ImGui::Separator();
+        ImGui::TextWrapped("시뮬레이션이 렌더와 같은 빈도라면 입력과 게임 상태 갱신 간격은 %.2f ms입니다. "
+                           "G에는 새 게임 상태를 계산한 것이 아니라 중간 표시 영상을 넣습니다. 실제 지연은 생성 비용과 "
+                           "렌더 대기열에도 영향을 받으므로 표시 FPS만으로 계산할 수 없습니다.\n\n"
+                           "이 슬라이더는 숫자 모형이며 앱의 실제 FPS나 게임 진행 속도를 바꾸지 않습니다.", 1000 / m_fps);
     }
 }
 
@@ -510,57 +655,62 @@ bool DlssMuseumPanel::render(ApplicationContext &context)
         if (show_lesson)
             ImGui::SameLine();
         ImGui::BeginChild("관찰 실험", {0, 0}, true);
-        if (ImGui::RadioButton("단순 도형", !m_village_mode))
-            m_village_mode = false;
-        ImGui::SameLine();
-        if (ImGui::RadioButton("마을 실습", m_village_mode))
-            m_village_mode = true;
-        // Keep a valid independent snapshot for C++ exercises even while the village is visible.
-        if (!m_village_mode)
-        {
-            ImGui::Combo(
-                "볼 영상", &m_shape_view,
-                "기준 / 직접 샘플\0최근접 / 픽셀 복사\0쌍선형 / 네 픽셀\0이전 프레임 / 정렬 전\0시간 혼합 / 모형\0");
-            if (ImGui::CollapsingHeader("도형 실험 설정"))
-            {
-                if (ImGui::Combo("도형 입력", &m_resolution, "16 x 9\0 32 x 18\0 64 x 36\0"))
-                    m_settings.input_width = 16 << m_resolution;
-                ImGui::SliderFloat("확대 관찰", &m_zoom, 1, 4, "%.1fx");
-                ImGui::SliderFloat("장면 위치", &m_settings.position, -12, 12, "%.1f px");
-                if (m_room != 0)
-                {
-                    ImGui::SliderFloat("이동량", &m_settings.movement, -8, 8, "%.1f px");
-                    ImGui::SliderFloat("이전 비중", &m_settings.history_weight, 0, 1);
-                    ImGui::Checkbox("지터 샘플", &m_settings.jitter);
-                    ImGui::SameLine();
-                    ImGui::Checkbox("재투영", &m_settings.reproject);
-                    ImGui::Checkbox("재생", &m_playing);
-                    ImGui::SameLine();
-                    ImGui::Checkbox("모션 화살표", &m_show_vectors);
-                }
-            }
-            if (m_playing)
-            {
-                m_settings.position += m_settings.movement * min(ImGui::GetIO().DeltaTime, .1f) * 30;
-                if (abs(m_settings.position) > 12)
-                    m_settings.position = 0;
-            }
-        }
-        m_simulation.update(m_settings);
-        if (m_village_mode)
-            render_village(context);
+        if (m_lesson == 8 || m_lesson == 9 || m_lesson == 10 || m_lesson == 12 || m_lesson == 13)
+            render_concept_model();
         else
         {
-            for (unsigned int i = 0; i < static_cast<unsigned int>(MuseumSimulation::View::Count); ++i)
+            if (ImGui::RadioButton("단순 도형", !m_village_mode))
+                m_village_mode = false;
+            ImGui::SameLine();
+            if (ImGui::RadioButton("마을 실습", m_village_mode))
+                m_village_mode = true;
+            // Keep a valid independent snapshot for C++ exercises even while the village is visible.
+            if (!m_village_mode)
             {
-                auto pixels = m_simulation.rgba(static_cast<MuseumSimulation::View>(i));
-                ok &= context.renderer().upload_museum_image(i, pixels.data(), 128, 72);
+                ImGui::Combo(
+                    "볼 영상", &m_shape_view,
+                    "기준 / 직접 샘플\0최근접 / 픽셀 복사\0쌍선형 / 네 픽셀\0이전 프레임 / 정렬 전\0시간 혼합 / 모형\0");
+                if (ImGui::CollapsingHeader("도형 실험 설정"))
+                {
+                    if (ImGui::Combo("도형 입력", &m_resolution, "16 x 9\0 32 x 18\0 64 x 36\0"))
+                        m_settings.input_width = 16 << m_resolution;
+                    ImGui::SliderFloat("확대 관찰", &m_zoom, 1, 4, "%.1fx");
+                    ImGui::SliderFloat("장면 위치", &m_settings.position, -12, 12, "%.1f px");
+                    if (m_room != 0)
+                    {
+                        ImGui::SliderFloat("이동량", &m_settings.movement, -8, 8, "%.1f px");
+                        ImGui::SliderFloat("이전 비중", &m_settings.history_weight, 0, 1);
+                        ImGui::Checkbox("지터 샘플", &m_settings.jitter);
+                        ImGui::SameLine();
+                        ImGui::Checkbox("재투영", &m_settings.reproject);
+                        ImGui::Checkbox("재생", &m_playing);
+                        ImGui::SameLine();
+                        ImGui::Checkbox("모션 화살표", &m_show_vectors);
+                    }
+                }
+                if (m_playing)
+                {
+                    m_settings.position += m_settings.movement * min(ImGui::GetIO().DeltaTime, .1f) * 30;
+                    if (abs(m_settings.position) > 12)
+                        m_settings.position = 0;
+                }
             }
-            const char *labels[]{"기준 / 직접 샘플", "최근접 / 픽셀 복사", "쌍선형 / 네 픽셀", "이전 프레임 / 정렬 전",
-                                 "시간 혼합 / 모형"};
-            render_image(context, static_cast<MuseumSimulation::View>(m_shape_view), labels[m_shape_view]);
-            ImGui::TextWrapped(
-                "CPU 원리 모형 / 실제 DLSS 아님. 마을 실습에서는 실제 DX11 장면의 색상, 깊이와 모션을 관찰합니다.");
+            m_simulation.update(m_settings);
+            if (m_village_mode)
+                render_village(context);
+            else
+            {
+                for (unsigned int i = 0; i < static_cast<unsigned int>(MuseumSimulation::View::Count); ++i)
+                {
+                    auto pixels = m_simulation.rgba(static_cast<MuseumSimulation::View>(i));
+                    ok &= context.renderer().upload_museum_image(i, pixels.data(), 128, 72);
+                }
+                const char *labels[]{"기준 / 직접 샘플", "최근접 / 픽셀 복사", "쌍선형 / 네 픽셀", "이전 프레임 / 정렬 전",
+                                     "시간 혼합 / 모형"};
+                render_image(context, static_cast<MuseumSimulation::View>(m_shape_view), labels[m_shape_view]);
+                ImGui::TextWrapped(
+                    "CPU 원리 모형 / 실제 DLSS 아님. 마을 실습에서는 실제 DX11 장면의 색상, 깊이와 모션을 관찰합니다.");
+            }
         }
         ImGui::EndChild();
     }

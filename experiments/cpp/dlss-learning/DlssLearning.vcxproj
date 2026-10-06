@@ -27,7 +27,7 @@
   </PropertyGroup>
   <PropertyGroup Condition="'$(Museum)'=='true'">
     <OutDir>$(ProjectDir)x64\$(Configuration)Museum\</OutDir><IntDir>$(OutDir)obj\</IntDir>
-    <TargetName>DlssMuseum-0.8.0-museum</TargetName><NgxLibrary></NgxLibrary>
+    <TargetName>DlssMuseum-0.9.0-museum</TargetName><NgxLibrary></NgxLibrary>
   </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile>

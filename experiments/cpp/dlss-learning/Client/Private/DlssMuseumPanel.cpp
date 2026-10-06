@@ -39,10 +39,30 @@ bool DlssMuseumPanel::set_verification_case(unsigned int index)
 {
     if(index==0) return m_screen==Screen::Title && Village::VillageScene::verify_paths();
     if(index==1) {m_screen=Screen::Guide;return true;}
-    if(index>=2 && index<58) {m_screen=Screen::Exhibit;select_lesson((index-2)/4);m_step=(index-2)%4;m_village_mode=false;return true;}
-    if(index>=58 && index<70) {m_screen=Screen::Exhibit;m_village_mode=true;m_village_settings.camera=(index-58)/4;m_village_settings.resolution=(index-58)%3;m_village_settings.diagnostic=1+(index%3);m_village_settings.reproject=index%2==0;m_village_settings.reject_depth=index%3!=0;return true;}
-    if(index==70) {return_to_title();return !in_exhibit();}
-    if(index==71) {m_screen=Screen::Exhibit;select_lesson(2);m_village_mode=false;m_exercise_room=0;const auto code=m_exercise.load_code(0);strncpy_s(m_code.data(),m_code.size(),code.c_str(),_TRUNCATE);m_open_exercise=true;return true;}
+    if(index>=2 && index<58) {m_screen=Screen::Exhibit;select_lesson((index-2)/4);m_step=(index-2)%4;return true;}
+    if(index>=58 && index<70) {m_screen=Screen::Exhibit;select_lesson(5);m_village_mode=true;m_village_settings.camera=(index-58)/4;m_village_settings.resolution=(index-58)%3;m_village_settings.diagnostic=1+(index%3);m_village_settings.reproject=index%2==0;m_village_settings.reject_depth=index%3!=0;return true;}
+    if (index == 70) { select_lesson(3); m_focus_mode = 2; m_jitter_playing = false; return true; }
+    if (index == 71 || index == 72)
+    {
+        if (m_jitter_frames != 1) return false; // Paused comparison must not keep accumulating.
+        m_village_settings.resolution = index - 70;
+        m_village.reset_history(); m_jitter_frames = 0;
+        return true;
+    }
+    if (index == 73)
+    {
+        if (m_jitter_frames != 1) return false;
+        m_large_village = true; m_village_view = 3; m_village_settings.diagnostic = 1;
+        select_lesson(3);
+        return m_village_mode && !m_large_village && m_village_settings.jitter_comparison;
+    }
+    if (index == 74)
+    {
+        select_lesson(7);
+        return m_village_view == 3 && m_village_settings.diagnostic == 3 && !m_large_village;
+    }
+    if(index==75) {return_to_title();return !in_exhibit();}
+    if(index==76) {m_screen=Screen::Exhibit;select_lesson(2);m_village_mode=false;m_exercise_room=0;const auto code=m_exercise.load_code(0);strncpy_s(m_code.data(),m_code.size(),code.c_str(),_TRUNCATE);m_open_exercise=true;return true;}
     return false;
 }
 void DlssMuseumPanel::render_title()

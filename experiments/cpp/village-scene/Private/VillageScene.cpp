@@ -377,7 +377,8 @@ void VillageScene::draw_scene(ID3D11DeviceContext *context, bool reference)
     m_data.current_vp = saved;
 }
 
-void VillageScene::post_process(ID3D11DeviceContext *context, Target &output, int mode)
+void VillageScene::post_process(ID3D11DeviceContext *context, Target &output, int mode,
+                                ID3D11ShaderResourceView* color)
 {
     ID3D11ShaderResourceView *empty[3]{};
     context->PSSetShaderResources(0, 3, empty);
@@ -391,7 +392,7 @@ void VillageScene::post_process(ID3D11DeviceContext *context, Target &output, in
     context->PSSetShader(m_post_ps.Get(), nullptr, 0);
     m_data.display.x = float(mode);
     context->UpdateSubresource(m_constants.Get(), 0, nullptr, &m_data, 0, 0);
-    ID3D11ShaderResourceView *sources[]{m_color.srv.Get(), m_motion.srv.Get(),
+    ID3D11ShaderResourceView *sources[]{color ? color : m_color.srv.Get(), m_motion.srv.Get(),
                                         m_history[1 - m_history_index].srv.Get()};
     context->PSSetShaderResources(0, 3, sources);
     context->Draw(3, 0);
@@ -403,6 +404,7 @@ bool VillageScene::render(ID3D11Device* device, ID3D11DeviceContext* context, co
 {
     if (!m_ready)
         return false;
+    m_comparison_ready = false;
     try
     {
         ID3D11ShaderResourceView *empty[3]{};
@@ -482,6 +484,24 @@ bool VillageScene::render(ID3D11Device* device, ID3D11DeviceContext* context, co
         D3D11_VIEWPORT vp{0, 0, 640, 360, 0, 1};
         context->RSSetViewports(1, &vp);
         draw_scene(context, true);
+        if (settings.jitter_comparison)
+        {
+            if (m_comparison_resolution != settings.resolution)
+            {
+                target(device, m_unjittered_input, width, height, DXGI_FORMAT_R8G8B8A8_UNORM);
+                target(device, m_unjittered_output, 640, 360, DXGI_FORMAT_R32G32B32A32_FLOAT);
+                m_comparison_resolution = settings.resolution;
+            }
+            context->ClearRenderTargetView(m_unjittered_input.rtv.Get(), sky);
+            context->ClearDepthStencilView(m_depth.Get(), D3D11_CLEAR_DEPTH, 1, 0);
+            auto* unjittered = m_unjittered_input.rtv.Get();
+            context->OMSetRenderTargets(1, &unjittered, m_depth.Get());
+            vp.Width = float(width);
+            vp.Height = float(height);
+            context->RSSetViewports(1, &vp);
+            // Same scene time and input size; only the projection's jitter is removed.
+            draw_scene(context, true);
+        }
         context->ClearRenderTargetView(m_color.rtv.Get(), sky);
         context->ClearRenderTargetView(m_motion.rtv.Get(), clear);
         context->ClearDepthStencilView(m_depth.Get(), D3D11_CLEAR_DEPTH, 1, 0);
@@ -492,11 +512,14 @@ bool VillageScene::render(ID3D11Device* device, ID3D11DeviceContext* context, co
         context->RSSetViewports(1, &vp);
         draw_scene(context, false);
         context->OMSetRenderTargets(0, nullptr, nullptr);
+        if (settings.jitter_comparison)
+            post_process(context, m_unjittered_output, 4, m_unjittered_input.srv.Get());
         post_process(context, m_current, 4);
         post_process(context, m_diagnostic, settings.diagnostic ? settings.diagnostic : 4);
         post_process(context, m_history[m_history_index], 0);
         m_history_index = 1 - m_history_index;
         post_process(context, m_temporal, 5);
+        m_comparison_ready = settings.jitter_comparison;
         m_reset = false;
         if (dt > 0)
             ++m_frame;
@@ -517,7 +540,62 @@ ID3D11ShaderResourceView *VillageScene::view(int index) const
         return m_current.srv.Get();
     if (index == 2)
         return m_temporal.srv.Get();
+    if (index == 4)
+        return m_comparison_ready ? m_unjittered_output.srv.Get() : nullptr;
     return m_diagnostic.srv.Get();
+}
+
+vector<XMFLOAT4> VillageScene::read_pixels(ID3D11Device* device, ID3D11DeviceContext* context,
+                                         const Target& source) const
+{
+    vector<XMFLOAT4> pixels;
+    if (!source.texture) return pixels;
+    D3D11_TEXTURE2D_DESC description{};
+    source.texture->GetDesc(&description);
+    description.Usage = D3D11_USAGE_STAGING;
+    description.BindFlags = 0;
+    description.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
+    ComPtr<ID3D11Texture2D> copy;
+    if (FAILED(device->CreateTexture2D(&description, nullptr, &copy))) return pixels;
+    context->CopyResource(copy.Get(), source.texture.Get());
+    D3D11_MAPPED_SUBRESOURCE mapped{};
+    if (FAILED(context->Map(copy.Get(), 0, D3D11_MAP_READ, 0, &mapped))) return pixels;
+    pixels.resize(size_t(description.Width) * description.Height);
+    for (UINT y = 0; y < description.Height; ++y)
+        memcpy(pixels.data() + size_t(y) * description.Width,
+               static_cast<const uint8_t*>(mapped.pData) + y * mapped.RowPitch,
+               size_t(description.Width) * sizeof(XMFLOAT4));
+    context->Unmap(copy.Get(), 0);
+    return pixels;
+}
+
+VillageScene::JitterAnalysis VillageScene::analyze_jitter(ID3D11Device* device, ID3D11DeviceContext* context) const
+{
+    JitterAnalysis result;
+    if (!m_comparison_ready) return result;
+    const auto reference = read_pixels(device, context, m_reference);
+    const auto off = read_pixels(device, context, m_unjittered_output);
+    const auto current = read_pixels(device, context, m_current);
+    const auto temporal = read_pixels(device, context, m_temporal);
+    if (reference.empty() || off.size() != reference.size() || current.size() != reference.size()
+        || temporal.size() != reference.size()) return result;
+    const auto difference = [](const XMFLOAT4& a, const XMFLOAT4& b)
+    {
+        return (double(abs(a.x - b.x)) + abs(a.y - b.y) + abs(a.z - b.z)) / 3;
+    };
+    array<double, 4> sums{};
+    for (size_t i = 0; i < reference.size(); ++i)
+    {
+        sums[0] += difference(off[i], reference[i]);
+        sums[1] += difference(current[i], reference[i]);
+        sums[2] += difference(temporal[i], reference[i]);
+        sums[3] += difference(off[i], current[i]);
+    }
+    for (int i = 0; i < 3; ++i)
+        result.reference_difference[i] = float(sums[i] / reference.size());
+    result.sampling_difference = float(sums[3] / reference.size());
+    result.valid = all_of(sums.begin(), sums.end(), [](double value) { return isfinite(value); });
+    return result;
 }
 
 bool VillageScene::verify_readback(ID3D11Device* device, ID3D11DeviceContext* context)
@@ -594,27 +672,6 @@ bool VillageScene::verify_readback(ID3D11Device* device, ID3D11DeviceContext* co
     context->Unmap(staging.Get(), 0);
     if (dynamic_pixels == 0 || static_pixels <= 100) return false;
 
-    const auto read_pixels = [&](const Target& source)
-    {
-        D3D11_TEXTURE2D_DESC description{};
-        source.texture->GetDesc(&description);
-        description.Usage = D3D11_USAGE_STAGING;
-        description.BindFlags = 0;
-        description.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
-        ComPtr<ID3D11Texture2D> copy;
-        vector<XMFLOAT4> pixels;
-        if (FAILED(device->CreateTexture2D(&description, nullptr, &copy))) return pixels;
-        context->CopyResource(copy.Get(), source.texture.Get());
-        D3D11_MAPPED_SUBRESOURCE mapped{};
-        if (FAILED(context->Map(copy.Get(), 0, D3D11_MAP_READ, 0, &mapped))) return pixels;
-        pixels.resize(size_t(description.Width) * description.Height);
-        for (UINT y = 0; y < description.Height; ++y)
-            memcpy(pixels.data() + size_t(y) * description.Width,
-                   static_cast<const uint8_t*>(mapped.pData) + y * mapped.RowPitch,
-                   size_t(description.Width) * sizeof(XMFLOAT4));
-        context->Unmap(copy.Get(), 0);
-        return pixels;
-    };
     // A stationary scene with alternating jitter must stay gray in the default diagnostic,
     // while the untouched reprojection vectors retain the known half-input-pixel offset.
     freeze.camera_paused = freeze.residents_paused = true;
@@ -632,8 +689,8 @@ bool VillageScene::verify_readback(ID3D11Device* device, ID3D11DeviceContext* co
         {
             freeze.motion_range = range;
             if (!render(device, context, freeze, 1.0f / 60)) return false;
-            const auto raw = read_pixels(m_motion);
-            const auto diagnostic = read_pixels(m_diagnostic);
+            const auto raw = read_pixels(device, context, m_motion);
+            const auto diagnostic = read_pixels(device, context, m_diagnostic);
             if (raw.empty() || diagnostic.empty()) return false;
             for (const auto& p : raw)
                 if (p.w > 0 && (abs(abs(p.x) - expected_x) > .00002f
@@ -648,7 +705,7 @@ bool VillageScene::verify_readback(ID3D11Device* device, ID3D11DeviceContext* co
         freeze.motion_range = .1f;
         freeze.motion_include_jitter = true;
         if (!render(device, context, freeze, 1.0f / 60)) return false;
-        const auto with_jitter = read_pixels(m_diagnostic);
+        const auto with_jitter = read_pixels(device, context, m_diagnostic);
         if (with_jitter.empty()) return false;
         const auto colored = count_if(with_jitter.begin(), with_jitter.end(), [](const auto& p)
         {
@@ -662,13 +719,13 @@ bool VillageScene::verify_readback(ID3D11Device* device, ID3D11DeviceContext* co
     freeze.history_weight = 1;
     freeze.reject_depth = false;
     if (!render(device, context, freeze, 0) || !render(device, context, freeze, 0)) return false;
-    const auto raw_before = read_pixels(m_motion);
-    const auto temporal_before = read_pixels(m_temporal);
+    const auto raw_before = read_pixels(device, context, m_motion);
+    const auto temporal_before = read_pixels(device, context, m_temporal);
     freeze.motion_include_jitter = false;
     freeze.motion_range = 8;
     if (!render(device, context, freeze, 0)) return false;
-    const auto raw_after = read_pixels(m_motion);
-    const auto temporal_after = read_pixels(m_temporal);
+    const auto raw_after = read_pixels(device, context, m_motion);
+    const auto temporal_after = read_pixels(device, context, m_temporal);
     if (raw_before.empty() || temporal_before.empty() || raw_before.size() != raw_after.size()
         || temporal_before.size() != temporal_after.size()) return false;
     // Linear texture fetches can introduce rounding even at a stationary pixel center.
@@ -678,6 +735,48 @@ bool VillageScene::verify_readback(ID3D11Device* device, ID3D11DeviceContext* co
         if (max({abs(temporal_before[i].x - temporal_after[i].x),
                  abs(temporal_before[i].y - temporal_after[i].y),
                  abs(temporal_before[i].z - temporal_after[i].z)}) > .0001f) return false;
+    // Same-scene A/B comparisons: equal with jitter disabled, different with it enabled.
+    freeze.paused = false;
+    freeze.history_weight = .85f;
+    freeze.reject_depth = freeze.reproject = freeze.jitter_comparison = true;
+    const auto rgb_difference = [](const vector<XMFLOAT4>& a, const vector<XMFLOAT4>& b)
+    {
+        if (a.empty() || a.size() != b.size()) return -1.0;
+        double sum = 0;
+        for (size_t i = 0; i < a.size(); ++i)
+            sum += abs(a[i].x - b[i].x) + abs(a[i].y - b[i].y) + abs(a[i].z - b[i].z);
+        return sum / (3 * a.size());
+    };
+    for (int resolution = 0; resolution < 3; ++resolution)
+    {
+        freeze.resolution = resolution;
+        freeze.jitter = false;
+        reset_history();
+        if (!render(device, context, freeze, 1.0f / 60)) return false;
+        auto analysis = analyze_jitter(device, context);
+        if (!analysis.valid || analysis.sampling_difference > .00001f) return false;
+        freeze.jitter = true;
+        reset_history();
+        if (!render(device, context, freeze, 1.0f / 60)) return false;
+        const auto first = read_pixels(device, context, m_current);
+        const auto off = read_pixels(device, context, m_unjittered_output);
+        const auto reference = read_pixels(device, context, m_reference);
+        if (rgb_difference(first, read_pixels(device, context, m_temporal)) > .00001) return false;
+        if (!render(device, context, freeze, 1.0f / 60)) return false;
+        const auto second = read_pixels(device, context, m_current);
+        if (rgb_difference(first, second) <= .0001
+            || rgb_difference(off, read_pixels(device, context, m_unjittered_output)) > .00001
+            || rgb_difference(reference, read_pixels(device, context, m_reference)) > .00001
+            || rgb_difference(second, read_pixels(device, context, m_temporal)) <= .00001) return false;
+        analysis = analyze_jitter(device, context);
+        if (!analysis.valid || analysis.sampling_difference <= .0001f) return false;
+        freeze.history_weight = 0;
+        if (!render(device, context, freeze, 1.0f / 60)
+            || rgb_difference(read_pixels(device, context, m_current), read_pixels(device, context, m_temporal)) > .00001) return false;
+        freeze.history_weight = .85f;
+    }
+    freeze.jitter_comparison = false;
+    if (!render(device, context, freeze, 1.0f / 60) || view(4) || analyze_jitter(device, context).valid) return false;
     return true;
 }
 

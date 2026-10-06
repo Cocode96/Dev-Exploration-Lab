@@ -10,7 +10,7 @@ $museum = if ($Experience -eq 'Museum') { 'true' } else { 'false' }
 if ($LASTEXITCODE -ne 0) { throw "Build failed: $LASTEXITCODE" }
 if (!$BuildOnly) {
     if ($Verify -and $Experience -ne 'Museum') { throw 'Verification is available for Museum only.' }
-    $relativePath = if ($Experience -eq 'Museum') { "x64/${Configuration}Museum/DlssMuseum-0.8.0-museum.exe" } else { "x64/$Configuration/DlssLearning.exe" }
+    $relativePath = if ($Experience -eq 'Museum') { "x64/${Configuration}Museum/DlssMuseum-0.9.0-museum.exe" } else { "x64/$Configuration/DlssLearning.exe" }
     $startOptions = @{ FilePath=(Join-Path $PSScriptRoot $relativePath); PassThru=$true; Wait=$true; WindowStyle='Normal' }
     if ($Verify) { $startOptions.WindowStyle='Hidden'; $startOptions.ArgumentList='--verify' }
     $app = Start-Process @startOptions
