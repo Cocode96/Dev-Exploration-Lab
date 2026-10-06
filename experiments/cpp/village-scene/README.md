@@ -1,6 +1,6 @@
 # Village Scene
 
-`0.1.1`은 Kenney 마을, 애니메이션 주민, 카메라 경로와 스카이스피어를 그리는 C++20/DX11 소스 모듈이다. DLSS, NGX, 강의 UI, 특정 프로젝트의 Renderer/ApplicationContext에 의존하지 않는다. DLSS 학습 게임과 이 폴더의 독립 데모가 같은 모듈을 사용한다.
+`0.2.0`은 Kenney 마을, 애니메이션 주민, 카메라 경로와 스카이스피어를 그리는 C++20/DX11 소스 모듈이다. DLSS, NGX, 강의 UI, 특정 프로젝트의 Renderer/ApplicationContext에 의존하지 않는다. DLSS 학습 게임과 이 폴더의 독립 데모가 같은 모듈을 사용한다.
 
 ## 실행
 
@@ -11,7 +11,7 @@
 ./Package.ps1
 ```
 
-빌드는 Visual Studio C++ v145와 Windows SDK를 사용한다. 데모 UI만 저장소의 `../dx11-wboit-benchmark/ThirdParty/imgui`를 사용하며 모듈 본체는 ImGui에 의존하지 않는다. 실행 파일은 `x64/Release/VillageDemo-0.1.1.exe`, 실행용 패키지는 `packages/VillageScene-0.1.1.zip`이다. 패키지는 Windows/DX11에서 `START.cmd`로 실행한다. 정적 CRT를 사용하며 실행 시 네트워크나 에셋 다운로드가 필요 없다.
+빌드는 Visual Studio C++ v145와 Windows SDK를 사용한다. 데모 UI만 저장소의 `../dx11-wboit-benchmark/ThirdParty/imgui`를 사용하며 모듈 본체는 ImGui에 의존하지 않는다. 실행 파일은 `x64/Release/VillageDemo-0.2.0.exe`, 실행용 패키지는 `packages/VillageScene-0.2.0.zip`이다. 패키지는 Windows/DX11에서 `START.cmd`로 실행한다. 정적 CRT를 사용하며 실행 시 네트워크나 에셋 다운로드가 필요 없다.
 
 ## 다른 프로젝트에서 사용
 
@@ -72,3 +72,30 @@ GPU 회귀 검사는 160/320/640 입력 폭에서 정지 장면과 교대 지터
 2026-10-06, 0.1.1의 Debug/Release 검사와 DLSS 소비자 0.8.0의 Debug/Release 검사를 통과했다. ZIP을 별도 TEMP 폴더에 풀고 다른 작업 디렉터리에서 360프레임 검사와 지터 진단 회귀 검사를 통과했다. 배포 EXE/셰이더는 빌드 산출물과 SHA-256이 같으며 로컬 진행/DB/빌드 중간 파일을 포함하지 않는다.
 
 에셋은 [Kenney CC0 원본과 변환 기록](Assets/Village/SOURCES.md)을 따른다. 원본 변환 도구와 다운로드 스크립트도 이 모듈 폴더로 옮겼다. 단순 조명과 시간 필터를 사용하며 실제 DLSS, 그림자, 반사, 충돌 회피를 제공하지 않는다.
+
+
+## 0.2.0 같은 장면의 지터 비교 API
+
+`Settings::jitter_comparison`은 기본 false다. true이면 시뮬레이션을 한 번 갱신한 뒤 같은 카메라/주민/입력 크기로 지터를 끈 영상을 추가 렌더한다. 비교용 렌더와 텍스처 비용은 이 설정을 켰을 때만 발생한다.
+
+- `view(4)`: 지터를 끈 입력의 640 x 360 쌍선형 확대. 최근 성공한 render가 비교 모드일 때만 유효하며 비교를 끄거나 렌더가 실패하면 nullptr이다. 기존 view(0~3)의 의미는 유지한다.
+- `jitter_uv()`: 최근 투영 지터의 UV 오프셋. 입력 폭/높이를 곱하면 입력 픽셀 단위다.
+- `analyze_jitter(device, context)`: 전체 비교 영상의 GPU readback. `valid` 확인 후 사용한다. `reference_difference[0/1/2]`는 지터 끔/현재/누적과 기준 영상의 RGB 평균 절대 차이, `sampling_difference`는 지터 끔과 현재의 차이다. 채널 값 0~1 스케일이며 크롭/확대 표시와 무관하다. 동기 읽기 비용이 있으므로 사용자가 분석할 때만 호출한다.
+
+```cpp
+settings.camera_paused = settings.residents_paused = true;
+settings.jitter = settings.jitter_comparison = true;
+// 한 번 호출할 때마다 두 샘플 위상 중 다음 위상으로 진행한다.
+if (scene.render(device, context, settings, 1.0f / 60))
+{
+    auto* jitterOff = scene.view(4); // 모듈 소유, 호출자가 해제하지 않는다.
+    auto analysis = scene.analyze_jitter(device, context);
+    if (analysis.valid) { /* 호스트 UI에 수치를 표시한다. */ }
+}
+```
+
+완전히 고정된 비교를 표시하려면 render 호출을 멈추고 기존 SRV를 사용한다. `paused`는 시간 진행을 멈추지만 render 호출 자체가 시간 혼합을 수행한다는 기존 계약은 유지한다. 이 SRV들은 다음 렌더에서 내용이 바뀌며 입력 크기 변경 시 비교 텍스처도 재생성되므로 다시 조회한다.
+
+Debug/Release 독립 데모 360프레임과 Museum 0.9.0의 308프레임 검사를 통과했다. GPU 읽기로 3개 해상도의 지터 끔 동일성, 교대 샘플 변화, 고정 기준, 초기/비중 0의 현재 영상 동일성과 비활성 view 무효화를 확인했다. 실제 NVIDIA DLSS 품질 검증은 아니다.
+
+- 새 ZIP을 별도 TEMP 폴더에 풀고 다른 작업 디렉터리에서 실행 검사를 통과했다. EXE/셰이더의 SHA-256 일치와 로컬 진행/DB/빌드 중간 파일 미포함을 확인했다.
