@@ -118,7 +118,7 @@ class VillageScene final
     float m_time{}, m_camera_time{};
     int m_resolution{-1}, m_camera{-1}, m_history_index{};
     unsigned int m_triangles{}, m_frame{};
-    array<Mesh, 11> m_meshes;
+    array<Mesh, 12> m_meshes;
     vector<Object> m_objects;
     vector<Resident> m_residents;
     array<ComPtr<ID3D11ShaderResourceView>, 4> m_textures;

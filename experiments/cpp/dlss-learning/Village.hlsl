@@ -25,7 +25,13 @@ struct GBuffer {float4 color:SV_Target0; float4 motion:SV_Target1;};
 GBuffer PSMain(Interpolated v) {
     GBuffer o;
     float3 color=colorMap.Sample(linearClamp,v.uv).rgb;
-    if (v.worldPosition.y < -0.03) {
+    bool mountain=v.uv.x < -1;
+    if (mountain) {
+        float height=v.worldPosition.y;
+        color=lerp(float3(.19,.34,.23),float3(.43,.46,.43),saturate((height-6)/14));
+        color=lerp(color,float3(.76,.80,.78),saturate((height-22)/5));
+    }
+    else if (v.worldPosition.y < -0.03) {
         float2 p=v.worldPosition.xz;
         bool road=abs(p.x)<5.6 || abs(abs(p.x)-24)<2.4 || abs(abs(p.y)-9)<2.4 || abs(abs(p.y)-27)<2.4;
         color=road ? float3(.30,.34,.38) : float3(.29,.48,.26);
@@ -34,6 +40,7 @@ GBuffer PSMain(Interpolated v) {
     }
     float light=.48+.52*saturate(dot(normalize(v.normal),normalize(float3(-.4,.8,-.3))));
     float fog=saturate((v.current.w-35)/90);
+    if (mountain) fog=min(fog,.70);
     o.color=float4(lerp(color*light,float3(.55,.71,.8),fog),1);
     float2 currentUV=v.current.xy/v.current.w*float2(.5,-.5)+.5;
     float2 previousUV=v.previous.xy/v.previous.w*float2(.5,-.5)+.5;
