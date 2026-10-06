@@ -83,7 +83,7 @@ void DlssMuseumPanel::render_lesson()
     ImGui::Separator();
     ImGui::Spacing();
     const char *content[]{lesson.principle, lesson.example, lesson.observation, lesson.takeaway};
-    ImGui::PushTextWrapPos(0);
+    ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + min(800.0f, ImGui::GetContentRegionAvail().x));
     ImGui::TextUnformatted(content[m_step]);
     ImGui::PopTextWrapPos();
     ImGui::Spacing();
@@ -143,8 +143,8 @@ void DlssMuseumPanel::render_lesson()
         }
     }
     if (m_lesson >= 5)
-        ImGui::TextWrapped("마을 장면에서는 실제 카메라/주민 변환으로 모션을 만들고 깊이로 이력을 검사합니다. 오른쪽 "
-                           "'마을 실습'에서 확인하세요.");
+        ImGui::TextWrapped("마을 장면에서는 실제 카메라/주민 변환으로 모션을 만들고 깊이로 이력을 검사합니다. '장면 "
+                           "집중' 또는 '마을 실습'에서 확인하세요.");
     if (m_step == 3 && m_lesson == 13)
         ImGui::TextWrapped("여기까지 강의 경로를 둘러봤습니다. 진행 완료는 열람 기록이며 이해도 자동 판정은 아닙니다.");
 }
@@ -164,8 +164,11 @@ void DlssMuseumPanel::render_exercise(ApplicationContext &context)
         m_open_exercise = false;
     }
     const auto size = ImGui::GetMainViewport()->WorkSize;
-    ImGui::SetNextWindowSize({min(size.x - 24, 1050.0f), max(200.0f, size.y - 40)}, ImGuiCond_Appearing);
-    if (!ImGui::BeginPopupModal("C++ 코드 실습", nullptr, ImGuiWindowFlags_NoSavedSettings))
+    const auto origin = ImGui::GetMainViewport()->WorkPos;
+    ImGui::SetNextWindowPos({origin.x + size.x * .5f, origin.y + size.y * .5f}, ImGuiCond_Always, {.5f, .5f});
+    ImGui::SetNextWindowSize({min(size.x - 24, 1050.0f), max(200.0f, size.y - 40)}, ImGuiCond_Always);
+    if (!ImGui::BeginPopupModal("C++ 코드 실습", nullptr,
+                               ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoResize))
         return;
     const char *names[]{"bilinear(a, b, c, d, tx, ty)", "blend_history(current, history, weight)",
                         "previous_x(current_x, movement)"};
@@ -261,65 +264,86 @@ void DlssMuseumPanel::render_village(ApplicationContext &context)
         return;
     }
     auto &settings = m_village_settings;
-    ImGui::TextWrapped(
-        "KENNEY VILLAGE / 주민 %d명 / 약 %u 삼각형\nDX11 실시간 장면 + 교육용 시간 필터 (실제 DLSS 아님)",
-        m_village.resident_count(), m_village.triangle_count());
-    ImGui::Combo("카메라 경로", &settings.camera, "마을 전경\0주민 거리\0가림과 등장\0");
-    ImGui::Combo("입력 크기", &settings.resolution, "160 x 90\0 320 x 180\0 640 x 360\0");
-    ImGui::Checkbox("전체 일시정지", &settings.paused);
+    const bool wide = ImGui::GetContentRegionAvail().x >= 820;
+    if (!wide)
+        ImGui::TextDisabled("KENNEY VILLAGE / 교육용 시간 필터");
+    ImGui::SetNextItemWidth(wide ? 180 : ImGui::GetContentRegionAvail().x * .56f);
+    ImGui::Combo("카메라", &settings.camera, "마을 전경\0주민 거리\0가림과 등장\0");
+    if (wide) ImGui::SameLine();
+    ImGui::Checkbox("일시정지", &settings.paused);
     ImGui::SameLine();
-    ImGui::Checkbox("카메라 정지", &settings.camera_paused);
-    ImGui::Checkbox("주민 정지", &settings.residents_paused);
-    ImGui::SameLine();
-    if (ImGui::Checkbox("지터", &settings.jitter))
-        m_village.reset_history();
-    ImGui::Checkbox("모션 재투영", &settings.reproject);
-    ImGui::SameLine();
-    ImGui::Checkbox("깊이로 이력 거부", &settings.reject_depth);
-    ImGui::SliderFloat("이력 비중", &settings.history_weight, 0, .98f, "%.2f");
-    if (ImGui::Button("이력 초기화"))
-        m_village.reset_history();
-    ImGui::SameLine();
-    ImGui::Checkbox("큰 비교 화면", &m_large_village);
-    ImGui::Combo("진단 영상", &settings.diagnostic,
-                 "선택 없음\0깊이 (가까움=검정)\0모션 (정지=회색)\0이력 거부 (빨강)\0");
+    if (ImGui::Button("나란히 비교"))
+        m_large_village = true;
+    if (wide) ImGui::SameLine();
+    ImGui::SetNextItemWidth(wide ? 180 : ImGui::GetContentRegionAvail().x * .7f);
+    ImGui::Combo("볼 영상", &m_village_view, "기준 렌더\0저해상도 확대\0시간 재구성\0진단\0");
+    if (m_village_view == 3 || m_large_village)
+        ImGui::Combo("진단", &settings.diagnostic, "선택 없음\0깊이\0모션\0이력 거부\0");
+    if (ImGui::CollapsingHeader("실험 설정"))
+    {
+        ImGui::Combo("입력 크기", &settings.resolution, "160 x 90\0 320 x 180\0 640 x 360\0");
+        ImGui::Checkbox("카메라 정지", &settings.camera_paused);
+        ImGui::SameLine();
+        ImGui::Checkbox("주민 정지", &settings.residents_paused);
+        if (ImGui::Checkbox("지터", &settings.jitter))
+            m_village.reset_history();
+        ImGui::SameLine();
+        ImGui::Checkbox("모션 재투영", &settings.reproject);
+        ImGui::Checkbox("깊이로 이력 거부", &settings.reject_depth);
+        ImGui::SliderFloat("이력 비중", &settings.history_weight, 0, .98f, "%.2f");
+        if (ImGui::Button("이력 초기화"))
+            m_village.reset_history();
+        ImGui::TextWrapped("주민 %d명 / %u 삼각형. 모션에는 카메라, 주민 이동과 애니메이션이 반영됩니다.",
+                           m_village.resident_count(), m_village.triangle_count());
+    }
     if (!m_village.render(context.renderer(), settings, ImGui::GetIO().DeltaTime))
     {
         ImGui::TextWrapped("%s", m_village.error().c_str());
         return;
     }
-    ImGui::TextWrapped("관찰: 주민이 건물 뒤에서 나오는 순간을 보세요. 재투영을 끄면 잔상이, 깊이 거부를 끄면 다른 "
-                       "표면의 이력이 섞일 수 있습니다.");
-    const bool large = m_large_village;
-    if (large)
+    const char *diagnostics[]{"진단 선택 없음", "깊이 / 가까움=검정", "모션 / 정지=회색", "이력 거부 / 빨강=거부"};
+    const char *titles[]{"기준 640 x 360 / 직접 렌더", "현재 저해상도 / 쌍선형 확대", "시간 재구성 / 교육용 필터",
+                         diagnostics[settings.diagnostic]};
+    ImGui::TextWrapped("%s", titles[m_village_view]);
+    float width =
+        max(16.0f, min(ImGui::GetContentRegionAvail().x, max(60.0f, ImGui::GetContentRegionAvail().y - 48) * 16 / 9));
+    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + (ImGui::GetContentRegionAvail().x - width) * .5f);
+    ImGui::Image(static_cast<ImTextureID>(reinterpret_cast<uintptr_t>(m_village.view(m_village_view))),
+                 {width, width * 9 / 16});
+    ImGui::TextWrapped("건물 뒤에서 나오는 주민과 윤곽을 관찰하세요. '볼 영상'으로 같은 장면의 결과를 바꿔 봅니다.");
+    if (m_large_village)
     {
         const auto *viewport = ImGui::GetMainViewport();
         ImGui::SetNextWindowPos(
             {viewport->WorkPos.x + viewport->WorkSize.x * .5f, viewport->WorkPos.y + viewport->WorkSize.y * .5f},
-            ImGuiCond_Appearing, {.5f, .5f});
+            ImGuiCond_Always, {.5f, .5f});
         ImGui::SetNextWindowSize({min(1000.0f, viewport->WorkSize.x - 24), max(200.0f, viewport->WorkSize.y - 24)},
-                                 ImGuiCond_Appearing);
-        ImGui::Begin("마을 비교 확대", &m_large_village, ImGuiWindowFlags_NoSavedSettings);
-    }
-    const char *titles[]{"기준 640 x 360 / 직접 렌더", "현재 저해상도 / 쌍선형 확대", "시간 재구성 / 교육용 필터",
-                         "진단 / 색과 단위는 위 설명 참조"};
-    if (ImGui::BeginTable("Village comparisons", 2, ImGuiTableFlags_SizingStretchSame))
-    {
-        for (int i = 0; i < 4; ++i)
+                                 ImGuiCond_Always);
+        if (ImGui::Begin("마을 비교 확대", &m_large_village,
+                         ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse))
         {
-            ImGui::TableNextColumn();
-            ImGui::TextWrapped("%s", titles[i]);
-            float width = max(16.0f, ImGui::GetContentRegionAvail().x);
-            ImGui::Image(static_cast<ImTextureID>(reinterpret_cast<uintptr_t>(m_village.view(i))),
-                         {width, width * 9 / 16});
+            ImGui::Checkbox("일시정지", &settings.paused);
+            ImGui::SameLine();
+            ImGui::SetNextItemWidth(180);
+            ImGui::Combo("진단", &settings.diagnostic, "선택 없음\0깊이\0모션\0이력 거부\0");
+            const float image_height = max(20.0f, (ImGui::GetContentRegionAvail().y - 96) / 2);
+            if (ImGui::BeginTable("Village comparisons", 2, ImGuiTableFlags_SizingStretchSame))
+            {
+                for (int i = 0; i < 4; ++i)
+                {
+                    ImGui::TableNextColumn();
+                    ImGui::TextWrapped("%s", i == 3 ? diagnostics[settings.diagnostic] : titles[i]);
+                    width = min(ImGui::GetContentRegionAvail().x, image_height * 16 / 9);
+                    ImGui::Image(static_cast<ImTextureID>(reinterpret_cast<uintptr_t>(m_village.view(i))),
+                                 {width, width * 9 / 16});
+                }
+                ImGui::EndTable();
+            }
+            if (ImGui::Button("비교 닫기"))
+                m_large_village = false;
         }
-        ImGui::EndTable();
-    }
-    if (large)
         ImGui::End();
-    ImGui::TextWrapped("카메라: Catmull-Rom 폐곡선 / 주민: 길 그래프에서 목적지 선택, 달리기와 대기 "
-                       "애니메이션\n모션에는 이전 카메라, 주민 이동과 애니메이션 정점 위치가 함께 반영됩니다. 빨강은 "
-                       "첫 프레임, 화면 밖 또는 깊이 불일치로 거부한 이력입니다.");
+    }
 }
 
 bool DlssMuseumPanel::verify_village(ApplicationContext &context)
@@ -351,123 +375,160 @@ bool DlssMuseumPanel::render(ApplicationContext &context)
             ++completed;
     ImGui::Text("DLSS MUSEUM / %s / 강의 %d / 14 완료", RenderConfig::version, completed);
     ImGui::Separator();
-    const float sidebar = viewport->WorkSize.x < 1000 ? 150.0f : 205.0f;
-    ImGui::BeginChild("강의 목록", {sidebar, 0}, true);
-    ImGui::TextWrapped("튜토리얼 지도\n진행은 열람 기록입니다.");
-    ImGui::Separator();
-    for (int i = 0; i < 14; ++i)
+    ImGui::RadioButton("함께 보기", &m_focus_mode, 0);
+    ImGui::SameLine();
+    ImGui::RadioButton("강의 집중", &m_focus_mode, 1);
+    ImGui::SameLine();
+    ImGui::RadioButton("장면 집중", &m_focus_mode, 2);
+    if (viewport->WorkSize.x >= 1100)
     {
-        ImGui::PushID(i);
-        if (m_progress[i] == 15)
-            ImGui::PushStyleColor(ImGuiCol_Text, {.4f, .85f, .65f, 1});
-        if (ImGui::Selectable(MuseumCourse::lessons[i].title, m_lesson == i, 0, {0, 30}))
+        ImGui::SameLine();
+        ImGui::Checkbox("목록", &m_show_outline);
+    }
+    ImGui::SetNextItemWidth(min(420.0f, ImGui::GetContentRegionAvail().x));
+    if (ImGui::BeginCombo("##lesson", MuseumCourse::lessons[m_lesson].title))
+    {
+        for (int i = 0; i < 14; ++i)
+            if (ImGui::Selectable(MuseumCourse::lessons[i].title, i == m_lesson))
+            {
+                select_lesson(i);
+                save_progress();
+            }
+        ImGui::EndCombo();
+    }
+    ImGui::Separator();
+    if (m_show_outline && viewport->WorkSize.x >= 1100)
+    {
+        ImGui::BeginChild("강의 목록", {205, 0}, true);
+        ImGui::TextWrapped("튜토리얼 지도\n진행은 열람 기록입니다.");
+        ImGui::Separator();
+        for (int i = 0; i < 14; ++i)
         {
-            select_lesson(i);
+            ImGui::PushID(i);
+            if (m_progress[i] == 15)
+                ImGui::PushStyleColor(ImGuiCol_Text, {.4f, .85f, .65f, 1});
+            if (ImGui::Selectable(MuseumCourse::lessons[i].title, m_lesson == i, 0, {0, 30}))
+            {
+                select_lesson(i);
+                save_progress();
+            }
+            if (m_progress[i] == 15)
+                ImGui::PopStyleColor();
+            ImGui::PopID();
+        }
+        ImGui::TextWrapped("%s", m_save_status.c_str());
+        ImGui::EndChild();
+        ImGui::SameLine();
+    }
+    float available = ImGui::GetContentRegionAvail().x;
+    const bool show_lesson = m_focus_mode != 2;
+    const bool show_scene = m_focus_mode == 2 || (m_focus_mode == 0 && available >= 820);
+    bool ok = true;
+    m_simulation.update(m_settings);
+    if (show_lesson)
+    {
+        ImGui::BeginChild("강의 본문", {show_scene ? available * .44f : available, 0}, true);
+        if (!show_scene && m_focus_mode == 0)
+            ImGui::TextWrapped("좁은 창에서는 '장면 집중'으로 관찰 화면을 열 수 있습니다.");
+        ImGui::BeginChild("설명", {0, -84});
+        ImGui::SetWindowFontScale(1.2f);
+        ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + min(800.0f, ImGui::GetContentRegionAvail().x));
+        render_lesson();
+        ImGui::PopTextWrapPos();
+        if (m_lesson_changed)
+        {
+            ImGui::SetScrollY(0);
+            m_lesson_changed = false;
+        }
+        ImGui::EndChild();
+        ImGui::Separator();
+        ImGui::BeginDisabled(m_step == 0 && m_lesson == 0);
+        if (ImGui::Button("이전", {70, 32}))
+        {
+            if (m_step > 0)
+                --m_step;
+            else
+            {
+                select_lesson(m_lesson - 1);
+                m_step = 3;
+            }
+            m_lesson_changed = true;
             save_progress();
         }
-        if (m_progress[i] == 15)
-            ImGui::PopStyleColor();
-        ImGui::PopID();
+        ImGui::EndDisabled();
+        ImGui::SameLine();
+        if (ImGui::Button(m_step == 3 ? "강의 완료 / 다음" : "다음 단계", {-1, 32}))
+        {
+            m_progress[m_lesson] |= 1u << m_step;
+            if (m_step < 3)
+                ++m_step;
+            else if (m_lesson < 13)
+                select_lesson(m_lesson + 1);
+            m_lesson_changed = true;
+            save_progress();
+        }
+        ImGui::ProgressBar((m_step + 1) / 4.0f, {-1, 12}, "");
+        ImGui::EndChild();
     }
-    ImGui::TextWrapped("%s", m_save_status.c_str());
-    ImGui::EndChild();
-    ImGui::SameLine();
-    float available = ImGui::GetContentRegionAvail().x;
-    ImGui::BeginChild("강의 본문", {max(240.0f, available * .43f), 0}, true);
-    ImGui::BeginChild("설명", {0, -84});
-    render_lesson();
-    if (m_lesson_changed)
+    if (show_scene)
     {
-        ImGui::SetScrollY(0);
-        m_lesson_changed = false;
-    }
-    ImGui::EndChild();
-    ImGui::Separator();
-    ImGui::BeginDisabled(m_step == 0 && m_lesson == 0);
-    if (ImGui::Button("이전", {70, 32}))
-    {
-        if (m_step > 0)
-            --m_step;
+        if (show_lesson)
+            ImGui::SameLine();
+        ImGui::BeginChild("관찰 실험", {0, 0}, true);
+        if (ImGui::RadioButton("단순 도형", !m_village_mode))
+            m_village_mode = false;
+        ImGui::SameLine();
+        if (ImGui::RadioButton("마을 실습", m_village_mode))
+            m_village_mode = true;
+        // Keep a valid independent snapshot for C++ exercises even while the village is visible.
+        if (!m_village_mode)
+        {
+            ImGui::Combo(
+                "볼 영상", &m_shape_view,
+                "기준 / 직접 샘플\0최근접 / 픽셀 복사\0쌍선형 / 네 픽셀\0이전 프레임 / 정렬 전\0시간 혼합 / 모형\0");
+            if (ImGui::CollapsingHeader("도형 실험 설정"))
+            {
+                if (ImGui::Combo("도형 입력", &m_resolution, "16 x 9\0 32 x 18\0 64 x 36\0"))
+                    m_settings.input_width = 16 << m_resolution;
+                ImGui::SliderFloat("확대 관찰", &m_zoom, 1, 4, "%.1fx");
+                ImGui::SliderFloat("장면 위치", &m_settings.position, -12, 12, "%.1f px");
+                if (m_room != 0)
+                {
+                    ImGui::SliderFloat("이동량", &m_settings.movement, -8, 8, "%.1f px");
+                    ImGui::SliderFloat("이전 비중", &m_settings.history_weight, 0, 1);
+                    ImGui::Checkbox("지터 샘플", &m_settings.jitter);
+                    ImGui::SameLine();
+                    ImGui::Checkbox("재투영", &m_settings.reproject);
+                    ImGui::Checkbox("재생", &m_playing);
+                    ImGui::SameLine();
+                    ImGui::Checkbox("모션 화살표", &m_show_vectors);
+                }
+            }
+            if (m_playing)
+            {
+                m_settings.position += m_settings.movement * min(ImGui::GetIO().DeltaTime, .1f) * 30;
+                if (abs(m_settings.position) > 12)
+                    m_settings.position = 0;
+            }
+        }
+        m_simulation.update(m_settings);
+        if (m_village_mode)
+            render_village(context);
         else
         {
-            select_lesson(m_lesson - 1);
-            m_step = 3;
-        }
-        m_lesson_changed = true;
-        save_progress();
-    }
-    ImGui::EndDisabled();
-    ImGui::SameLine();
-    if (ImGui::Button(m_step == 3 ? "강의 완료 / 다음" : "다음 단계", {-1, 32}))
-    {
-        m_progress[m_lesson] |= 1u << m_step;
-        if (m_step < 3)
-            ++m_step;
-        else if (m_lesson < 13)
-            select_lesson(m_lesson + 1);
-        m_lesson_changed = true;
-        save_progress();
-    }
-    ImGui::ProgressBar((m_step + 1) / 4.0f, {-1, 12}, "");
-    ImGui::EndChild();
-    ImGui::SameLine();
-    ImGui::BeginChild("관찰 실험", {0, 0}, true);
-    if (ImGui::RadioButton("단순 도형", !m_village_mode))
-        m_village_mode = false;
-    ImGui::SameLine();
-    if (ImGui::RadioButton("마을 실습", m_village_mode))
-        m_village_mode = true;
-    // Keep a valid independent snapshot for C++ exercises even while the village is visible.
-    if (!m_village_mode)
-    {
-        if (ImGui::Combo("도형 입력", &m_resolution, "16 x 9\0 32 x 18\0 64 x 36\0"))
-            m_settings.input_width = 16 << m_resolution;
-        ImGui::SliderFloat("확대 관찰", &m_zoom, 1, 4, "%.1fx");
-        ImGui::SliderFloat("장면 위치", &m_settings.position, -12, 12, "%.1f px");
-        if (m_room != 0)
-        {
-            ImGui::SliderFloat("이동량", &m_settings.movement, -8, 8, "%.1f px");
-            ImGui::SliderFloat("이전 비중", &m_settings.history_weight, 0, 1);
-            ImGui::Checkbox("지터 샘플", &m_settings.jitter);
-            ImGui::SameLine();
-            ImGui::Checkbox("재투영", &m_settings.reproject);
-            ImGui::Checkbox("재생", &m_playing);
-            ImGui::SameLine();
-            ImGui::Checkbox("모션 화살표", &m_show_vectors);
-        }
-        if (m_playing)
-        {
-            m_settings.position += m_settings.movement * min(ImGui::GetIO().DeltaTime, .1f) * 30;
-            if (abs(m_settings.position) > 12)
-                m_settings.position = 0;
-        }
-    }
-    m_simulation.update(m_settings);
-    bool ok = true;
-    if (m_village_mode)
-        render_village(context);
-    else
-    {
-        for (unsigned int i = 0; i < static_cast<unsigned int>(MuseumSimulation::View::Count); ++i)
-        {
-            auto pixels = m_simulation.rgba(static_cast<MuseumSimulation::View>(i));
-            ok &= context.renderer().upload_museum_image(i, pixels.data(), 128, 72);
-        }
-        if (ImGui::BeginTable("도형 비교", 2, ImGuiTableFlags_SizingStretchSame))
-        {
+            for (unsigned int i = 0; i < static_cast<unsigned int>(MuseumSimulation::View::Count); ++i)
+            {
+                auto pixels = m_simulation.rgba(static_cast<MuseumSimulation::View>(i));
+                ok &= context.renderer().upload_museum_image(i, pixels.data(), 128, 72);
+            }
             const char *labels[]{"기준 / 직접 샘플", "최근접 / 픽셀 복사", "쌍선형 / 네 픽셀", "이전 프레임 / 정렬 전",
                                  "시간 혼합 / 모형"};
-            for (int i = 0; i < (m_room ? 5 : 3); ++i)
-            {
-                ImGui::TableNextColumn();
-                render_image(context, static_cast<MuseumSimulation::View>(i), labels[i]);
-            }
-            ImGui::EndTable();
+            render_image(context, static_cast<MuseumSimulation::View>(m_shape_view), labels[m_shape_view]);
+            ImGui::TextWrapped(
+                "CPU 원리 모형 / 실제 DLSS 아님. 마을 실습에서는 실제 DX11 장면의 색상, 깊이와 모션을 관찰합니다.");
         }
-        ImGui::TextWrapped(
-            "CPU 원리 모형 / 실제 DLSS 아님. 마을 실습에서는 실제 DX11 장면의 색상, 깊이와 모션을 관찰합니다.");
+        ImGui::EndChild();
     }
-    ImGui::EndChild();
     ImGui::End();
     render_exercise(context);
     return ok;

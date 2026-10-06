@@ -95,7 +95,7 @@ void DlssMuseumPanel::render_title()
     {
         ImGui::TextWrapped("관람 안내");
         ImGui::Separator();
-        ImGui::TextWrapped("14개 강의를 원리, 숫자 예시, 직접 관찰, 정리 순서로 따라갑니다. 강의는 항상 왼쪽 본문에 보이고 오른쪽에서 장면을 조작합니다.");
+        ImGui::TextWrapped("14개 강의를 원리, 숫자 예시, 직접 관찰, 정리 순서로 따라갑니다. '함께 보기'로 설명과 장면을 나란히 보고, '강의 집중'과 '장면 집중'으로 하나씩 크게 볼 수 있습니다.");
         ImGui::TextWrapped("단순 도형으로 시작하고 마을 실습에서 움직이는 주민과 카메라를 관찰하세요. 코드 실습 버튼은 별도 편집 팝업을 엽니다. API나 AI 연결은 없습니다.");
         ImGui::TextWrapped("전시 안의 '타이틀로 돌아가기'는 재생을 멈춥니다. 다시 시작하면 첫 전시의 기본 조건으로 돌아갑니다.");
         ImGui::Dummy({0, 16});
@@ -136,7 +136,8 @@ void DlssMuseumPanel::reset()
 void DlssMuseumPanel::render_image(ApplicationContext& context, MuseumSimulation::View view, const char* title)
 {
     ImGui::TextUnformatted(title);
-    const float width = max(16.0f, ImGui::GetContentRegionAvail().x);
+    const float width = max(16.0f, min(ImGui::GetContentRegionAvail().x,
+        max(60.0f, ImGui::GetContentRegionAvail().y - 60) * 16 / 9));
     const ImVec2 size{width, width * 9 / 16};
     auto* texture = context.renderer().museum_srv(static_cast<unsigned int>(view));
     if (!texture)
