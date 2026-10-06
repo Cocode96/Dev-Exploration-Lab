@@ -42,6 +42,9 @@ bool MainApp::initialize(HINSTANCE instance, int show_command)
     m_context = make_unique<Engine::ApplicationContext>();
     if (!m_context->initialize(m_window, RenderConfig::window_width, RenderConfig::window_height, directory))
         return false;
+#ifdef DLSS_MUSEUM
+    m_debug_panel.initialize();
+#endif
     m_initialized = true;
     return true;
 }
@@ -118,18 +121,19 @@ int MainApp::run()
 #ifdef DLSS_MUSEUM
         if (verify && frame % 4 == 0)
         {
-            m_debug_panel.set_verification_case(frame / 4);
+            if (!m_debug_panel.set_verification_case(frame / 4)) return 1;
             m_context->renderer().request_resize(frame % 8 ? 1280 : 960, frame % 8 ? 720 : 540);
         }
 #endif
         if (!render()) return 1;
 #ifdef DLSS_MUSEUM
-        if (verify && ++frame == 48)
+        if (m_debug_panel.exit_requested()) PostQuitMessage(0);
+        if (verify && ++frame == 60)
         {
             wchar_t executable_path[32768]{};
             if (!GetModuleFileNameW(nullptr, executable_path, 32768)) return 1;
             ofstream report(filesystem::path(executable_path).parent_path() / "museum-verification.txt");
-            report << "PASS: model invariants, 3 rooms, 12 settings, 48 DX11/ImGui frames, resize\n";
+            report << "PASS: title, guide, start, return, model invariants, 3 rooms, 12 settings, 60 DX11/ImGui frames, resize\n";
             return report ? 0 : 1;
         }
 #endif
@@ -141,7 +145,11 @@ void MainApp::update()
 {
     auto& ui = m_context->debug_ui_manager();
     ui.begin_frame();
+#ifdef DLSS_MUSEUM
+    if (m_debug_panel.in_exhibit()) ui.render_workspace();
+#else
     ui.render_workspace();
+#endif
 }
 
 bool MainApp::render()
@@ -153,7 +161,7 @@ bool MainApp::render()
     m_context->dlss_manager().render();
 #endif
 #ifdef DLSS_MUSEUM
-    ui.render_log_panel();
+    if (m_debug_panel.in_exhibit()) ui.render_log_panel();
     if (!m_debug_panel.render(*m_context))
     {
         ui.end_frame();
