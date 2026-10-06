@@ -43,7 +43,7 @@ bool MainApp::initialize(HINSTANCE instance, int show_command)
     if (!m_context->initialize(m_window, RenderConfig::window_width, RenderConfig::window_height, directory))
         return false;
 #ifdef DLSS_MUSEUM
-    m_debug_panel.initialize();
+    m_debug_panel.initialize(directory);
 #endif
     m_initialized = true;
     return true;
@@ -128,12 +128,13 @@ int MainApp::run()
         if (!render()) return 1;
 #ifdef DLSS_MUSEUM
         if (m_debug_panel.exit_requested()) PostQuitMessage(0);
-        if (verify && ++frame == 60)
+        if (verify && frame == 279 && !m_debug_panel.verify_village(*m_context)) return 1;
+        if (verify && ++frame == 288)
         {
             wchar_t executable_path[32768]{};
             if (!GetModuleFileNameW(nullptr, executable_path, 32768)) return 1;
             ofstream report(filesystem::path(executable_path).parent_path() / "museum-verification.txt");
-            report << "PASS: title, guide, start, return, model invariants, 3 rooms, 12 settings, 60 DX11/ImGui frames, resize\n";
+            report << "PASS: title, guide, 14 lessons x 4 steps, 12 village settings, GPU depth/motion readback, Catmull-Rom loop, code popup, return, 288 DX11 frames, resize\n";
             return report ? 0 : 1;
         }
 #endif
@@ -146,7 +147,7 @@ void MainApp::update()
     auto& ui = m_context->debug_ui_manager();
     ui.begin_frame();
 #ifdef DLSS_MUSEUM
-    if (m_debug_panel.in_exhibit()) ui.render_workspace();
+    // Museum uses a dedicated tutorial layout.
 #else
     ui.render_workspace();
 #endif
@@ -161,7 +162,7 @@ bool MainApp::render()
     m_context->dlss_manager().render();
 #endif
 #ifdef DLSS_MUSEUM
-    if (m_debug_panel.in_exhibit()) ui.render_log_panel();
+
     if (!m_debug_panel.render(*m_context))
     {
         ui.end_frame();

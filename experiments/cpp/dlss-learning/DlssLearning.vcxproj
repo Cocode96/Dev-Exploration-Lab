@@ -27,7 +27,7 @@
   </PropertyGroup>
   <PropertyGroup Condition="'$(Museum)'=='true'">
     <OutDir>$(ProjectDir)x64\$(Configuration)Museum\</OutDir><IntDir>$(OutDir)obj\</IntDir>
-    <TargetName>DlssMuseum-0.5.1-museum</TargetName><NgxLibrary></NgxLibrary>
+    <TargetName>DlssMuseum-0.6.0-museum</TargetName><NgxLibrary></NgxLibrary>
   </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile>
@@ -42,7 +42,7 @@
     <Link>
       <SubSystem>Windows</SubSystem><GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalLibraryDirectories>$(NgxRoot)\lib\Windows_x86_64\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>$(NgxLibrary);d3d11.lib;dxgi.lib;d3dcompiler.lib;shell32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>$(NgxLibrary);d3d11.lib;dxgi.lib;d3dcompiler.lib;shell32.lib;windowscodecs.lib;ole32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -50,6 +50,13 @@
     <ClCompile Include="Client\Private\MainApp.cpp" />
     <ClCompile Include="Client\Private\DlssDebugPanel.cpp" Condition="'$(Museum)'!='true'" />
     <ClCompile Include="Client\Private\DlssMuseumPanel.cpp" Condition="'$(Museum)'=='true'" />
+    <ClCompile Include="Client\Private\DlssMuseumTutorial.cpp" Condition="'$(Museum)'=='true'" />
+    <ClCompile Include="Client\Private\MuseumCourse.cpp" Condition="'$(Museum)'=='true'" />
+    <ClInclude Include="Client\Public\MuseumCourse.h" />
+    <ClCompile Include="Engine\Private\ExerciseRunner.cpp" Condition="'$(Museum)'=='true'" />
+    <ClInclude Include="Engine\Public\ExerciseRunner.h" />
+    <ClCompile Include="Engine\Private\VillageScene.cpp" Condition="'$(Museum)'=='true'" />
+    <ClInclude Include="Engine\Public\VillageScene.h" />
     <ClCompile Include="Engine\Private\MuseumSimulation.cpp" Condition="'$(Museum)'=='true'" />
     <ClCompile Include="Engine\Private\ApplicationContext.cpp" />
     <ClCompile Include="Engine\Private\Renderer.cpp" />
@@ -81,6 +88,10 @@
   </Target>
   <Target Name="CopyMuseumLicense" AfterTargets="Build" Condition="'$(Museum)'=='true'">
     <Copy SourceFiles="$(ImGuiRoot)\LICENSE.txt" DestinationFiles="$(OutDir)Dear-ImGui-LICENSE.txt" SkipUnchangedFiles="true" />
+    <ItemGroup><MuseumAssets Include="$(ProjectDir)Assets\Village\*" /><ExerciseFiles Include="$(ProjectDir)Exercises\*" /></ItemGroup>
+    <Copy SourceFiles="@(MuseumAssets)" DestinationFolder="$(OutDir)Assets\Village" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(ExerciseFiles)" DestinationFolder="$(OutDir)Exercises" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(ProjectDir)Run-Exercise.ps1;$(ProjectDir)Village.hlsl" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
   </Target>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>
