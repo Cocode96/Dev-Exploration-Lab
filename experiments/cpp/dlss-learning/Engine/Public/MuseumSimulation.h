@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <vector>
+#include <array>
 
 namespace Engine
 {
@@ -33,10 +34,12 @@ public:
     vector<uint32_t> rgba(View view) const;
     static float sample(const Image& image, float x, float y, bool linear);
     static bool verify();
+    const vector<array<float, 6>>& exercise_inputs(int room) const { return m_exercise_inputs[room]; }
 
 private:
     static float scene(float x, float y, float position);
     static Image render_input(int width, float position, float jitter_x, float jitter_y);
     Image m_images[static_cast<int>(View::Count)];
+    array<vector<array<float, 6>>, 3> m_exercise_inputs;
 };
 }

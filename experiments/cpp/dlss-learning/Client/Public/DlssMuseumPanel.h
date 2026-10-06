@@ -1,6 +1,10 @@
 #pragma once
 
 #include "MuseumSimulation.h"
+#include "ExerciseRunner.h"
+#include "VillageScene.h"
+#include "MuseumCourse.h"
+#include <array>
 
 struct ImFont;
 
@@ -12,11 +16,12 @@ class DlssMuseumPanel final
 {
 public:
     DlssMuseumPanel() { reset(); }
-    void initialize();
+    void initialize(const std::filesystem::path& directory);
     bool render(Engine::ApplicationContext& context);
     bool set_verification_case(unsigned int index);
     bool in_exhibit() const { return m_screen == Screen::Exhibit; }
     bool exit_requested() const { return m_exit_requested; }
+    bool verify_village(Engine::ApplicationContext& context);
 
 private:
     enum class Screen { Title, Guide, Exhibit };
@@ -25,9 +30,15 @@ private:
     void return_to_title();
     void render_image(Engine::ApplicationContext& context, Engine::MuseumSimulation::View view, const char* title);
     void render_lesson();
+    void select_lesson(int index);
+    void render_exercise(Engine::ApplicationContext& context);
+    void save_progress();
+    void load_progress();
+    void render_village(Engine::ApplicationContext& context);
     void reset();
 
     Engine::MuseumSimulation m_simulation;
+    Engine::MuseumSimulation m_exercise_snapshot;
     Engine::MuseumSimulation::Settings m_settings;
     int m_room{};
     int m_resolution{1};
@@ -39,5 +50,18 @@ private:
     Screen m_screen{Screen::Title};
     bool m_exit_requested{};
     ImFont* m_title_font{}; // ImGui font atlas가 소유한다.
+    ImFont* m_code_font{};
+    std::filesystem::path m_directory;
+    Engine::ExerciseRunner m_exercise;
+    Engine::VillageScene m_village;
+    Engine::VillageScene::Settings m_village_settings;
+    int m_lesson{}, m_step{}, m_exercise_room{-1};
+    std::array<unsigned int, 14> m_progress{};
+    std::array<bool, 3> m_exercise_passed{};
+    std::array<char, 16384> m_code{};
+    bool m_hint{}, m_open_exercise{}, m_village_mode{}, m_village_attempted{}, m_large_village{};
+    bool m_disoccluded{};
+    float m_exposure{2}, m_cpu_ms{10}, m_gpu_ms{8}, m_fps{60};
+    std::string m_save_status;
 };
 }

@@ -52,6 +52,7 @@ void MuseumSimulation::update(const Settings& settings)
     const Image current = render_input(width, settings.position, jitter_x, jitter_y);
     const Image previous = render_input(width, settings.position - settings.movement, -jitter_x, -jitter_y);
     for (auto& image : m_images) image = {128, 72, vector<float>(128 * 72)};
+    for (auto& inputs : m_exercise_inputs) inputs.resize(128*72);
     for (int y = 0; y < 72; ++y)
         for (int x = 0; x < 128; ++x)
         {
@@ -67,6 +68,11 @@ void MuseumSimulation::update(const Settings& settings)
             // 쌍선형 보간에 필요한 주변 픽셀까지 화면 안에 있어야 이력을 사용한다.
             const bool valid_history = history_x >= 0 && history_x <= previous.width - 1
                 && py >= 0 && py <= previous.height - 1;
+            const float x0=floor(sx), y0=floor(sy);
+            m_exercise_inputs[0][index]={sample(current,x0,y0,false),sample(current,x0+1,y0,false),
+                sample(current,x0,y0+1,false),sample(current,x0+1,y0+1,false),sx-x0,sy-y0};
+            m_exercise_inputs[1][index]={current_value,history,valid_history?settings.history_weight:0,0,0,0};
+            m_exercise_inputs[2][index]={float(x),settings.movement,0,0,0,0};
             m_images[static_cast<int>(View::Reference)].pixels[index] = scene(x + 0.5f, y + 0.5f, settings.position);
             m_images[static_cast<int>(View::Nearest)].pixels[index] = sample(current, sx, sy, false);
             m_images[static_cast<int>(View::Bilinear)].pixels[index] = current_value;

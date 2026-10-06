@@ -5,6 +5,9 @@
     <Filter Include="Client\MainApp" />
     <Filter Include="Client\DlssDebugPanel" />
     <Filter Include="Client\DlssMuseumPanel" />
+    <Filter Include="Client\MuseumCourse" />
+    <Filter Include="Engine\ExerciseRunner" />
+    <Filter Include="Engine\VillageScene" />
     <Filter Include="Engine" />
     <Filter Include="Engine\ApplicationContext" />
     <Filter Include="Engine\Renderer" />
@@ -23,6 +26,13 @@
     <ClCompile Include="Client\Private\DlssDebugPanel.cpp"><Filter>Client\DlssDebugPanel</Filter></ClCompile>
     <ClInclude Include="Client\Public\DlssMuseumPanel.h"><Filter>Client\DlssMuseumPanel</Filter></ClInclude>
     <ClCompile Include="Client\Private\DlssMuseumPanel.cpp"><Filter>Client\DlssMuseumPanel</Filter></ClCompile>
+    <ClCompile Include="Client\Private\DlssMuseumTutorial.cpp"><Filter>Client\DlssMuseumPanel</Filter></ClCompile>
+    <ClCompile Include="Client\Private\MuseumCourse.cpp"><Filter>Client\MuseumCourse</Filter></ClCompile>
+    <ClInclude Include="Client\Public\MuseumCourse.h"><Filter>Client\MuseumCourse</Filter></ClInclude>
+    <ClCompile Include="Engine\Private\ExerciseRunner.cpp"><Filter>Engine\ExerciseRunner</Filter></ClCompile>
+    <ClInclude Include="Engine\Public\ExerciseRunner.h"><Filter>Engine\ExerciseRunner</Filter></ClInclude>
+    <ClCompile Include="Engine\Private\VillageScene.cpp"><Filter>Engine\VillageScene</Filter></ClCompile>
+    <ClInclude Include="Engine\Public\VillageScene.h"><Filter>Engine\VillageScene</Filter></ClInclude>
     <ClInclude Include="Engine\Public\MuseumSimulation.h"><Filter>Engine\MuseumSimulation</Filter></ClInclude>
     <ClCompile Include="Engine\Private\MuseumSimulation.cpp"><Filter>Engine\MuseumSimulation</Filter></ClCompile>
     <ClInclude Include="Engine\Public\ApplicationContext.h"><Filter>Engine\ApplicationContext</Filter></ClInclude>
