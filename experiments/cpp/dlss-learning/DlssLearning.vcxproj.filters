@@ -7,7 +7,7 @@
     <Filter Include="Client\DlssMuseumPanel" />
     <Filter Include="Client\MuseumCourse" />
     <Filter Include="Engine\ExerciseRunner" />
-    <Filter Include="Engine\VillageScene" />
+    <Filter Include="Village\VillageScene" /><Filter Include="Village\VillageSimulation" />
     <Filter Include="Engine" />
     <Filter Include="Engine\ApplicationContext" />
     <Filter Include="Engine\Renderer" />
@@ -31,8 +31,8 @@
     <ClInclude Include="Client\Public\MuseumCourse.h"><Filter>Client\MuseumCourse</Filter></ClInclude>
     <ClCompile Include="Engine\Private\ExerciseRunner.cpp"><Filter>Engine\ExerciseRunner</Filter></ClCompile>
     <ClInclude Include="Engine\Public\ExerciseRunner.h"><Filter>Engine\ExerciseRunner</Filter></ClInclude>
-    <ClCompile Include="Engine\Private\VillageScene.cpp"><Filter>Engine\VillageScene</Filter></ClCompile>
-    <ClInclude Include="Engine\Public\VillageScene.h"><Filter>Engine\VillageScene</Filter></ClInclude>
+    <ClCompile Include="$(VillageRoot)Private\VillageScene.cpp"><Filter>Village\VillageScene</Filter></ClCompile>
+    <ClInclude Include="$(VillageRoot)Public\VillageScene.h"><Filter>Village\VillageScene</Filter></ClInclude>
     <ClInclude Include="Engine\Public\MuseumSimulation.h"><Filter>Engine\MuseumSimulation</Filter></ClInclude>
     <ClCompile Include="Engine\Private\MuseumSimulation.cpp"><Filter>Engine\MuseumSimulation</Filter></ClCompile>
     <ClInclude Include="Engine\Public\ApplicationContext.h"><Filter>Engine\ApplicationContext</Filter></ClInclude>
@@ -51,5 +51,7 @@
     <ClCompile Include="$(ImGuiRoot)\imgui_widgets.cpp"><Filter>ThirdParty</Filter></ClCompile>
     <ClCompile Include="$(ImGuiRoot)\backends\imgui_impl_dx11.cpp"><Filter>ThirdParty</Filter></ClCompile>
     <ClCompile Include="$(ImGuiRoot)\backends\imgui_impl_win32.cpp"><Filter>ThirdParty</Filter></ClCompile>
+    <ClCompile Include="$(VillageRoot)Private\VillageSimulation.cpp"><Filter>Village\VillageSimulation</Filter></ClCompile>
+    <ClInclude Include="$(VillageRoot)Public\VillageSimulation.h"><Filter>Village\VillageSimulation</Filter></ClInclude>
   </ItemGroup>
 </Project>

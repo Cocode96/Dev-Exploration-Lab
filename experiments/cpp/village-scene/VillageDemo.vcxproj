@@ -1,0 +1,27 @@
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64"><Configuration>Debug</Configuration><Platform>x64</Platform></ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64"><Configuration>Release</Configuration><Platform>x64</Platform></ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals"><ProjectGuid>{9DAAA8EA-F728-45AF-90BD-A8F5C8CF814B}</ProjectGuid><WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion></PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration"><ConfigurationType>Application</ConfigurationType><PlatformToolset>v145</PlatformToolset><CharacterSet>Unicode</CharacterSet></PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup><OutDir>$(ProjectDir)x64\$(Configuration)\</OutDir><IntDir>$(OutDir)obj\</IntDir><TargetName>VillageDemo-0.1.0</TargetName><ImGuiRoot>$(ProjectDir)..\dx11-wboit-benchmark\ThirdParty\imgui</ImGuiRoot></PropertyGroup>
+  <ItemDefinitionGroup><ClCompile>
+    <WarningLevel>Level4</WarningLevel><LanguageStandard>stdcpp20</LanguageStandard><AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    <PreprocessorDefinitions>NOMINMAX;WIN32_LEAN_AND_MEAN;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    <AdditionalIncludeDirectories>$(ImGuiRoot);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebug</RuntimeLibrary>
+    <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreaded</RuntimeLibrary>
+  </ClCompile><Link><SubSystem>Windows</SubSystem></Link></ItemDefinitionGroup>
+  <Import Project="VillageScene.props" />
+  <ItemGroup>
+    <ClCompile Include="Demo\VillageDemo.cpp" /><ClInclude Include="Demo\VillageDemo.h" />
+    <ClCompile Include="$(ImGuiRoot)\imgui.cpp" /><ClCompile Include="$(ImGuiRoot)\imgui_draw.cpp" />
+    <ClCompile Include="$(ImGuiRoot)\imgui_tables.cpp" /><ClCompile Include="$(ImGuiRoot)\imgui_widgets.cpp" />
+    <ClCompile Include="$(ImGuiRoot)\backends\imgui_impl_dx11.cpp" /><ClCompile Include="$(ImGuiRoot)\backends\imgui_impl_win32.cpp" />
+  </ItemGroup>
+  <Target Name="CopyDemoLicense" AfterTargets="Build"><Copy SourceFiles="$(ImGuiRoot)\LICENSE.txt" DestinationFiles="$(OutDir)Dear-ImGui-LICENSE.txt" /></Target>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

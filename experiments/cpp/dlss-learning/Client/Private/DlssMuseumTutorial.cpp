@@ -256,7 +256,7 @@ void DlssMuseumPanel::render_village(ApplicationContext &context)
     if (!m_village_attempted)
     {
         m_village_attempted = true;
-        m_village.initialize(context.renderer(), m_directory);
+        m_village.initialize(context.renderer().device(), m_directory);
     }
     if (!m_village.ready())
     {
@@ -279,6 +279,11 @@ void DlssMuseumPanel::render_village(ApplicationContext &context)
     ImGui::Combo("볼 영상", &m_village_view, "기준 렌더\0저해상도 확대\0시간 재구성\0진단\0");
     if (m_village_view == 3 || m_large_village)
         ImGui::Combo("진단", &settings.diagnostic, "선택 없음\0깊이\0모션\0이력 거부\0");
+    if (settings.diagnostic == 2 && (m_village_view == 3 || m_large_village))
+    {
+        ImGui::SliderFloat("모션 색 포화 px", &settings.motion_range, .1f, 8, "%.2f");
+        ImGui::TextWrapped("출력 640 x 360 기준 px/프레임. 빨강=오른쪽, 연두=위, 청록=왼쪽, 보라=아래. 현재에서 이전 위치로 향하는 벡터입니다.");
+    }
     if (ImGui::CollapsingHeader("실험 설정"))
     {
         ImGui::Combo("입력 크기", &settings.resolution, "160 x 90\0 320 x 180\0 640 x 360\0");
@@ -293,15 +298,13 @@ void DlssMuseumPanel::render_village(ApplicationContext &context)
         ImGui::SliderFloat("이력 비중", &settings.history_weight, 0, .98f, "%.2f");
         if (ImGui::Button("이력 초기화"))
             m_village.reset_history();
-        ImGui::TextWrapped("주민 %d명 / %u 삼각형. 모션에는 카메라, 주민 이동과 애니메이션이 반영됩니다.",
-                           m_village.resident_count(), m_village.triangle_count());
     }
-    if (!m_village.render(context.renderer(), settings, ImGui::GetIO().DeltaTime))
+    if (!m_village.render(context.renderer().device(), context.renderer().device_context(), settings, ImGui::GetIO().DeltaTime))
     {
         ImGui::TextWrapped("%s", m_village.error().c_str());
         return;
     }
-    const char *diagnostics[]{"진단 선택 없음", "깊이 / 가까움=검정", "모션 / 정지=회색", "이력 거부 / 빨강=거부"};
+    const char *diagnostics[]{"진단 선택 없음", "깊이 / 가까움=검정", "모션 / 회색=0, 색=이전 위치 방향", "이력 거부 / 빨강=거부"};
     const char *titles[]{"기준 640 x 360 / 직접 렌더", "현재 저해상도 / 쌍선형 확대", "시간 재구성 / 교육용 필터",
                          diagnostics[settings.diagnostic]};
     ImGui::TextWrapped("%s", titles[m_village_view]);
@@ -326,6 +329,12 @@ void DlssMuseumPanel::render_village(ApplicationContext &context)
             ImGui::SameLine();
             ImGui::SetNextItemWidth(180);
             ImGui::Combo("진단", &settings.diagnostic, "선택 없음\0깊이\0모션\0이력 거부\0");
+            if (settings.diagnostic == 2)
+            {
+                ImGui::SetNextItemWidth(220);
+                ImGui::SliderFloat("색 포화 px/프레임", &settings.motion_range, .1f, 8, "%.2f");
+                ImGui::TextWrapped("회색=0 / 현재 -> 이전: 빨강=오른쪽, 연두=위, 청록=왼쪽, 보라=아래");
+            }
             const float image_height = max(20.0f, (ImGui::GetContentRegionAvail().y - 96) / 2);
             if (ImGui::BeginTable("Village comparisons", 2, ImGuiTableFlags_SizingStretchSame))
             {
@@ -348,7 +357,7 @@ void DlssMuseumPanel::render_village(ApplicationContext &context)
 
 bool DlssMuseumPanel::verify_village(ApplicationContext &context)
 {
-    return m_village.ready() && m_village.verify_readback(context.renderer());
+    return m_village.ready() && m_village.verify_readback(context.renderer().device(), context.renderer().device_context());
 }
 
 bool DlssMuseumPanel::render(ApplicationContext &context)

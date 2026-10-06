@@ -1,5 +1,4 @@
 #include "VillageScene.h"
-#include "Renderer.h"
 #include <d3dcompiler.h>
 #include <wincodec.h>
 #include <algorithm>
@@ -7,7 +6,7 @@
 #include <fstream>
 #include <stdexcept>
 
-namespace Engine
+namespace Village
 {
 namespace
 {
@@ -113,42 +112,10 @@ bool VillageScene::target(ID3D11Device *device, Target &result, int width, int h
     return true;
 }
 
-XMFLOAT3 VillageScene::waypoint(int node)
-{
-    const float x[]{-24, -4, 4, 24}, z[]{-27, -9, 9, 27};
-    return {x[node % 4], 0, z[node / 4]};
-}
-
-XMFLOAT3 VillageScene::path_point(int mode, float time)
-{
-    // Closed Catmull-Rom tracks. Fixed control points make each teaching shot reproducible.
-    static const XMFLOAT3 paths[3][8] = {
-        {{0, 26, -43},
-         {28, 23, -36},
-         {43, 21, 0},
-         {28, 24, 36},
-         {0, 28, 43},
-         {-28, 23, 36},
-         {-43, 21, 0},
-         {-28, 24, -36}},
-        {{0, 3, -30}, {0, 3, -12}, {0, 3, 12}, {0, 3, 30}, {4, 4, 30}, {4, 4, 12}, {4, 4, -12}, {4, 4, -30}},
-        {{-28, 3, -9}, {-18, 3, -9}, {-5, 3, -9}, {18, 4, -9}, {28, 4, 9}, {5, 3, 9}, {-18, 3, 9}, {-28, 3, 9}}};
-    float segment = fmod(max(time, 0.0f) * .12f, 8.0f);
-    int i = static_cast<int>(segment);
-    float t = segment - i;
-    auto value =
-        XMVectorCatmullRom(XMLoadFloat3(&paths[mode % 3][(i + 7) % 8]), XMLoadFloat3(&paths[mode % 3][i]),
-                           XMLoadFloat3(&paths[mode % 3][(i + 1) % 8]), XMLoadFloat3(&paths[mode % 3][(i + 2) % 8]), t);
-    XMFLOAT3 result;
-    XMStoreFloat3(&result, value);
-    return result;
-}
-
-bool VillageScene::initialize(Renderer &renderer, const filesystem::path &directory)
+bool VillageScene::initialize(ID3D11Device* device, const filesystem::path &directory)
 {
     try
     {
-        auto *device = renderer.device();
         const auto assets = directory / "Assets" / "Village";
         const char *names[]{"building-type-a",
                             "building-type-c",
@@ -207,6 +174,20 @@ bool VillageScene::initialize(Renderer &renderer, const filesystem::path &direct
         require(device->CreateBuffer(&gd, &gi, &m_meshes[11].buffer));
         m_meshes[11].count = static_cast<uint32_t>(mountains.size());
         m_objects.push_back({11, XMMatrixIdentity()});
+        vector<Vertex> sky_vertices;
+        auto sky_point = [](int latitude, int longitude) {
+            float phi = XM_PI * latitude / 24, theta = XM_2PI * longitude / 48;
+            return XMFLOAT3{500 * sin(phi) * cos(theta), 500 * cos(phi), 500 * sin(phi) * sin(theta)};
+        };
+        for (int y=0;y<24;++y)
+            for (int x=0;x<48;++x)
+                for (auto p : {sky_point(y,x), sky_point(y+1,x), sky_point(y+1,x+1),
+                               sky_point(y,x), sky_point(y+1,x+1), sky_point(y,x+1)})
+                    sky_vertices.push_back({p,p,{0,1,0},{-4,0}});
+        gd.ByteWidth = static_cast<UINT>(sky_vertices.size()*sizeof(Vertex));
+        gi.pSysMem = sky_vertices.data();
+        require(device->CreateBuffer(&gd,&gi,&m_meshes[12].buffer));
+        m_meshes[12].count = static_cast<uint32_t>(sky_vertices.size());
         const char *textures[]{"colormap.png", "skaterMaleA.png", "skaterFemaleA.png", "criminalMaleA.png"};
         for (int i = 0; i < 4; ++i)
             if (!load_texture(device, assets / textures[i], m_textures[i]))
@@ -285,15 +266,10 @@ bool VillageScene::initialize(Renderer &renderer, const filesystem::path &direct
         for (int i = 0; i < 16; ++i)
         {
             Resident r;
-            r.node = i;
-            r.destination = i;
-            r.skin = 1 + i % 3;
-            r.random = 0x9e3779b9u * (i + 1);
-            r.wait = .2f * i;
-            r.phase = .13f * i;
-            r.position = waypoint(i);
-            r.world = r.previous_world =
-                XMMatrixScaling(.48f, .48f, .48f) * XMMatrixTranslation(r.position.x, 0, r.position.z);
+            const auto& actor = m_simulation.actors()[i];
+            // Baked Kenney characters face local -Z, while route headings use +Z.
+            r.world = r.previous_world = XMMatrixScaling(.48f,.48f,.48f) *
+                XMMatrixRotationY(actor.heading + XM_PI) * XMMatrixTranslation(actor.position.x,0,actor.position.z);
             r.vertices.resize(m_meshes[8].count);
             for (uint32_t j = 0; j < m_meshes[8].count; ++j)
             {
@@ -325,61 +301,16 @@ bool VillageScene::initialize(Renderer &renderer, const filesystem::path &direct
 
 void VillageScene::update_residents(ID3D11DeviceContext *context, float delta)
 {
-    for (auto &r : m_residents)
+    m_simulation.update(delta);
+    for (size_t i=0;i<m_residents.size();++i)
     {
-        r.previous_world = r.world;
-        bool walking = r.node != r.destination;
-        if (delta > 0)
-        {
-            if (!walking)
-            {
-                r.wait -= delta;
-                if (r.wait <= 0)
-                {
-                    vector<int> neighbors;
-                    int x = r.node % 4, z = r.node / 4;
-                    if (x > 0)
-                        neighbors.push_back(r.node - 1);
-                    if (x < 3)
-                        neighbors.push_back(r.node + 1);
-                    if (z > 0 && (x == 0 || x == 1 || x == 2 || x == 3))
-                        neighbors.push_back(r.node - 4);
-                    if (z < 3)
-                        neighbors.push_back(r.node + 4);
-                    if (neighbors.size() > 1)
-                        erase(neighbors, r.previous_node);
-                    r.random ^= r.random << 13;
-                    r.random ^= r.random >> 17;
-                    r.random ^= r.random << 5;
-                    r.destination = neighbors[r.random % neighbors.size()];
-                }
-            }
-            else
-            {
-                const auto end = waypoint(r.destination);
-                float dx = end.x - r.position.x, dz = end.z - r.position.z;
-                float length = sqrt(dx * dx + dz * dz), step = (2.0f + .15f * r.skin) * delta;
-                if (length <= step)
-                {
-                    r.position = end;
-                    r.previous_node = r.node;
-                    r.node = r.destination;
-                    r.wait = .7f + (r.random % 24) * .1f;
-                }
-                else
-                {
-                    r.position.x += dx / length * step;
-                    r.position.z += dz / length * step;
-                    r.angle = atan2(dx, dz);
-                }
-            }
-            r.phase += delta;
-            r.blend = clamp(r.blend + (walking ? 1 : -1) * delta * 5, 0.0f, 1.0f);
-        }
-        r.world = XMMatrixScaling(.48f, .48f, .48f) * XMMatrixRotationY(r.angle) *
-                  XMMatrixTranslation(r.position.x, 0, r.position.z);
+        auto& r=m_residents[i];
+        const auto& actor=m_simulation.actors()[i];
+        r.previous_world=r.world;
+        r.world=XMMatrixScaling(.48f,.48f,.48f)*XMMatrixRotationY(actor.heading+XM_PI)*
+            XMMatrixTranslation(actor.position.x,0,actor.position.z);
         auto sample = [&](const Mesh &mesh, uint32_t vertex, bool normal) {
-            float t = fmod(r.phase, mesh.duration) / mesh.duration * mesh.frames;
+            float t = fmod(actor.phase, mesh.duration) / mesh.duration * mesh.frames;
             uint32_t a = static_cast<uint32_t>(t), b = (a + 1) % mesh.frames;
             const auto &s = mesh.samples[size_t(a) * mesh.count + vertex];
             const auto &e = mesh.samples[size_t(b) * mesh.count + vertex];
@@ -391,9 +322,9 @@ void VillageScene::update_residents(ID3D11DeviceContext *context, float delta)
             auto &vertex = r.vertices[j];
             vertex.previous = vertex.position;
             XMStoreFloat3(&vertex.position,
-                          XMVectorLerp(sample(m_meshes[8], j, false), sample(m_meshes[9], j, false), r.blend));
+                          XMVectorLerp(sample(m_meshes[8], j, false), sample(m_meshes[9], j, false), actor.blend));
             XMStoreFloat3(&vertex.normal, XMVector3Normalize(XMVectorLerp(sample(m_meshes[8], j, true),
-                                                                          sample(m_meshes[9], j, true), r.blend)));
+                                                                          sample(m_meshes[9], j, true), actor.blend)));
         }
         D3D11_MAPPED_SUBRESOURCE mapped{};
         require(context->Map(r.buffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped));
@@ -427,17 +358,21 @@ void VillageScene::draw_scene(ID3D11DeviceContext *context, bool reference)
         context->IASetVertexBuffers(0, 1, &buffer, &stride, &offset);
         context->Draw(count, 0);
     };
+    m_data.world = XMMatrixTranslation(m_eye.x,m_eye.y,m_eye.z);
+    m_data.previous_world = XMMatrixTranslation(m_previous_eye.x,m_previous_eye.y,m_previous_eye.z);
+    draw(m_meshes[12].buffer.Get(),m_meshes[12].count,0);
     for (auto &object : m_objects)
     {
         m_data.world = m_data.previous_world = object.world;
         auto &mesh = m_meshes[object.mesh];
         draw(mesh.buffer.Get(), mesh.count, 0);
     }
-    for (auto &r : m_residents)
+    for (size_t i=0;i<m_residents.size();++i)
     {
+        auto& r=m_residents[i];
         m_data.world = r.world;
         m_data.previous_world = r.previous_world;
-        draw(r.buffer.Get(), static_cast<UINT>(r.vertices.size()), r.skin);
+        draw(r.buffer.Get(), static_cast<UINT>(r.vertices.size()), m_simulation.actors()[i].skin);
     }
     m_data.current_vp = saved;
 }
@@ -464,14 +399,12 @@ void VillageScene::post_process(ID3D11DeviceContext *context, Target &output, in
     context->OMSetRenderTargets(0, nullptr, nullptr);
 }
 
-bool VillageScene::render(Renderer &renderer, const Settings &settings, float delta)
+bool VillageScene::render(ID3D11Device* device, ID3D11DeviceContext* context, const Settings &settings, float delta)
 {
     if (!m_ready)
         return false;
     try
     {
-        auto *device = renderer.device();
-        auto *context = renderer.device_context();
         ID3D11ShaderResourceView *empty[3]{};
         context->PSSetShaderResources(0, 3, empty);
         int width = 160 << clamp(settings.resolution, 0, 2), height = width * 9 / 16;
@@ -505,19 +438,13 @@ bool VillageScene::render(Renderer &renderer, const Settings &settings, float de
         if (!settings.camera_paused)
             m_camera_time += dt;
         update_residents(context, settings.residents_paused ? 0 : dt);
-        auto eye = path_point(settings.camera, m_camera_time);
-        XMFLOAT3 look{};
-        if (settings.camera == 0)
-            look = {0, 5, 0};
-        else if (settings.camera == 1)
-        {
-            look = path_point(settings.camera, m_camera_time + 3);
-            look.y = 1.6f;
-        }
-        else
-            look = {0, 1.3f, 0};
-        auto view_matrix = XMMatrixLookAtLH(XMLoadFloat3(&eye), XMLoadFloat3(&look), XMVectorSet(0, 1, 0, 0));
-        auto projection = XMMatrixPerspectiveFovLH(XM_PIDIV4, 16.0f / 9, .1f, 150);
+        const auto camera = VillageSimulation::camera(settings.camera, m_camera_time);
+        m_previous_eye = m_eye;
+        m_eye = camera.eye;
+        if (m_reset) m_previous_eye = m_eye;
+        m_data.eye = {m_eye.x,m_eye.y,m_eye.z,1};
+        auto view_matrix = XMMatrixLookAtLH(XMLoadFloat3(&camera.eye),XMLoadFloat3(&camera.target),XMVectorSet(0,1,0,0));
+        auto projection = XMMatrixPerspectiveFovLH(XM_PIDIV4, 16.0f / 9, .1f, 1200);
         m_reference_vp = view_matrix * projection;
         m_data.previous_vp = m_data.current_vp;
         if (settings.jitter)
@@ -540,7 +467,7 @@ bool VillageScene::render(Renderer &renderer, const Settings &settings, float de
         }
         m_data.parameters = {settings.history_weight, settings.reproject ? 1.0f : 0, settings.reject_depth ? 1.0f : 0,
                              m_reset ? 1.0f : 0};
-        m_data.display = {0, float(width), float(height), 0};
+        m_data.display = {0, float(width), float(height), max(.05f,settings.motion_range)};
         const float sky[]{.55f, .71f, .8f, 1}, clear[]{0, 0, 0, 0};
         context->ClearRenderTargetView(m_reference.rtv.Get(), sky);
         context->ClearDepthStencilView(m_reference_depth.Get(), D3D11_CLEAR_DEPTH, 1, 0);
@@ -587,16 +514,15 @@ ID3D11ShaderResourceView *VillageScene::view(int index) const
     return m_diagnostic.srv.Get();
 }
 
-bool VillageScene::verify_readback(Renderer &renderer)
+bool VillageScene::verify_readback(ID3D11Device* device, ID3D11DeviceContext* context)
 {
-    auto *context = renderer.device_context();
     D3D11_TEXTURE2D_DESC desc{};
     m_motion.texture->GetDesc(&desc);
     desc.Usage = D3D11_USAGE_STAGING;
     desc.BindFlags = 0;
     desc.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
     ComPtr<ID3D11Texture2D> staging;
-    if (FAILED(renderer.device()->CreateTexture2D(&desc, nullptr, &staging)))
+    if (FAILED(device->CreateTexture2D(&desc, nullptr, &staging)))
         return false;
     context->CopyResource(staging.Get(), m_motion.texture.Get());
     D3D11_MAPPED_SUBRESOURCE data{};
@@ -627,7 +553,7 @@ bool VillageScene::verify_readback(Renderer &renderer)
     freeze.jitter = false;
     freeze.camera = m_camera;
     freeze.resolution = m_resolution;
-    if (!render(renderer, freeze, 0) || !render(renderer, freeze, 0))
+    if (!render(device, context, freeze, 0) || !render(device, context, freeze, 0))
         return false;
     context->CopyResource(staging.Get(), m_motion.texture.Get());
     if (FAILED(context->Map(staging.Get(), 0, D3D11_MAP_READ, 0, &data)))
@@ -641,23 +567,30 @@ bool VillageScene::verify_readback(Renderer &renderer)
                 still = false;
     }
     context->Unmap(staging.Get(), 0);
-    return still;
+    if (!still) return false;
+    // With a fixed camera and no jitter, static surfaces stay gray while residents still move.
+    freeze.paused = false;
+    freeze.camera_paused = true;
+    for (int i = 0; i < 8; ++i)
+        if (!render(device, context, freeze, 1.0f / 30)) return false;
+    context->CopyResource(staging.Get(), m_motion.texture.Get());
+    if (FAILED(context->Map(staging.Get(), 0, D3D11_MAP_READ, 0, &data))) return false;
+    int dynamic_pixels = 0, static_pixels = 0;
+    for (UINT y = 0; y < desc.Height; ++y)
+    {
+        auto* row = reinterpret_cast<const XMFLOAT4*>(static_cast<const uint8_t*>(data.pData) + y * data.RowPitch);
+        for (UINT x = 0; x < desc.Width; ++x)
+        {
+            if (abs(row[x].x) + abs(row[x].y) > .00001f) ++dynamic_pixels;
+            else ++static_pixels;
+        }
+    }
+    context->Unmap(staging.Get(), 0);
+    return dynamic_pixels > 0 && static_pixels > 100;
 }
 
 bool VillageScene::verify_paths()
 {
-    for (int mode = 0; mode < 3; ++mode)
-    {
-        auto first = path_point(mode, 0), last = path_point(mode, 8 / .12f);
-        if (abs(first.x - last.x) + abs(first.z - last.z) > .001f)
-            return false;
-        for (int i = 0; i < 1000; ++i)
-        {
-            auto p = path_point(mode, i * .1f);
-            if (!isfinite(p.x) || !isfinite(p.z) || p.y < 1.0f)
-                return false;
-        }
-    }
-    return true;
+    return VillageSimulation::verify();
 }
-} // namespace Engine
+} // namespace Village

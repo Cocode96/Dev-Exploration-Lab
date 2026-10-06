@@ -1,0 +1,19 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup><VillageRoot>$(MSBuildThisFileDirectory)</VillageRoot></PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile><AdditionalIncludeDirectories>$(VillageRoot)Public;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories></ClCompile>
+    <Link><AdditionalDependencies>d3d11.lib;dxgi.lib;d3dcompiler.lib;windowscodecs.lib;ole32.lib;%(AdditionalDependencies)</AdditionalDependencies></Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="$(VillageRoot)Private\VillageScene.cpp" />
+    <ClCompile Include="$(VillageRoot)Private\VillageSimulation.cpp" />
+    <ClInclude Include="$(VillageRoot)Public\VillageScene.h" />
+    <ClInclude Include="$(VillageRoot)Public\VillageSimulation.h" />
+    <None Include="$(VillageRoot)Village.hlsl" />
+  </ItemGroup>
+  <Target Name="CopyVillageRuntime" AfterTargets="Build">
+    <ItemGroup><VillageAssets Include="$(VillageRoot)Assets\Village\*" /></ItemGroup>
+    <Copy SourceFiles="@(VillageAssets)" DestinationFolder="$(OutDir)Assets\Village" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(VillageRoot)Village.hlsl" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

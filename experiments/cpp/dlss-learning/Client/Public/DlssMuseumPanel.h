@@ -53,8 +53,8 @@ private:
     ImFont* m_code_font{};
     std::filesystem::path m_directory;
     Engine::ExerciseRunner m_exercise;
-    Engine::VillageScene m_village;
-    Engine::VillageScene::Settings m_village_settings;
+    Village::VillageScene m_village;
+    Village::VillageScene::Settings m_village_settings;
     int m_lesson{}, m_step{}, m_exercise_room{-1};
     std::array<unsigned int, 14> m_progress{};
     std::array<bool, 3> m_exercise_passed{};

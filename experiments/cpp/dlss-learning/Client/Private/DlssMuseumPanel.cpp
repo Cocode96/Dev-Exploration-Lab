@@ -37,7 +37,7 @@ void DlssMuseumPanel::return_to_title()
 
 bool DlssMuseumPanel::set_verification_case(unsigned int index)
 {
-    if(index==0) return m_screen==Screen::Title && VillageScene::verify_paths();
+    if(index==0) return m_screen==Screen::Title && Village::VillageScene::verify_paths();
     if(index==1) {m_screen=Screen::Guide;return true;}
     if(index>=2 && index<58) {m_screen=Screen::Exhibit;select_lesson((index-2)/4);m_step=(index-2)%4;m_village_mode=false;return true;}
     if(index>=58 && index<70) {m_screen=Screen::Exhibit;m_village_mode=true;m_village_settings.camera=(index-58)/4;m_village_settings.resolution=(index-58)%3;m_village_settings.diagnostic=1+(index%3);m_village_settings.reproject=index%2==0;m_village_settings.reject_depth=index%3!=0;return true;}
