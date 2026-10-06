@@ -15,8 +15,38 @@ namespace Client
 using namespace std;
 using namespace Engine;
 
-void DlssMuseumPanel::set_verification_case(unsigned int index)
+void DlssMuseumPanel::initialize()
 {
+    // 첫 NewFrame 전에 atlas에 큰 제목용 글꼴을 추가한다.
+    m_title_font = ImGui::GetIO().Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\malgun.ttf", 56.0f);
+}
+
+void DlssMuseumPanel::begin_exhibit()
+{
+    m_room = 0;
+    reset();
+    m_screen = Screen::Exhibit;
+}
+
+void DlssMuseumPanel::return_to_title()
+{
+    m_playing = false;
+    m_screen = Screen::Title;
+}
+
+bool DlssMuseumPanel::set_verification_case(unsigned int index)
+{
+    if (index == 0) return m_screen == Screen::Title && !m_playing && !m_exit_requested;
+    if (index == 1) { m_screen = Screen::Guide; return true; }
+    if (index == 14)
+    {
+        return_to_title();
+        return m_screen == Screen::Title && !m_playing;
+    }
+    if (index < 2 || index > 13) return false;
+    begin_exhibit();
+    if (!in_exhibit() || m_room != 0 || m_playing) return false;
+    index -= 2;
     m_room = static_cast<int>(index / 4);
     reset();
     m_resolution = static_cast<int>(index % 3);
@@ -26,6 +56,84 @@ void DlssMuseumPanel::set_verification_case(unsigned int index)
     m_settings.history_weight = index % 4 == 0 ? 0 : 0.5f;
     m_playing = m_room != 0;
     m_show_code = true;
+    return true;
+}
+
+void DlssMuseumPanel::render_title()
+{
+    const auto* viewport = ImGui::GetMainViewport();
+    ImGui::SetNextWindowPos(viewport->WorkPos);
+    ImGui::SetNextWindowSize(viewport->WorkSize);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {0, 0});
+    ImGui::Begin("DLSS Museum Title", nullptr, ImGuiWindowFlags_NoDecoration
+        | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoDocking | ImGuiWindowFlags_NoSavedSettings
+        | ImGuiWindowFlags_NoBringToFrontOnFocus);
+    const auto origin = ImGui::GetWindowPos();
+    const auto size = ImGui::GetWindowSize();
+    auto* draw = ImGui::GetWindowDrawList();
+    draw->AddRectFilledMultiColor(origin, {origin.x + size.x, origin.y + size.y},
+        IM_COL32(9, 19, 28, 255), IM_COL32(13, 35, 43, 255),
+        IM_COL32(5, 16, 24, 255), IM_COL32(6, 11, 20, 255));
+    // 외부 이미지 대신 샘플 격자를 그려 전시의 주제를 타이틀에도 연결한다.
+    const float cell = clamp(size.y / 22, 14.0f, 36.0f);
+    const float time = static_cast<float>(ImGui::GetTime());
+    for (int y = 0; y < 15; ++y)
+        for (int x = 0; x < 18; ++x)
+        {
+            const float phase = sin(x * 0.35f + y * 0.22f + time * 0.35f);
+            const int alpha = static_cast<int>(12 + (phase + 1) * 17);
+            const ImVec2 point{origin.x + size.x * 0.58f + x * cell,
+                origin.y + size.y * 0.17f + y * cell};
+            draw->AddRectFilled(point, {point.x + cell - 3, point.y + cell - 3},
+                IM_COL32(74, 201, 183, alpha), 2);
+        }
+    draw->AddLine({origin.x + size.x * 0.08f, origin.y + size.y * 0.09f},
+        {origin.x + size.x * 0.92f, origin.y + size.y * 0.09f}, IM_COL32(65, 130, 137, 90));
+
+    const float left = min(100.0f, size.x * 0.08f);
+    const float top = size.y > 520 ? size.y * 0.22f : 24.0f;
+    const float width = max(100.0f, min(480.0f, size.x - left * 2));
+    ImGui::SetCursorPos({left, top});
+    ImGui::PushStyleColor(ImGuiCol_ChildBg, {0, 0, 0, 0});
+    ImGui::BeginChild("Title menu", {width, max(80.0f, size.y - top - 24)}, false);
+    ImGui::TextColored({0.35f, 0.82f, 0.73f, 1}, "INTERACTIVE GRAPHICS MUSEUM");
+    ImGui::Dummy({0, 14});
+    const float title_size = clamp(width / 8.5f, 24.0f, 56.0f);
+    const auto title_pos = ImGui::GetCursorScreenPos();
+    ImGui::GetWindowDrawList()->AddText(m_title_font ? m_title_font : ImGui::GetFont(), title_size, title_pos,
+        IM_COL32(231, 243, 245, 255), "DLSS MUSEUM");
+    ImGui::Dummy({0, title_size + 12});
+    ImGui::TextUnformatted("픽셀에서 시작하는 그래픽스 여행");
+    ImGui::Dummy({0, 18});
+    if (m_screen == Screen::Guide)
+    {
+        ImGui::TextWrapped("관람 안내");
+        ImGui::Separator();
+        ImGui::TextWrapped("픽셀 확대실, 이전 프레임실, 움직임과 잔상실 순서로 관람합니다. 오른쪽에서 전시와 입력 조건을 선택하고, 아래 강의 탭에서 설명을 읽으세요.");
+        ImGui::TextWrapped("해상도를 바꾸고 재투영을 켜거나 끄면서 같은 도형의 변화를 비교할 수 있습니다. 도킹 경계를 드래그하면 설명 영역을 넓힐 수 있습니다.");
+        ImGui::TextWrapped("전시 안의 '타이틀로 돌아가기'는 재생을 멈춥니다. 다시 시작하면 첫 전시의 기본 조건으로 돌아갑니다.");
+        ImGui::Dummy({0, 16});
+        if (ImGui::Button("타이틀로 돌아가기", {width - 20, 44})) return_to_title();
+    }
+    else
+    {
+        ImGui::TextWrapped("작은 픽셀을 확대하고, 지난 화면을 겹치고, 움직임을 따라가며 DLSS 입력의 의미를 살펴보세요.");
+        ImGui::Dummy({0, 26});
+        ImGui::PushStyleColor(ImGuiCol_Button, {0.13f, 0.39f, 0.37f, 1});
+        if (ImGui::Button("전시 시작", {width - 20, 48})) begin_exhibit();
+        ImGui::PopStyleColor();
+        ImGui::Dummy({0, 6});
+        if (ImGui::Button("관람 안내", {width - 20, 42})) m_screen = Screen::Guide;
+        ImGui::Dummy({0, 6});
+        if (ImGui::Button("종료", {width - 20, 42})) m_exit_requested = true;
+    }
+    ImGui::Dummy({0, 22});
+    ImGui::TextDisabled("%s", RenderConfig::version);
+    ImGui::TextWrapped("원리 설명용 전시 / 실제 DLSS 실행 없음");
+    ImGui::EndChild();
+    ImGui::PopStyleColor();
+    ImGui::End();
+    ImGui::PopStyleVar();
 }
 
 void DlssMuseumPanel::reset()
@@ -126,11 +234,22 @@ void DlssMuseumPanel::render_lesson()
 
 bool DlssMuseumPanel::render(ApplicationContext& context)
 {
+    if (!in_exhibit())
+    {
+        render_title();
+        return true;
+    }
     auto& ui = context.debug_ui_manager();
     ui.set_next_window_default_dock(DebugUiDockRegion::Controls);
     ImGui::Begin("전시 순서와 조작###Experiment Controls");
     ImGui::Text("DLSS 박물관 %s", RenderConfig::version);
     ImGui::TextWrapped("원리 설명용 모형 / 실제 DLSS 실행 없음");
+    if (ImGui::Button("타이틀로 돌아가기"))
+    {
+        return_to_title();
+        ImGui::End();
+        return true;
+    }
     const char* rooms[] = {"1  픽셀 확대실", "2  이전 프레임실", "3  움직임과 잔상실"};
     for (int index = 0; index < 3; ++index)
         if (ImGui::Selectable(rooms[index], m_room == index)) { m_room = index; reset(); }
