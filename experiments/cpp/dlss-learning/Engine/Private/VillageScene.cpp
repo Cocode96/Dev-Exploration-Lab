@@ -175,6 +175,38 @@ bool VillageScene::initialize(Renderer &renderer, const filesystem::path &direct
         require(device->CreateBuffer(&gd, &gi, &m_meshes[10].buffer));
         m_meshes[10].count = 6;
         m_objects.push_back({10, XMMatrixIdentity()});
+        // A continuous low-poly mountain ring encloses the village outside every camera track.
+        vector<Vertex> mountains;
+        const int segments = 64;
+        const float radii[]{52, 62, 78, 96, 114};
+        auto mountain_point = [&](int ring, int segment) {
+            const float angle = XM_2PI * (segment % segments) / segments;
+            const float ridge = .5f + .26f * sin(angle * 7 + .4f) + .16f * cos(angle * 11);
+            const float heights[]{-.05f, 4 + ridge * 3, 10 + ridge * 17, 6 + ridge * 5, -.05f};
+            const float radius = radii[ring] + (ring == 0 ? 0 : 2.5f * sin(angle * 5));
+            return XMFLOAT3{cos(angle) * radius, heights[ring], sin(angle) * radius};
+        };
+        auto mountain_triangle = [&](XMFLOAT3 a, XMFLOAT3 b, XMFLOAT3 c) {
+            auto normal = XMVector3Normalize(XMVector3Cross(XMLoadFloat3(&b) - XMLoadFloat3(&a),
+                                                           XMLoadFloat3(&c) - XMLoadFloat3(&a)));
+            if (XMVectorGetY(normal) < 0) normal = -normal;
+            XMFLOAT3 face_normal;
+            XMStoreFloat3(&face_normal, normal);
+            for (auto point : {a, b, c}) mountains.push_back({point, point, face_normal, {-2, 0}});
+        };
+        for (int ring = 0; ring < 4; ++ring)
+            for (int segment = 0; segment < segments; ++segment)
+            {
+                const auto a = mountain_point(ring, segment), b = mountain_point(ring, segment + 1);
+                const auto c = mountain_point(ring + 1, segment), d = mountain_point(ring + 1, segment + 1);
+                mountain_triangle(a, b, c);
+                mountain_triangle(b, d, c);
+            }
+        gd.ByteWidth = static_cast<UINT>(mountains.size() * sizeof(Vertex));
+        gi.pSysMem = mountains.data();
+        require(device->CreateBuffer(&gd, &gi, &m_meshes[11].buffer));
+        m_meshes[11].count = static_cast<uint32_t>(mountains.size());
+        m_objects.push_back({11, XMMatrixIdentity()});
         const char *textures[]{"colormap.png", "skaterMaleA.png", "skaterFemaleA.png", "criminalMaleA.png"};
         for (int i = 0; i < 4; ++i)
             if (!load_texture(device, assets / textures[i], m_textures[i]))
@@ -476,7 +508,7 @@ bool VillageScene::render(Renderer &renderer, const Settings &settings, float de
         auto eye = path_point(settings.camera, m_camera_time);
         XMFLOAT3 look{};
         if (settings.camera == 0)
-            look = {0, 0, 0};
+            look = {0, 5, 0};
         else if (settings.camera == 1)
         {
             look = path_point(settings.camera, m_camera_time + 3);

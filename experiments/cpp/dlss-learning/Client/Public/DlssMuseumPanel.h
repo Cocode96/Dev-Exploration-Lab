@@ -60,6 +60,8 @@ private:
     std::array<bool, 3> m_exercise_passed{};
     std::array<char, 16384> m_code{};
     bool m_hint{}, m_open_exercise{}, m_village_mode{}, m_village_attempted{}, m_large_village{};
+    int m_focus_mode{}, m_village_view{}, m_shape_view{2};
+    bool m_show_outline{};
     bool m_disoccluded{};
     float m_exposure{2}, m_cpu_ms{10}, m_gpu_ms{8}, m_fps{60};
     std::string m_save_status;
