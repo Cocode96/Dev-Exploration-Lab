@@ -8,7 +8,7 @@
 > 게임 개발과 AX 기술에 관한 질문을 재현 가능한 실험으로 검증하고, 그 결과를 실제 프로젝트에 다시 적용합니다.<br>
 > Reproducible experiments in game development and AX, carried back into real projects.
 
-[실험](#실험) | [연구 흐름](#연구-흐름) | [질문하기](https://github.com/Cocode96/Dev-Exploration-Lab/discussions/categories/q-a) | [검증된 질문](questions/README.md) | [기여 가이드](CONTRIBUTING.md) | [English](#english)
+[학습 시작](learning/README.md) | [모듈](modules/README.md) | [게임 통합](integrations/README.md) | [실험](#실험) | [질문하기](https://github.com/Cocode96/Dev-Exploration-Lab/discussions/categories/q-a) | [검증된 질문](questions/README.md) | [기여 가이드](CONTRIBUTING.md) | [English](#english)
 
 ## 이 저장소가 다루는 것
 
@@ -25,14 +25,16 @@
 ## 연구 흐름
 
 ```text
-Question → Hypothesis → Reproducible Experiment → Measurement → Conclusion → Project Application
+게임에 필요한 기능 → 개념 학습 → 직접 실습 → 검증 → 모듈화 → 게임 통합과 플레이 검증
 ```
 
-1. [Discussions](https://github.com/Cocode96/Dev-Exploration-Lab/discussions/categories/q-a)에서 질문과 현재 가설을 공개합니다.
-2. 비교 조건, 측정 지표, 예상 결과를 정하고 최소 실험을 설계합니다.
-3. `experiments/`에 실행 가능한 코드, 환경, 원시 결과를 남깁니다.
-4. 수치와 시각적 결과를 바탕으로 결론과 한계를 기록합니다.
-5. 실제 프로젝트에 적용했다면 적용 전후의 변화와 판단 근거를 연결합니다.
+1. 출시할 게임에서 필요한 기능과 확인할 사용자 흐름을 정합니다.
+2. [learning/](learning/README.md)에서 해당 개념과 기존 실습을 찾아 핵심 코드를 직접 작성합니다. 환경과 최소 뼈대, 힌트와 리뷰는 학습을 지원하는 역할입니다.
+3. `experiments/`에서 수치 검사와 화면 관찰로 동작을 확인하고 조건, 결과와 한계를 보존합니다.
+4. 재사용할 기능은 [modules/](modules/README.md)에 사용법, 의존성, 초기화/해제와 검증 근거를 연결합니다.
+5. [integrations/](integrations/README.md)에 대상 게임의 실제 코드 위치와 통합 결과를 연결하고 플레이 흐름에서 다시 검증합니다.
+
+한 기능을 이 흐름으로 마친 뒤 다음 기능으로 넘어갑니다. 모듈의 독립 실행 성공과 게임 통합 완료는 구분합니다. 질문과 가설은 기존 [Discussions](https://github.com/Cocode96/Dev-Exploration-Lab/discussions/categories/q-a) 흐름을 계속 사용합니다.
 
 실패한 가설도 보존합니다. 결과를 재현할 수 있고 다음 판단에 도움이 된다면 의미 있는 기록으로 취급합니다.
 
@@ -64,12 +66,15 @@ Question → Hypothesis → Reproducible Experiment → Measurement → Conclusi
 ## 저장소 구조
 
 ```text
+learning/      게임에 필요한 기능별 학습과 직접 실습의 시작점
+modules/       재사용 모듈의 사용법과 검증 근거, 기존 소스 위치 연결
+integrations/  대상 게임/소비 프로젝트의 연결과 플레이 검증 기록
 tools/         여러 프로젝트에서 재사용하는 개발 도구
 experiments/   실행 가능한 실험 코드, 설정, 원시 측정 결과
 questions/     토론을 거쳐 검증한 질문과 결론
 ```
 
-실험이 실제 프로젝트에 적용되면 해당 프로젝트의 커밋이나 문서로 연결해 실험과 제품 코드의 역할을 분리합니다.
+기존 실행 프로젝트의 경로는 유지합니다. 학습, 모듈과 통합 폴더는 같은 소스를 복사하지 않고 원래 위치로 연결합니다. 새 독립 모듈은 `modules/<module-name>/`에 둘 수 있으며, 제품 코드와 상세 검증 결과는 대상 게임 저장소에서 관리합니다.
 
 ## 공개 협업
 
@@ -83,7 +88,7 @@ questions/     토론을 거쳐 검증한 질문과 결론
 
 Dev Exploration Lab is a public engineering notebook for reproducible experiments in game development, computer graphics, C++, Python, and AI-assisted development workflows.
 
-The repository follows a practical loop: start with a question, state a hypothesis, build a controlled experiment, measure the result, document the limits, and apply useful findings back to a real project. Discussions hold open questions and early reasoning. The repository preserves executable experiments, raw results, and verified conclusions.
+The repository follows a practical loop: choose a feature needed by the release game, learn its concepts, implement the core exercise, verify it, make the useful part reusable, and validate it in the game. `learning/`, `modules/`, and `integrations/` provide entry points for this loop. Existing executable projects keep their paths and are linked rather than copied. Discussions hold open questions and hypotheses; experiments preserve code, raw results, and limits. Standalone module verification and successful game integration are recorded separately.
 
 Current work includes runtime renderer DLL architecture experiments and a Python benchmark runner. Planned graphics studies, such as WBOIT versus Z-Sorting, will compare performance and visual correctness under controlled conditions.
 
