@@ -63,7 +63,7 @@ private:
     RenderTarget m_input;
     RenderTarget m_output;
 #ifdef DLSS_MUSEUM
-    array<RenderTarget, 6> m_museum_targets;
+    array<RenderTarget, 8> m_museum_targets;
     ComPtr<ID3D11SamplerState> m_museum_sampler;
 #endif
     ComPtr<ID3D11VertexShader> m_vertex_shader;
