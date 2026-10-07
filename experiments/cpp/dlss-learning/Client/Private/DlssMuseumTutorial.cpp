@@ -8,6 +8,8 @@
 #include <cmath>
 #include <fstream>
 #include <cstring>
+#include <sstream>
+#include <cstdio>
 
 namespace Client
 {
@@ -158,6 +160,7 @@ void DlssMuseumPanel::render_exercise(ApplicationContext &context)
     m_exercise.poll();
     if (was_running && m_exercise.finished())
     {
+        m_select_exercise_report = true;
         m_exercise_passed[m_exercise.room()] = m_exercise.passed();
         save_progress();
     }
@@ -166,41 +169,32 @@ void DlssMuseumPanel::render_exercise(ApplicationContext &context)
         ImGui::OpenPopup("C++ 코드 실습");
         m_open_exercise = false;
     }
-    const auto size = ImGui::GetMainViewport()->WorkSize;
-    const auto origin = ImGui::GetMainViewport()->WorkPos;
-    ImGui::SetNextWindowPos({origin.x + size.x * .5f, origin.y + size.y * .5f}, ImGuiCond_Always, {.5f, .5f});
-    ImGui::SetNextWindowSize({min(size.x - 24, 1050.0f), max(200.0f, size.y - 40)}, ImGuiCond_Always);
+    const auto *viewport = ImGui::GetMainViewport();
+    const auto size = viewport->WorkSize;
+    ImGui::SetNextWindowPos({viewport->WorkPos.x + size.x * .5f, viewport->WorkPos.y + size.y * .5f},
+                             ImGuiCond_Always, {.5f, .5f});
+    ImGui::SetNextWindowSize({min(size.x - 24, 1600.0f), max(200.0f, size.y - 24)}, ImGuiCond_Always);
     if (!ImGui::BeginPopupModal("C++ 코드 실습", nullptr,
                                ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoResize))
         return;
     const char *names[]{"bilinear(a, b, c, d, tx, ty)", "blend_history(current, history, weight)",
                         "previous_x(current_x, movement)"};
     ImGui::TextUnformatted(names[m_exercise_room]);
-    ImGui::TextWrapped("빈 return에 직접 수식을 작성하세요. 저장/닫기는 초안을 보존합니다. 컴파일에는 Visual Studio "
-                       "C++ v145 도구가 필요합니다. 작성한 C++는 이 PC의 사용자 권한으로 실행됩니다.");
     ImGui::BeginDisabled(m_exercise.running());
-    if (m_code_font)
-        ImGui::PushFont(m_code_font);
-    const bool changed = ImGui::InputTextMultiline("##code", m_code.data(), m_code.size(),
-                                                   {-1, min(230.0f, size.y * .28f)}, ImGuiInputTextFlags_AllowTabInput);
-    if (m_code_font)
-        ImGui::PopFont();
-    if (changed)
-    {
-        m_exercise_passed[m_exercise_room] = false;
-    }
-    if (ImGui::Button("저장 후 컴파일 / 검사", {240, 34}))
+    if (ImGui::Button("저장 후 컴파일 / 검사", {210, 32}))
     {
         m_exercise_snapshot = m_simulation;
-        m_exercise.start(m_exercise_room, m_code.data(), m_simulation.exercise_inputs(m_exercise_room));
+        m_executed_code = m_code.data();
+        m_executed_room = m_exercise_room;
+        if (!m_exercise.start(m_exercise_room, m_executed_code, m_exercise_snapshot.exercise_inputs(m_exercise_room)))
+            m_select_exercise_report = true;
         save_progress();
     }
     ImGui::SameLine();
-    if (ImGui::Button("힌트"))
-        m_hint = !m_hint;
+    if (ImGui::Button("힌트", {60, 32})) m_hint = !m_hint;
     ImGui::EndDisabled();
     ImGui::SameLine();
-    if (ImGui::Button("저장하고 닫기"))
+    if (ImGui::Button("저장하고 닫기", {140, 32}))
     {
         if (m_exercise.save_code(m_exercise_room, m_code.data()))
         {
@@ -211,47 +205,195 @@ void DlssMuseumPanel::render_exercise(ApplicationContext &context)
     if (m_exercise.running())
     {
         ImGui::SameLine();
-        if (ImGui::Button("검사 중단"))
+        if (ImGui::Button("검사 중단", {100, 32}))
+        {
             m_exercise.cancel();
+            m_select_exercise_report = true;
+        }
     }
+    ImGui::Separator();
+    // Both panes remain independently scrollable; on smaller windows they stack.
+    const bool wide = ImGui::GetContentRegionAvail().x >= 900;
+    const float body_height = ImGui::GetContentRegionAvail().y;
+    const float editor_width = wide ? ImGui::GetContentRegionAvail().x * .40f : 0;
+    ImGui::BeginChild("Exercise editor", {editor_width, wide ? 0 : max(150.0f, body_height * .4f)}, true);
+    ImGui::TextUnformatted("내 코드");
+    ImGui::SameLine();
+    ImGui::TextDisabled("Tab 들여쓰기 / Ctrl+Z 되돌리기");
     if (m_hint)
     {
         const char *hints[]{
-            "가로 보간 두 번, 세로 보간 한 번으로 나누세요. 한 축의 보간은 시작값*(1-t)+끝값*t입니다. a/b는 위쪽, "
-            "c/d는 아래쪽입니다.",
+            "가로 보간 두 번, 세로 보간 한 번으로 나누세요. 한 축의 보간은 시작값*(1-t)+끝값*t입니다. a/b는 위쪽, c/d는 아래쪽입니다.",
             "weight는 이전 값의 비중입니다. 현재 값의 비중과 합하면 1이어야 합니다. weight=0과 1부터 검사하세요.",
-            "movement는 이전 -> 현재 이동량입니다. 현재가 42이고 오른쪽으로 2 이동했다면 이전은 40입니다. 왼쪽 이동도 "
-            "같은 식으로 처리해야 합니다."};
+            "movement는 이전 -> 현재 이동량입니다. 현재가 42이고 오른쪽으로 2 이동했다면 이전은 40입니다. 왼쪽 이동도 같은 식으로 처리해야 합니다."};
         ImGui::TextWrapped("%s", hints[m_exercise_room]);
     }
-    ImGui::TextColored(m_exercise.passed() ? ImVec4(.4f, .9f, .5f, 1) : ImVec4(1, .78f, .4f, 1), "%s",
-                       m_exercise.running()  ? "검사 중..."
-                       : m_exercise.passed() ? "실행한 코드의 수치 검사 통과"
-                                             : "실행 보고서 (expected: 기대값 / actual: 실제값)");
-    ImGui::BeginChild("Compiler report", {0, 0}, true);
-    ImGui::TextWrapped("%s", m_exercise.report().c_str());
-    if (!m_exercise.output().empty() && m_exercise.room() == m_exercise_room)
-    {
-        vector<uint32_t> pixels(128 * 72);
-        for (size_t i = 0; i < pixels.size(); ++i)
-        {
-            float value = m_exercise.output()[i];
-            if (m_exercise_room == 2)
-                value = MuseumSimulation::sample(m_exercise_snapshot.image(MuseumSimulation::View::Previous),
-                                                 clamp(value, -1024.0f, 1024.0f), float(i / 128), true);
-            uint32_t gray = static_cast<uint32_t>(clamp(value, 0.0f, 1.0f) * 255);
-            pixels[i] = 0xff000000 | (gray << 16) | (gray << 8) | gray;
-        }
-        if (context.renderer().upload_museum_image(5, pixels.data(), 128, 72))
-        {
-            ImGui::TextWrapped("실행 당시 도형 입력에 작성한 함수를 적용한 결과입니다. 설정을 바꾼 뒤 다시 실행하면 새 "
-                               "입력으로 검사합니다. 마을 GPU 셰이더에는 이 함수를 적용하지 않습니다.");
-            ImGui::Image(static_cast<ImTextureID>(reinterpret_cast<uintptr_t>(context.renderer().museum_srv(5))),
-                         {384, 216});
-        }
-    }
+    ImGui::BeginDisabled(m_exercise.running());
+    if (m_code_font) ImGui::PushFont(m_code_font);
+    const bool changed = ImGui::InputTextMultiline("##code", m_code.data(), m_code.size(),
+        {-1, max(80.0f, ImGui::GetContentRegionAvail().y - 58)}, ImGuiInputTextFlags_AllowTabInput);
+    if (m_code_font) ImGui::PopFont();
+    ImGui::EndDisabled();
+    if (changed) m_exercise_passed[m_exercise_room] = false;
+    ImGui::TextWrapped("빈 return에 직접 수식을 작성하세요. 저장/닫기는 초안을 보존합니다. 컴파일에는 Visual Studio C++ v145 도구가 필요하며 작성한 C++는 사용자 권한으로 실행됩니다.");
+    ImGui::EndChild();
+    if (wide) ImGui::SameLine();
+    ImGui::BeginChild("Exercise results", {0, 0}, true);
+    render_exercise_results(context);
     ImGui::EndChild();
     ImGui::EndPopup();
+}
+
+void DlssMuseumPanel::render_exercise_results(ApplicationContext &context)
+{
+    const bool same_room = m_executed_room == m_exercise_room;
+    const bool has_output = same_room && m_exercise.output().size() == 128 * 72;
+    const bool stale = same_room && m_executed_code != m_code.data();
+    const auto &snapshot = same_room ? m_exercise_snapshot : m_simulation;
+    const auto &inputs = snapshot.exercise_inputs(m_exercise_room);
+    ImGui::TextUnformatted("기대 결과와 실제 결과");
+    const char *status = !same_room ? "아직 실행하지 않았습니다. 코드를 작성한 뒤 검사하세요."
+        : m_exercise.running() ? "컴파일 / 검사 중..."
+        : stale ? "코드가 바뀌었습니다. 아래는 이전 실행 결과입니다. 다시 검사하세요."
+        : m_exercise.passed() ? "수치 검사 통과"
+        : has_output ? "수치 검사 실패: 아래 표의 실패 항목을 확인하세요."
+        : "실제 결과 없음: 컴파일 로그에서 오류 또는 중단 원인을 확인하세요.";
+    ImGui::PushTextWrapPos();
+    ImGui::TextColored(same_room && m_exercise.passed() && !stale ? ImVec4(.4f, .9f, .5f, 1)
+        : ImVec4(1, .78f, .4f, 1), "%s", status);
+    ImGui::PopTextWrapPos();
+    ImGui::TextWrapped("기대 = 기준 수식의 출력 / 실제 = 내 코드의 출력. 두 영상은 같은 도형 입력과 설정을 사용합니다.");
+    if (m_exercise_room == 2)
+        ImGui::TextWrapped("반환값은 이전 x 좌표입니다. 그 좌표에서 이전 영상을 읽어 도형으로 표시합니다.");
+    ImGui::Checkbox("차이 영상 보기", &m_exercise_difference);
+    if (inputs.size() == 128 * 72)
+    {
+        array<vector<uint32_t>, 3> pixels;
+        for (auto &image : pixels) image.resize(inputs.size());
+        float maximum_error = 0;
+        double total_error = 0;
+        for (size_t i = 0; i < inputs.size(); ++i)
+        {
+            const auto &a = inputs[i];
+            const float expected = m_exercise_room == 0 ? lerp(lerp(a[0], a[1], a[4]), lerp(a[2], a[3], a[4]), a[5])
+                : m_exercise_room == 1 ? lerp(a[0], a[1], a[2]) : a[0] - a[1];
+            const float actual = has_output ? m_exercise.output()[i] : expected;
+            const auto display_value = [&](float value) {
+                return m_exercise_room == 2 ? MuseumSimulation::sample(snapshot.image(MuseumSimulation::View::Previous),
+                    clamp(value, -1024.0f, 1024.0f), float(i / 128), true) : value;
+            };
+            const auto gray = [](float value) {
+                const auto channel = static_cast<uint32_t>(round(clamp(value, 0.0f, 1.0f) * 255));
+                return 0xff000000u | (channel << 16) | (channel << 8) | channel;
+            };
+            const float expected_color = display_value(expected), actual_color = display_value(actual);
+            pixels[0][i] = gray(expected_color);
+            pixels[1][i] = gray(actual_color);
+            pixels[2][i] = gray(abs(clamp(expected_color, 0.0f, 1.0f) - clamp(actual_color, 0.0f, 1.0f)));
+            const float error = abs(expected - actual);
+            total_error += error;
+            maximum_error = max(maximum_error, error);
+        }
+        const float image_width = max(16.0f, min(320.0f, (ImGui::GetContentRegionAvail().x - 16) * .5f));
+        if (ImGui::BeginTable("Exercise images", 2, ImGuiTableFlags_SizingStretchSame))
+        {
+            for (int i = 0; i < 2; ++i)
+            {
+                ImGui::TableNextColumn();
+                ImGui::TextUnformatted(i == 0 ? "기대 도형" : "실제 도형 / 내 코드");
+                if ((i == 0 || has_output) && context.renderer().upload_museum_image(5 + i, pixels[i].data(), 128, 72))
+                    ImGui::Image(static_cast<ImTextureID>(reinterpret_cast<uintptr_t>(context.renderer().museum_srv(5 + i))),
+                        {image_width, image_width * 9 / 16});
+                else
+                {
+                    ImGui::BeginChild("No exercise output", {image_width, image_width * 9 / 16}, true);
+                    ImGui::TextWrapped("%s", m_exercise.running() ? "검사 중..." : "실행 결과가 없습니다.");
+                    ImGui::EndChild();
+                }
+            }
+            ImGui::EndTable();
+        }
+        if (has_output)
+        {
+            ImGui::TextWrapped("도형 입력 전체의 반환값 오차: 평균 %.6g / 최대 %.6g%s", total_error / inputs.size(),
+                maximum_error, m_exercise_room == 2 ? " px" : "");
+            if (m_exercise_difference && context.renderer().upload_museum_image(7, pixels[2].data(), 128, 72))
+            {
+                ImGui::TextWrapped("영상 밝기의 절대 차이 / 검정=같음, 밝을수록 다름 (범위 0~1)");
+                ImGui::Image(static_cast<ImTextureID>(reinterpret_cast<uintptr_t>(context.renderer().museum_srv(7))),
+                    {image_width, image_width * 9 / 16});
+            }
+        }
+    }
+    ImGui::TextWrapped("실행 당시의 도형 비교이며 마을 GPU 셰이더에는 적용하지 않습니다.");
+    ImGui::Separator();
+    ImGui::BeginChild("Exercise report content", {0, max(150.0f, ImGui::GetContentRegionAvail().y)});
+    if (ImGui::BeginTabBar("Exercise report tabs"))
+    {
+        if (ImGui::BeginTabItem("수치 검사", nullptr,
+            m_select_exercise_report && has_output ? ImGuiTabItemFlags_SetSelected : 0))
+        {
+            const char *arguments[]{"입력 순서: a, b, c, d, tx, ty", "입력 순서: current, history, weight",
+                "입력 순서: current_x, movement"};
+            ImGui::TextWrapped("%s / 허용 오차 < 0.00001", arguments[m_exercise_room]);
+            int count = 0, passed = 0;
+            if (ImGui::BeginTable("Exercise cases", 5, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg
+                | ImGuiTableFlags_SizingStretchProp))
+            {
+                ImGui::TableSetupColumn("판정", ImGuiTableColumnFlags_WidthFixed, 48);
+                ImGui::TableSetupColumn("입력", ImGuiTableColumnFlags_WidthStretch, 2.3f);
+                ImGui::TableSetupColumn("기대값");
+                ImGui::TableSetupColumn("실제값");
+                ImGui::TableSetupColumn("절대 오차");
+                ImGui::TableHeadersRow();
+                istringstream report(same_room && !m_exercise.running() ? m_exercise.report() : string{});
+                string line;
+                while (getline(report, line))
+                {
+                    const bool ok = line.starts_with("PASS case ");
+                    if (!ok && !line.starts_with("FAIL case ")) continue;
+                    const auto begin = line.find('['), end = line.find(']');
+                    float expected{}, actual{};
+                    if (begin == string::npos || end == string::npos || end <= begin
+                        || sscanf_s(line.c_str() + end, "] expected %f, actual %f", &expected, &actual) != 2) continue;
+                    istringstream arguments_stream(line.substr(begin + 1, end - begin - 1));
+                    string value, input;
+                    const int argument_count = m_exercise_room == 0 ? 6 : m_exercise_room == 1 ? 3 : 2;
+                    for (int i = 0; i < argument_count && arguments_stream >> value; ++i)
+                    {
+                        float number{};
+                        if (sscanf_s(value.c_str(), "%f", &number) != 1) break;
+                        char formatted[32]{};
+                        snprintf(formatted, sizeof(formatted), "%.6g", number);
+                        input += (i ? ", " : "") + string(formatted);
+                    }
+                    ++count;
+                    passed += ok;
+                    ImGui::TableNextRow();
+                    ImGui::TableNextColumn();
+                    ImGui::TextColored(ok ? ImVec4(.4f, .9f, .5f, 1) : ImVec4(1, .5f, .4f, 1), "%s", ok ? "통과" : "실패");
+                    ImGui::TableNextColumn(); ImGui::TextWrapped("%s", input.c_str());
+                    ImGui::TableNextColumn(); ImGui::Text("%.6g", expected);
+                    ImGui::TableNextColumn(); ImGui::Text("%.6g", actual);
+                    ImGui::TableNextColumn(); ImGui::Text("%.6g", abs(expected - actual));
+                }
+                ImGui::EndTable();
+            }
+            if (count) ImGui::Text("%d / %d 통과", passed, count);
+            else ImGui::TextWrapped("검사가 완료되면 입력, 기대값, 실제값이 여기에 표시됩니다. 결과가 없으면 컴파일 로그를 확인하세요.");
+            ImGui::EndTabItem();
+        }
+        const bool show_error = m_select_exercise_report && same_room && !m_exercise.running() && !has_output;
+        if (ImGui::BeginTabItem("컴파일 로그", nullptr, show_error ? ImGuiTabItemFlags_SetSelected : 0))
+        {
+            if (ImGui::Button("로그 복사")) ImGui::SetClipboardText(same_room ? m_exercise.report().c_str() : "");
+            ImGui::TextWrapped("%s", same_room ? m_exercise.report().c_str() : "아직 실행한 검사가 없습니다.");
+            ImGui::EndTabItem();
+        }
+        ImGui::EndTabBar();
+        m_select_exercise_report = false;
+    }
+    ImGui::EndChild();
 }
 
 void DlssMuseumPanel::render_motion_controls()

@@ -3,6 +3,8 @@
 #include <cmath>
 #include <fstream>
 #include <iostream>
+#include <iomanip>
+#include <limits>
 #include <stdexcept>
 #include <vector>
 
@@ -52,6 +54,7 @@ int main()
         const vector<array<float, 6>> cases = {{42,2}, {10,-3}, {.5f,.25f}, {0,8}, {112,12}, {-5,-4}, {20,0}};
         const vector<float> expected = {40,13,.25f,-8,100,-1,20};
 #endif
+        cout << setprecision(numeric_limits<float>::max_digits10);
         bool passed = true;
         for (size_t index = 0; index < cases.size(); ++index)
         {

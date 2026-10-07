@@ -32,6 +32,7 @@ private:
     void render_lesson();
     void select_lesson(int index);
     void render_exercise(Engine::ApplicationContext& context);
+    void render_exercise_results(Engine::ApplicationContext& context);
     void save_progress();
     void load_progress();
     void render_village(Engine::ApplicationContext& context);
@@ -73,5 +74,9 @@ private:
     float m_jitter_center_x{.45f}, m_jitter_center_y{.6f};
     Village::VillageScene::JitterAnalysis m_jitter_analysis;
     std::string m_save_status;
+    std::string m_executed_code;
+    int m_executed_room{-1};
+    bool m_select_exercise_report{};
+    bool m_exercise_difference{};
 };
 }
