@@ -1,95 +1,153 @@
+<div align="center">
+
 # Dev Exploration Lab
 
-[![GitHub Discussions](https://img.shields.io/github/discussions/Cocode96/Dev-Exploration-Lab?logo=github&label=Discussions)](https://github.com/Cocode96/Dev-Exploration-Lab/discussions)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-3fb950.svg)](CONTRIBUTING.md)
-[![Main Branch](https://img.shields.io/badge/main-protected-8957e5.svg?logo=github)](https://github.com/Cocode96/Dev-Exploration-Lab/branches)
-[![Languages](https://img.shields.io/badge/language-Korean%20%7C%20English-58a6ff.svg)](#english)
+**게임을 만들며 배우고, 실험한 기술을 다시 쓸 수 있는 코드로 정리합니다.**
 
-> 게임 개발과 AX 기술에 관한 질문을 재현 가능한 실험으로 검증하고, 그 결과를 실제 프로젝트에 다시 적용합니다.<br>
-> Reproducible experiments in game development and AX, carried back into real projects.
+C++ / DirectX &nbsp; | &nbsp; Python / AI &nbsp; | &nbsp; Game Development Tools
 
-[학습 시작](learning/README.md) | [모듈](modules/README.md) | [게임 통합](integrations/README.md) | [실험](#실험) | [질문하기](https://github.com/Cocode96/Dev-Exploration-Lab/discussions/categories/q-a) | [검증된 질문](questions/README.md) | [기여 가이드](CONTRIBUTING.md) | [English](#english)
+[![Graphics](https://img.shields.io/badge/Graphics-DirectX_11-58a6ff?style=flat-square)](experiments/cpp/dlss-learning/README.md)
+[![Game AI](https://img.shields.io/badge/Game_AI-Python_%2B_PyTorch-ef8b47?style=flat-square)](https://github.com/Cocode96/Dev-Exploration-Lab/blob/feature/topdown-qlearning-arena/experiments/cpp/qlearning-boss-arena/README.md)
+[![Modules](https://img.shields.io/badge/Reusable-Modules-56c5b5?style=flat-square)](modules/README.md)
 
-## 이 저장소가 다루는 것
+[대표 작업](#대표-작업) &nbsp; / &nbsp; [모듈과 도구](#모듈과-도구) &nbsp; / &nbsp; [학습과 실험](#학습과-실험) &nbsp; / &nbsp; [저장소 구조](#저장소-구조) &nbsp; / &nbsp; [English](#english)
 
-게임 클라이언트 프로그래머의 관점에서 다음 주제를 직접 구현하고 측정합니다.
+</div>
 
-- C++, DirectX, 렌더링 구조와 그래픽스 최적화
-- Unity와 게임 클라이언트 구조
-- Python 기반 측정 도구와 개발 자동화
-- AI Agent와 게임 개발 AX 파이프라인
-- 객체 모델, 메모리, 운영체제 등 구현에 연결되는 CS 주제
+## 이 저장소의 방향
 
-단순히 개념을 정리하는 데서 끝내지 않습니다. 궁금한 점을 작은 실험으로 분리하고, 동일한 조건에서 결과를 비교한 뒤, 유효한 결론을 원래 게임 프로젝트와 개발 도구에 다시 적용하는 것이 목표입니다.
+Dev Exploration Lab은 게임 개발에 필요한 기술을 공부하고, 실행 가능한 프로그램으로 만들고, 다른 실험과 게임에서 재사용할 수 있도록 정리하는 개발 공간입니다. C++/DirectX 게임 개발 경험에 Python과 AI를 연결하며 게임 AI, 그래픽스, 엔진 구조와 제작 도구를 다룹니다.
 
-## 연구 흐름
+장기적으로는 **사용자의 게임 아이디어를 대화로 구체화하고, 기능과 리소스를 준비해 실행과 수정까지 이어주는 생성형 게임 엔진 AI**를 만들고자 합니다. 검증한 모듈을 선택하고 조립하며, 부족한 부분을 생성한 뒤 실행과 테스트로 확인하는 제작 시스템을 구상하고 있습니다. 전체 시스템은 아직 구상 단계이며, 이 저장소에는 그 기반이 되는 개별 실험, 학습 프로그램과 도구를 쌓고 있습니다.
+
+학습, 필요한 기능의 구현, 기존 동작에 대한 의문 모두 작업의 출발점이 될 수 있습니다. 실행 화면과 코드, 측정 조건과 한계를 함께 남기고, 유용한 부분은 모듈과 도구로 정리합니다. 질문과 토론은 이 과정에서 관찰을 나누고 다음 판단의 근거를 찾는 데 사용합니다.
+
+## 대표 작업
+
+아래 이미지는 각 프로젝트에 보관된 실제 실행 캡처입니다. 캡처 시점의 화면이며, 현재 기능과 실행 방법은 연결된 문서를 기준으로 확인할 수 있습니다.
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<h3>01 / 강화학습 보스 AI</h3>
+<a href="https://github.com/Cocode96/Dev-Exploration-Lab/blob/feature/topdown-qlearning-arena/experiments/cpp/qlearning-boss-arena/README.md">
+<img src="https://raw.githubusercontent.com/Cocode96/Dev-Exploration-Lab/feature/topdown-qlearning-arena/experiments/cpp/qlearning-boss-arena/docs/training-lab.png" width="100%" alt="C++ 보스 전투 장면과 Python 학습 곡선을 함께 표시하는 Training Lab">
+</a>
+<p><strong>C++ / DirectX 11 / Python / PyTorch</strong></p>
+<p>C++ 전투 환경을 Python 학습에 연결하고, 학습한 정책을 게임에 불러와 관전하거나 직접 싸웁니다. Q-table, DQN, PPO, discrete SAC를 비교하며 상대와 학습 환경이 행동에 미치는 영향을 살펴봅니다.</p>
+<p>공개본은 환경 검증 단계입니다. 보스와 플레이어의 교대 학습 및 과거 정책을 섞는 리그 방식은 로컬에서 확장 중입니다.</p>
+<p><a href="https://github.com/Cocode96/Dev-Exploration-Lab/blob/feature/topdown-qlearning-arena/experiments/cpp/qlearning-boss-arena/README.md">코드와 실행 안내</a> / <a href="https://github.com/Cocode96/Dev-Exploration-Lab/discussions/23">실험 관찰과 고찰</a></p>
+</td>
+<td width="50%" valign="top">
+<h3>02 / DLSS 학습 전시관</h3>
+<a href="experiments/cpp/dlss-learning/README.md">
+<img src="experiments/cpp/dlss-learning/Docs/tutorial.png" width="100%" alt="모션 벡터와 재투영 강의 옆에서 DX11 마을 장면을 관찰하는 학습 전시관">
+</a>
+<p><strong>C++ / DirectX 11 / ImGui</strong></p>
+<p>샘플링, 지터, 모션 벡터, 깊이와 프레임 이력을 14개 강의와 움직이는 장면으로 관찰합니다. C++ 코드 실습에서는 기대 도형과 직접 작성한 코드의 결과를 비교합니다.</p>
+<p>화면의 시간 재구성은 교육용 GPU 필터입니다. 실제 DLSS SDK 연동은 별도의 미완성 실습으로 구분합니다.</p>
+<p><a href="experiments/cpp/dlss-learning/README.md">강의, 실행과 검증 기록</a> / <a href="experiments/cpp/dlss-learning/Docs/exercise.png">코드 실습 화면</a></p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<h3>03 / 투명 렌더링 비교</h3>
+<a href="experiments/cpp/dx11-wboit-benchmark/README.md">
+<img src="experiments/cpp/dx11-wboit-benchmark/reports/reference/2026-09-02-rtx5060-forced-sorting-stress/runtime-ui.png" width="100%" alt="동일한 파티클 장면에서 알파 블렌딩, Z 정렬과 WBOIT를 전환하는 벤치마크">
+</a>
+<p><strong>DirectX 11 / WBOIT / CPU &amp; GPU 측정</strong></p>
+<p>같은 장면에서 일반 알파 블렌딩, CPU Z 정렬과 WBOIT를 비교합니다. 교차하는 투명 물체와 파티클의 그리기 순서를 바꾸며 화면 오류와 처리 비용을 함께 관찰합니다.</p>
+<p>독립 합성 장면의 측정 결과이며, 원래 게임에서의 성능을 의미하지 않습니다.</p>
+<p><a href="experiments/cpp/dx11-wboit-benchmark/README.md">비교 방법과 측정 기록</a></p>
+</td>
+<td width="50%" valign="top">
+<h3>04 / 게임 루프 실험</h3>
+<a href="experiments/cpp/game-loop-update-order/README.md">
+<img src="experiments/cpp/game-loop-update-order/reports/reference/2026-10-04/ui-hidden-lag.png" width="100%" alt="월드 좌표와 화면 좌표를 나란히 보여주며 무기와 카메라의 이전 프레임 참조를 확인하는 실험">
+</a>
+<p><strong>C++ / 고정 갱신 / 보간 / 데이터 의존 순서</strong></p>
+<p>가변 시간 간격과 고정 갱신, 렌더 보간을 비교합니다. 별도 실험에서는 이동, 포즈, 무기와 카메라의 갱신 순서를 바꾸며 화면에서 가려지는 한 프레임 지연을 확인합니다.</p>
+<p>시간 간격 18조건과 갱신 순서 144조건의 위치 오차 및 원시 결과를 기록했습니다. 입력 장치부터 화면까지의 실제 지연 측정은 아닙니다.</p>
+<p><a href="experiments/cpp/game-loop-timestep/README.md">시간 간격과 보간</a> / <a href="experiments/cpp/game-loop-update-order/README.md">갱신 순서</a></p>
+</td>
+</tr>
+</table>
+
+보스 AI는 기존에 공유한 작업 브랜치로 연결합니다. 일부 최신 실험은 로컬에서 진행 중이며, 공개 코드와 로컬 진행 상태를 구분해 기록합니다.
+
+## 모듈과 도구
+
+실험에서 반복해서 사용하는 기능과 제작 과정의 도구를 정리합니다. 모듈의 독립 실행, 다른 프로그램에서의 재사용, 출시 게임 통합은 각각 확인한 범위로 기록합니다.
+
+| 작업 | 제공하는 기능 | 현재 범위 |
+|---|---|---|
+| [Village Scene](modules/village-scene/README.md) | DX11 마을 장면, 주민 애니메이션과 경로 이동, 카메라 경로, 색상/깊이/모션 출력 | 독립 데모와 DLSS 학습 전시관에서 사용. 출시 게임 통합은 미확인 |
+| [Effect Tool](tools/effect-tool/README.md) | Point/Quad/Trail/Mesh 이펙트 편집, 프리셋과 로컬 이미지 탐색 | 별도 실행 도구. 빌드에는 기존 Mabinogi 엔진 체크아웃 필요 |
+| [Binary Packer](tools/sb-packer/README.md) | 파일을 드롭해 이름, 크기와 원본 바이트를 `.sb` 컨테이너로 저장 | Windows 도구. 압축, 암호화와 복원 기능은 미포함 |
+| [Python benchmark runner](experiments/python/benchmark-runner/README.md) | 워밍업, 반복 실행과 CSV 기록 | 실험 측정에 사용하는 경량 도구 |
+
+<details>
+<summary><strong>Village Scene을 사용하는 학습 전시관 화면</strong></summary>
+
+![기준 렌더, 저해상도, 교육용 시간 재구성과 모션 진단의 마을 비교](experiments/cpp/dlss-learning/Docs/village.png)
+
+동일한 마을 장면을 기준 렌더, 저해상도 입력, 교육용 시간 재구성과 진단 화면에서 비교합니다. 마을의 소스와 에셋은 [원본 모듈](experiments/cpp/village-scene/README.md)에서 관리합니다.
+
+</details>
+
+## 학습과 실험
+
+[학습 안내](learning/README.md)에서 관심 있는 기능을 찾아 시작할 수 있습니다. 직접 구현하는 실습과 완성된 실험 코드는 각 프로젝트 문서에서 구분합니다.
+
+| 주제 | 확인하는 내용 | 코드와 기록 |
+|---|---|---|
+| 렌더러 구조 | DLL 교체 경계와 런타임 렌더러 구조 | [Q004](questions/game-development/q004-runtime-renderer-dll-swap/README.md) / [실행 프로젝트](experiments/cpp/windows/dll/q004-runtime-renderer-swap/README.md) |
+| 병렬 처리 | 작은 Update 작업에서 CPU 단일 스레드, 작업 스레드와 Compute Shader의 비용 비교 | [Q005](questions/game-development/q005-update-parallel-break-even/README.md) / [DX11 실험](experiments/cpp/dx11-update-break-even/README.md) |
+| 머신러닝과 제작 설정 | 이펙트 메타데이터로 기존 WBOIT 설정 선택을 재현할 수 있는지, 데이터 분할에 따라 평가가 어떻게 달라지는지 | [출발점이 된 질문과 토론](https://github.com/Cocode96/Dev-Exploration-Lab/discussions/19), 기준 실험 코드는 로컬 작업 브랜치에서 관리 |
+
+WBOIT 추천 실험은 제작자의 기존 선택을 학습하는 기준 실험입니다. 렌더링 품질을 직접 판정하는 모델은 아니며, 유사 프리셋을 분리한 평가에서는 안정적인 추천 성능을 얻지 못했습니다.
+
+## 작업과 기록 방식
 
 ```text
-게임에 필요한 기능 → 개념 학습 → 직접 실습 → 검증 → 모듈화 → 게임 통합과 플레이 검증
+학습할 개념 / 필요한 기능 / 관찰한 문제
+                  ↓
+           실행 가능한 코드와 실습
+                  ↓
+        화면 관찰 / 측정 / 결과 검토
+                  ↓
+          재사용 모듈과 도구로 정리
+                  ↓
+       대상 게임에 연결하고 플레이 검증
 ```
 
-1. 출시할 게임에서 필요한 기능과 확인할 사용자 흐름을 정합니다.
-2. [learning/](learning/README.md)에서 해당 개념과 기존 실습을 찾아 핵심 코드를 직접 작성합니다. 환경과 최소 뼈대, 힌트와 리뷰는 학습을 지원하는 역할입니다.
-3. `experiments/`에서 수치 검사와 화면 관찰로 동작을 확인하고 조건, 결과와 한계를 보존합니다.
-4. 재사용할 기능은 [modules/](modules/README.md)에 사용법, 의존성, 초기화/해제와 검증 근거를 연결합니다.
-5. [integrations/](integrations/README.md)에 대상 게임의 실제 코드 위치와 통합 결과를 연결하고 플레이 흐름에서 다시 검증합니다.
+실험의 조건과 원시 결과, 실패한 시도와 남은 의문도 보존합니다. 비교 결과는 해당 장면과 하드웨어, 데이터와 평가 조건 안에서 해석합니다. 현재 [통합 기록](integrations/README.md)에는 학습 앱의 모듈 재사용을 연결했으며, 출시 게임 통합을 검증한 항목은 아직 없습니다.
 
-한 기능을 이 흐름으로 마친 뒤 다음 기능으로 넘어갑니다. 모듈의 독립 실행 성공과 게임 통합 완료는 구분합니다. 질문과 가설은 기존 [Discussions](https://github.com/Cocode96/Dev-Exploration-Lab/discussions/categories/q-a) 흐름을 계속 사용합니다.
-
-실패한 가설도 보존합니다. 결과를 재현할 수 있고 다음 판단에 도움이 된다면 의미 있는 기록으로 취급합니다.
-
-## 도구
-
-- [Effect Tool](tools/effect-tool/README.md), Point/Quad/Trail/Mesh 이펙트를 편집하고 로컬 이미지 폴더를 탐색하는 DirectX 11/ImGui 도구
-
-- [Binary Packer](tools/sb-packer/README.md), 파일을 EXE에 드롭해 같은 폴더에 `.sb` 바이너리 컨테이너로 저장하는 C++ 도구. [실행 파일 다운로드](https://github.com/Cocode96/Dev-Exploration-Lab/releases/tag/binary-packer-v1.1.0)
-
-재사용하는 개발 도구는 `tools/`에 모은다. 기존 Python benchmark runner는 현재 `experiments/python/benchmark-runner/`에 있으며, 기존 실험과 문서의 폴더는 아직 이동하지 않았다.
-
-## 실험
-
-### Game development and graphics
-
-- [런타임 렌더러 DLL 교체 구조](questions/game-development/q004-runtime-renderer-dll-swap/README.md)
-- [작은 Update의 CPU, 멀티스레드, Compute Shader 손익분기점](questions/game-development/q005-update-parallel-break-even/README.md)
-- [게임 루프 시간 간격과 보간](experiments/cpp/game-loop-timestep/README.md), 가변 dt와 고정 120Hz를 18조건에서 비교한 실행 장면 및 원시 측정 결과
-- [게임 루프 갱신 순서](experiments/cpp/game-loop-update-order/README.md), 이동/포즈/무기/카메라의 24순열을 144조건에서 비교한 위치 오차 및 입력 버전 기록
-
-### Experiment tooling
-
-- [Python benchmark runner](experiments/python/benchmark-runner/README.md), 반복 실행, 워밍업, CSV 기록을 위한 경량 측정 도구
-- [Q004 raw benchmark results](experiments/python/benchmark-runner/reports/q004-dll-architecture-comparison/raw_results.csv)
-- [DX11 Update break-even experiment](experiments/cpp/dx11-update-break-even/README.md), CPU 단일 스레드, 작업 스레드, Compute Shader 비교
-
-다음 그래픽스 비교 실험은 같은 장면, 같은 하드웨어, 같은 측정 조건을 우선합니다. 예를 들어 WBOIT와 Z-Sorting은 성능뿐 아니라 교차 반투명 오브젝트, 깊이 복잡도, 시각적 오류를 함께 비교합니다.
+문제와 목표, 플레이 관찰과 결과 검토를 바탕으로 작업 방향을 정하고, Codex를 코드 작성과 자동 검증에 활용합니다. 직접 구현하며 배우는 실습에서는 환경과 최소 뼈대를 준비하고 핵심 로직을 작성하는 흐름도 함께 사용합니다.
 
 ## 저장소 구조
 
 ```text
-learning/      게임에 필요한 기능별 학습과 직접 실습의 시작점
-modules/       재사용 모듈의 사용법과 검증 근거, 기존 소스 위치 연결
-integrations/  대상 게임/소비 프로젝트의 연결과 플레이 검증 기록
-tools/         여러 프로젝트에서 재사용하는 개발 도구
-experiments/   실행 가능한 실험 코드, 설정, 원시 측정 결과
-questions/     토론을 거쳐 검증한 질문과 결론
+learning/      개념 학습과 직접 실습의 시작점
+experiments/   실행 가능한 실험, 설정과 원시 측정 결과
+modules/       재사용 모듈의 사용법, 의존성과 검증 근거
+tools/         게임 개발과 반복 작업을 돕는 제작 도구
+integrations/  소비 프로젝트의 연결과 플레이 검증 기록
+questions/     토론을 거쳐 정리한 기술 질문과 결론
 ```
 
-기존 실행 프로젝트의 경로는 유지합니다. 학습, 모듈과 통합 폴더는 같은 소스를 복사하지 않고 원래 위치로 연결합니다. 새 독립 모듈은 `modules/<module-name>/`에 둘 수 있으며, 제품 코드와 상세 검증 결과는 대상 게임 저장소에서 관리합니다.
+기존 실행 프로젝트의 경로는 유지하고, 학습과 모듈 안내에서 원본 소스로 연결합니다. 각 프로젝트의 README에 빌드 환경과 실행 방법을 둡니다. C++ 실행 프로그램은 주로 Windows를 대상으로 하며, 엔진과 SDK 의존성은 프로젝트마다 다릅니다.
 
-## 공개 협업
+## 질문과 협업
 
-- 질문과 초기 가설은 Discussion에서 자유롭게 나눕니다.
-- 반례, 공식 문서, 프로파일링 결과와 재현 가능한 코드를 환영합니다.
-- 검증된 문서와 실험은 작업 브랜치 또는 fork에서 PR로 제안합니다.
-- `main` 직접 push와 force push는 허용하지 않습니다.
-- 자세한 기준은 [CONTRIBUTING.md](CONTRIBUTING.md)를 따릅니다.
+[Discussions](https://github.com/Cocode96/Dev-Exploration-Lab/discussions)에서는 구현 중의 의문, 실험 관찰과 설계 방향을 나눕니다. 재현 가능한 코드, 반례와 측정 결과를 함께 제안할 수 있습니다. 참여 시에는 [기여 가이드](CONTRIBUTING.md)를 참고해 주세요. 변경은 작업 브랜치 또는 fork에서 PR로 제안하며, `main` 직접 push와 force push는 허용하지 않습니다.
 
 ## English
 
-Dev Exploration Lab is a public engineering notebook for reproducible experiments in game development, computer graphics, C++, Python, and AI-assisted development workflows.
+Dev Exploration Lab is a workspace for learning, building and testing game technology, then organizing useful code into reusable modules and tools. It connects C++/DirectX game development with Python and AI through playable experiments, graphics tutorials, benchmarks and production tools.
 
-The repository follows a practical loop: choose a feature needed by the release game, learn its concepts, implement the core exercise, verify it, make the useful part reusable, and validate it in the game. `learning/`, `modules/`, and `integrations/` provide entry points for this loop. Existing executable projects keep their paths and are linked rather than copied. Discussions hold open questions and hypotheses; experiments preserve code, raw results, and limits. Standalone module verification and successful game integration are recorded separately.
+The long-term goal is a conversational game creation system that turns an idea into a runnable, editable game by assembling verified modules, preparing resources and generating missing pieces. The overall system is still a concept. This repository contains individual experiments and tools that may form its foundation.
 
-Current work includes runtime renderer DLL architecture experiments and a Python benchmark runner. Planned graphics studies, such as WBOIT versus Z-Sorting, will compare performance and visual correctness under controlled conditions.
+Current work includes a reinforcement-learning boss arena, a DLSS learning museum, a transparency benchmark, game-loop experiments, a reusable village scene and development tools. The museum uses an educational temporal reconstruction filter; actual DLSS SDK integration remains an unfinished exercise. Boss AI league training is being extended locally, separately from the linked public version.
 
-Wrong hypotheses are welcome. Reproducibility, evidence, and practical application matter more than being correct on the first try.
+Screenshots, source code and recorded measurements are linked above. Standalone verification, reuse in another application and integration into a release game are documented separately. Discussions support this work by collecting questions, observations and feedback.
