@@ -4,6 +4,7 @@ Q005 결론에 사용한 기존 측정 자료입니다. 2026-08-24 커밋 `bbbbd
 
 - [raw_results.csv](raw_results.csv): Update 수별 반복 측정
 - [summary_results.csv](summary_results.csv): 반복 측정의 중앙값
+- [summary_normalized_results.csv](summary_normalized_results.csv): 같은 원본 수치에서 계산한 상대 지표. 별도 브랜치의 기존 파생 자료이며 원본 CSV는 그대로 유지
 - [측정 환경, 해석과 한계](../../../../../../questions/game-development/q005-update-parallel-break-even/README.md): Intel Graphics, CPU 단일/작업 스레드/DX11 Compute Shader 비교
 - [빌드와 실행](../../../README.md)
 

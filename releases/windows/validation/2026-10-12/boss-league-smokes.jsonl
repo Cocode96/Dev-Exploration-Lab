@@ -1,0 +1,4 @@
+{"mode":"QTABLE","training":"league","bossUpdates":212,"playerUpdates":343,"snapshots":6,"run":"20261012-125154-2260387937-QTABLE"}
+{"mode":"DQN","training":"league","bossUpdates":31,"playerUpdates":351,"snapshots":6,"run":"20261012-125158-2260391406-DQN"}
+{"mode":"PPO","training":"league","bossUpdates":16,"playerUpdates":341,"snapshots":6,"run":"20261012-125201-2260394843-PPO"}
+{"mode":"SAC","training":"league","bossUpdates":11,"playerUpdates":333,"snapshots":6,"run":"20261012-125204-2260398312-SAC"}

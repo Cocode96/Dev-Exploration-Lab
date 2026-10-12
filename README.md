@@ -7,7 +7,7 @@
 C++ / DirectX &nbsp; | &nbsp; Python / AI &nbsp; | &nbsp; Game Development Tools
 
 [![Graphics](https://img.shields.io/badge/Graphics-DirectX_11-58a6ff?style=flat-square)](experiments/cpp/dlss-learning/README.md)
-[![Game AI](https://img.shields.io/badge/Game_AI-Python_%2B_PyTorch-ef8b47?style=flat-square)](https://github.com/Cocode96/Dev-Exploration-Lab/blob/feature/topdown-qlearning-arena/experiments/cpp/qlearning-boss-arena/README.md)
+[![Game AI](https://img.shields.io/badge/Game_AI-Python_%2B_PyTorch-ef8b47?style=flat-square)](experiments/cpp/qlearning-boss-arena/README.md)
 [![Modules](https://img.shields.io/badge/Reusable-Modules-56c5b5?style=flat-square)](modules/README.md)
 
 [대표 작업](#대표-작업) &nbsp; / &nbsp; [모듈과 도구](#모듈과-도구) &nbsp; / &nbsp; [학습과 실험](#학습과-실험) &nbsp; / &nbsp; [저장소 구조](#저장소-구조) &nbsp; / &nbsp; [English](#english)
@@ -30,13 +30,13 @@ Dev Exploration Lab은 게임 개발에 필요한 기술을 공부하고, 실행
 <tr>
 <td width="50%" valign="top">
 <h3>01 / 강화학습 보스 AI</h3>
-<a href="https://github.com/Cocode96/Dev-Exploration-Lab/blob/feature/topdown-qlearning-arena/experiments/cpp/qlearning-boss-arena/README.md">
-<img src="https://raw.githubusercontent.com/Cocode96/Dev-Exploration-Lab/feature/topdown-qlearning-arena/experiments/cpp/qlearning-boss-arena/docs/training-lab.png" width="100%" alt="C++ 보스 전투 장면과 Python 학습 곡선을 함께 표시하는 Training Lab">
+<a href="experiments/cpp/qlearning-boss-arena/README.md">
+<img src="experiments/cpp/qlearning-boss-arena/docs/league-training.png" width="100%" alt="C++ 보스 전투 장면과 Python 학습 곡선을 함께 표시하는 Training Lab">
 </a>
 <p><strong>C++ / DirectX 11 / Python / PyTorch</strong></p>
 <p>C++ 전투 환경을 Python 학습에 연결하고, 학습한 정책을 게임에 불러와 관전하거나 직접 싸웁니다. Q-table, DQN, PPO, discrete SAC를 비교하며 상대와 학습 환경이 행동에 미치는 영향을 살펴봅니다.</p>
-<p>공개본은 환경 검증 단계입니다. 보스와 플레이어의 교대 학습 및 과거 정책을 섞는 리그 방식은 로컬에서 확장 중입니다.</p>
-<p><a href="https://github.com/Cocode96/Dev-Exploration-Lab/blob/feature/topdown-qlearning-arena/experiments/cpp/qlearning-boss-arena/README.md">코드와 실행 안내</a> / <a href="https://github.com/Cocode96/Dev-Exploration-Lab/discussions/23">실험 관찰과 고찰</a></p>
+<p>보스와 DQN 플레이어의 교대 학습, 동결된 과거 정책 풀과 재개를 구현했습니다. 짧은 기능 검증을 수행했으며 장기 학습 성능은 별도 평가가 필요합니다.</p>
+<p><a href="experiments/cpp/qlearning-boss-arena/README.md">코드와 실행 안내</a> / <a href="https://github.com/Cocode96/Dev-Exploration-Lab/discussions/23">실험 관찰과 고찰</a></p>
 </td>
 <td width="50%" valign="top">
 <h3>02 / DLSS 학습 전시관</h3>
@@ -73,7 +73,7 @@ Dev Exploration Lab은 게임 개발에 필요한 기술을 공부하고, 실행
 </tr>
 </table>
 
-보스 AI는 기존에 공유한 작업 브랜치로 연결합니다. 일부 최신 실험은 로컬에서 진행 중이며, 공개 코드와 로컬 진행 상태를 구분해 기록합니다.
+보스 AI의 현재 소스는 위 상대 경로로 연결합니다. [기존 공유 브랜치](https://github.com/Cocode96/Dev-Exploration-Lab/blob/feature/topdown-qlearning-arena/experiments/cpp/qlearning-boss-arena/README.md)는 이전 기록으로 유지합니다. 2026-10-12 통합과 패키지 검증은 로컬 결과이며 원격 push와 공개 릴리즈는 별개입니다.
 
 ## 모듈과 도구
 
@@ -84,7 +84,7 @@ Dev Exploration Lab은 게임 개발에 필요한 기술을 공부하고, 실행
 | [Village Scene](modules/village-scene/README.md) | DX11 마을 장면, 주민 애니메이션과 경로 이동, 카메라 경로, 색상/깊이/모션 출력 | 독립 데모와 DLSS 학습 전시관에서 사용. 출시 게임 통합은 미확인 |
 | [Effect Tool](tools/effect-tool/README.md) | Point/Quad/Trail/Mesh 이펙트 편집, 프리셋과 로컬 이미지 탐색 | 별도 실행 도구. 빌드에는 기존 Mabinogi 엔진 체크아웃 필요 |
 | [Binary Packer](tools/sb-packer/README.md) | 파일을 드롭해 이름, 크기와 원본 바이트를 `.sb` 컨테이너로 저장 | Windows 도구. 압축, 암호화와 복원 기능은 미포함 |
-| [Python benchmark runner](experiments/python/benchmark-runner/README.md) | 워밍업, 반복 실행과 CSV 기록 | 실험 측정에 사용하는 경량 도구 |
+| [Python benchmark runner](tools/benchmark-runner/README.md) | 워밍업, 반복 실행과 CSV 기록 | 실험 측정에 사용하는 경량 도구 |
 
 <details>
 <summary><strong>Village Scene을 사용하는 학습 전시관 화면</strong></summary>
@@ -136,9 +136,11 @@ integrations/  소비 프로젝트의 연결과 플레이 검증 기록
 questions/     토론을 거쳐 정리한 기술 질문과 결론
 ```
 
-[전체 실험과 별도 브랜치 현황](experiments/README.md) / [개발 도구 목록](tools/README.md) / [학습 안내](learning/README.md) / [모듈 목록](modules/README.md) / [통합 기록](integrations/README.md)
+[전체 실험과 통합 현황](experiments/README.md) / [개발 도구 목록](tools/README.md) / [학습 안내](learning/README.md) / [모듈 목록](modules/README.md) / [통합 기록](integrations/README.md)
 
 기존 실행 프로젝트의 경로는 유지하고, 학습과 모듈 안내에서 원본 소스로 연결합니다. 각 프로젝트의 README에 빌드 환경과 실행 방법을 둡니다. 측정 기록은 해당 실험의 `reports/reference/` 아래에서 조건과 함께 보존합니다. C++ 실행 프로그램은 주로 Windows를 대상으로 하며, 엔진과 SDK 의존성은 프로젝트마다 다릅니다.
+
+Windows 통합 패키지의 제작과 실행은 [릴리즈 안내](releases/windows/README.md)를 참고합니다.
 
 ## 질문과 협업
 
@@ -150,6 +152,6 @@ Dev Exploration Lab is a workspace for learning, building and testing game techn
 
 The long-term goal is a conversational game creation system that turns an idea into a runnable, editable game by assembling verified modules, preparing resources and generating missing pieces. The overall system is still a concept. This repository contains individual experiments and tools that may form its foundation.
 
-Current work includes a reinforcement-learning boss arena, a DLSS learning museum, a transparency benchmark, game-loop experiments, a reusable village scene and development tools. The museum uses an educational temporal reconstruction filter; actual DLSS SDK integration remains an unfinished exercise. Boss AI league training is being extended locally, separately from the linked public version.
+Current work includes a reinforcement-learning boss arena, a DLSS learning museum, a transparency benchmark, game-loop experiments, a reusable village scene and development tools. The museum uses an educational temporal reconstruction filter; actual DLSS SDK integration remains an unfinished exercise. Boss AI league training, frozen opponent pools and resume are integrated locally and verified with short runs. Long-run learning performance remains unvalidated.
 
 Screenshots, source code and recorded measurements are linked above. Standalone verification, reuse in another application and integration into a release game are documented separately. Discussions support this work by collecting questions, observations and feedback.

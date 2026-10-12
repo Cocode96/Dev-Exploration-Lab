@@ -2,6 +2,8 @@
 
 원본 Discussion: [DX9, DX11, DX12 렌더러를 DLL로 분리하면 실행 중 교체할 수 있을까?](https://github.com/Cocode96/Dev-Exploration-Lab/discussions/4)
 
+현재 실행과 자동 비교는 [tools/benchmark-runner](../../../tools/benchmark-runner/README.md)의 DLL 설정을 사용한다. 아래 60회 측정과 파일 크기 표는 이전 콘솔 비교 프로그램의 기록이며, 현재 DX11/DX12 실행 결과와 구분한다.
+
 ## 질문
 
 DX11과 DX12처럼 여러 렌더러 백엔드를 제공할 때 다음 두 구조 중 어떤 방식을 선택해야 하는가?
@@ -25,7 +27,7 @@ Python Experiment Runner로 `renderer_compare.exe`의 두 구조를 반복 실�
 - A/B 실행 순서를 고정 seed로 혼합
 - 성공 횟수, 중앙값, P95, 최솟값, 최댓값 기록
 
-실행 도구와 설정은 [`experiments/python/benchmark-runner`](../../../experiments/python/benchmark-runner)에 있다. 원본 측정값은 [`raw_results.csv`](../../../experiments/python/benchmark-runner/reports/q004-dll-architecture-comparison/raw_results.csv)에 보존했고, 기존 값에서 계산한 상대 지표는 [`summary_results.csv`](../../../experiments/python/benchmark-runner/reports/q004-dll-architecture-comparison/summary_results.csv)에 분리했다.
+실행 도구와 설정은 [`tools/benchmark-runner`](../../../tools/benchmark-runner)에 있다. 원본 측정값은 [`raw_results.csv`](../../../tools/benchmark-runner/reports/q004-dll-architecture-comparison/raw_results.csv)에 보존했고, 기존 값에서 계산한 상대 지표는 [`summary_results.csv`](../../../tools/benchmark-runner/reports/q004-dll-architecture-comparison/summary_results.csv)에 분리했다.
 
 별도의 실제 렌더러 구현에서는 텍스처를 바인딩하고 백엔드 전환 시 리소스를 다시 만드는 흐름까지 최소한으로 확인했다. 다만 아래 30회 수치는 DLL 구조 자체를 비교한 마이크로벤치마크다.
 
@@ -78,5 +80,5 @@ DLL 파일 크기 합계는 분리 구조가 28,672바이트, 단일 DLL이 15,3
 ## 관련 자료
 
 - [Discussion #4](https://github.com/Cocode96/Dev-Exploration-Lab/discussions/4)
-- [Experiment Runner와 실행 방법](../../../experiments/python/benchmark-runner)
-- [60회 원본 CSV](../../../experiments/python/benchmark-runner/reports/q004-dll-architecture-comparison/raw_results.csv)
+- [Experiment Runner와 실행 방법](../../../tools/benchmark-runner)
+- [60회 원본 CSV](../../../tools/benchmark-runner/reports/q004-dll-architecture-comparison/raw_results.csv)

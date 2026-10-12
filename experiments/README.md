@@ -14,19 +14,19 @@
 | 게임 루프 갱신 순서 | 이동, 포즈, 무기와 카메라의 데이터 의존성 | [실험 안내](cpp/game-loop-update-order/README.md), [검증 기록](cpp/game-loop-update-order/reports/reference/2026-10-04/VALIDATION.md) |
 | Village Scene | DX11 장면, 주민과 카메라 경로 | [소스와 독립 데모](cpp/village-scene/README.md), [모듈 안내](../modules/village-scene/README.md) |
 
-측정을 반복 실행하는 [Python benchmark runner](python/benchmark-runner/README.md)는 기존 경로에서 유지하며 [도구 목록](../tools/README.md)에서도 찾을 수 있습니다.
+측정을 반복 실행하는 [Python benchmark runner](../tools/benchmark-runner/README.md)는 공용 도구이므로 `tools/benchmark-runner/`로 이동했습니다.
 
-## 별도 브랜치의 실험
+## 통합 확인
 
-2026-10-12 로컬 Git 확인 기준입니다. 아래 코드는 `main`의 통합 완료 목록에 포함하지 않습니다. 브랜치별 실행 검증과 릴리즈 갱신은 해당 작업에서 수행합니다.
+2026-10-12에 보스 AI, WBOIT 확장과 구조 정리, Bone Palette 및 WBOIT 추천 기준 실험을 통합했다. 보스 AI의 별도 작업 폴더에 있던 리그 코드는 원본 파일을 보존하고 이 저장소에서 검증했다. 브랜치와 로컬 작업 폴더는 자동 삭제하지 않았다.
 
-| 작업 | 브랜치 | 통합 전 확인할 범위 |
-|---|---|---|
-| 보스 AI 환경과 리그 학습 | `feature/boss-league-training` | `feature/topdown-qlearning-arena`와 같은 커밋을 가리키지만, 리그 작업 폴더에는 별도의 미커밋 변경이 있음. 선행 Q004/WBOIT 변경도 포함 |
-| 렌더러 실험 확장 | `feature/interactive-lab-benchmarks` | 보스 AI 브랜치에 포함된 선행 변경. Q004 이펙트와 WBOIT 비교 기능을 함께 검토 |
-| WBOIT 구조 정리 | `feature/Cocode96/wboit-visual-performance-benchmark` | 별도 계열의 구조 변경. 위 확장 브랜치와 중복 영역 대조 필요 |
-| Bone Palette 측정 | `feature/Cocode96/q005-measurement-metrics` | 기존 측정 지표 커밋은 동등한 패치가 이미 통합됨. 추가 Bone 구현과 결과는 미통합 |
-| WBOIT 설정 추천 | `feature/Cocode96/wboit-mode-recommender` | Python 기준 실험과 데이터 분할별 평가. [관련 토론](https://github.com/Cocode96/Dev-Exploration-Lab/discussions/19) |
+| 추가 통합 실험 | 코드와 검증 |
+|---|---|
+| 보스 AI와 비대칭 리그 학습 | [실행 안내](cpp/qlearning-boss-arena/README.md), [리그 계약](cpp/qlearning-boss-arena/docs/LEAGUE.md), [검증 기록](cpp/qlearning-boss-arena/docs/VALIDATION.md) |
+| WBOIT 설정 추천 | [Python 실험](python/wboit-mode-recommender/README.md). 기존 제작자의 선택을 재현하는 기준 실험이며 렌더링 품질 평가 모델이 아님 |
+| Bone Palette 작업 분할 | [2026-10-12 측정](cpp/dx11-update-break-even/reports/reference/2026-10-12-integration/README.md). 부모-자식 계층 갱신을 제외한 행렬 계산 |
+
+실제 Release 실행, 패키지 압축 해제와 남은 한계는 [통합 검증 기록](../releases/windows/VALIDATION.md)에 정리했다. 로컬 통합은 원격 공개나 제품 배포를 뜻하지 않는다.
 
 ## 파일 배치
 

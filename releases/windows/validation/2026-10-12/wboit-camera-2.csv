@@ -1,0 +1,7 @@
+scene,mode,instances,gpu_total_mean_ms,gpu_total_median_ms,gpu_total_p95_ms,gpu_total_stddev_ms,gpu_transparency_mean_ms,gpu_resolve_mean_ms,cpu_submit_mean_ms,cpu_sort_mean_ms,total_draw_calls,transparency_draw_calls,camera,seed,motion_speed,warmup,frames,repeat,gpu_max_ms
+effect-stress,unsorted-alpha,64,0.027163,0.027168,0.027424,0.000197,0.007403,0.000000,0.002400,0.000000,3,1,2,2026,1.000000,2,6,0,0.027424
+effect-stress,unsorted-alpha,256,0.041067,0.041088,0.041792,0.000515,0.021243,0.000000,0.001367,0.000000,3,1,2,2026,1.000000,2,6,0,0.041792
+effect-stress,z-sorted-alpha,64,0.026837,0.026880,0.026944,0.000107,0.007189,0.000000,0.001150,0.001633,3,1,2,2026,1.000000,2,6,0,0.026944
+effect-stress,z-sorted-alpha,256,0.040005,0.040064,0.040416,0.000227,0.020400,0.000000,0.001050,0.009133,3,1,2,2026,1.000000,2,6,0,0.040416
+effect-stress,wboit,64,0.050064,0.050080,0.050208,0.000109,0.021360,0.009179,0.001933,0.000000,4,2,2,2026,1.000000,2,6,0,0.050208
+effect-stress,wboit,256,0.088405,0.088416,0.088640,0.000175,0.059728,0.009099,0.002033,0.000000,4,2,2,2026,1.000000,2,6,0,0.088640

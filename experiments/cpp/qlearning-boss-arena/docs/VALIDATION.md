@@ -1,4 +1,62 @@
-# 강화학습 연결 검증, 2026-09-09
+# 통합 검증, 2026-10-12
+
+0.2.1의 Release EXE/DLL을 전체 재빌드했다. 복사한 소스의 이전 파일 시각 때문에 증분 빌드가 옛 EXE를 재사용하는 문제를 확인해 `build.cmd`에 Rebuild를 적용했다. 아래 결과는 전체 재빌드 후 확인했다.
+
+- C++ `--test` 및 Python unittest 17개 통과
+- GUI 패널의 실행 경로인 `--trainer-smoke`로 QTABLE/DQN/PPO/SAC 각각 8쌍 실행
+- 실제 run의 `config.json`에서 `training=league`를 확인하고 두 역할의 갱신 및 스냅샷을 검사
+- 보스/플레이어 갱신 횟수는 QTABLE 212/343, DQN 31/351, PPO 16/341, SAC 11/333이며 각 run의 스냅샷은 6개
+- 0.2.1 실행 화면에서 리그 설정과 저장한 SAC 모델 불러오기를 확인. 물리적인 키보드/마우스 조작 검사는 아님
+- 압축 해제한 통합 패키지에서 C++ 검사, Python 17개 검사와 2쌍 리그 학습 통과
+- 독립 ZIP을 새 임시 폴더에 풀고 `setup-training.cmd`로 Python 환경을 새로 설치한 뒤 unittest 17개와 `--trainer-smoke DQN`의 리그 학습 및 DX11 렌더 실행 성공
+
+![통합한 리그 학습 화면](league-training.png)
+
+패키지 및 전체 실험 검증은 [Windows 통합 검증](../../../../releases/windows/VALIDATION.md)에 기록한다. 아래 0.2.0과 이전 단일 학습 결과는 당시 기록으로 유지한다.
+
+# 리그 학습 검증, 2026-10-06
+
+로컬 기능 버전 0.2.0, 기준 브랜치 `feature/topdown-qlearning-arena`의 `72f0386`, 작업 브랜치 `feature/boss-league-training`에서 수행했다. 기존 `feature/dlss-learning` 체크아웃과 기존 학습 산출물은 보존했다. 체크아웃의 `.agents/skills`에는 추가 스킬이 없었으며 원래 저장소의 릴리즈 갱신 지침을 적용했다.
+
+Windows x64, Visual Studio v145 Release, Python 3.12, PyTorch 2.14.0+cpu, NumPy 2.5.2 환경이다. 새 worktree의 `.venv`는 기존 프로젝트 CPU 환경을 읽는 로컬 junction이며 패키지에는 포함하지 않는다.
+
+## 기능과 회귀
+
+- `build.cmd`: EXE/DLL Release 빌드 성공. 최종 재링크 때 Windows가 이전 EXE를 잠근 문제는 이전 파일을 `Containment.previous.exe`로 보존한 뒤 새 출력 생성으로 해결했다. 사용자 프로세스 종료나 보안 설정 변경은 하지 않았다.
+- `Containment.exe --test`: 이름별 모델 저장/전환, 중복 방지, 실패 로드 보존, 마스크/종료/갱신 검사 통과.
+- `python -m unittest discover -s training -p "test_*.py" -v`: 17개 통과. 기존 10개와 리그 7개다.
+- 기존 `arena_step`과 리그의 6프레임 chunk 경로로 5규칙 봇을 실행해 동일 seed의 최종 관측, 전투 통계와 승패가 같고 누적 보상이 소수점 4자리까지 일치했다.
+- 새 플레이어 입력의 이동 차이, 회피 마스크, 불법 입력 거부, 고정 seed 전투 경로 재현을 확인했다.
+- 역할/관측/행동 계약 불일치 거부, 메타데이터 없는 기존 보스 체크포인트 수용, 스냅샷 동결, checksum 변조 거부, 과거/최신/규칙 상대 선택과 캐시 상한을 확인했다.
+- 실제 정책 간 대전, 두 역할 갱신, 역할별 저장/재개, 기존 run 내용 보존, Stop 후 양쪽 체크포인트 보존을 확인했다. CLI에 기존 run을 다시 지정해도 모든 기존 파일이 바뀌지 않았다.
+- 네 기존 보스 알고리즘의 저장/복원, Python/C++ 추론과 전투 결과 대조, 평가 중 정책/난수 상태 보존 회귀가 통과했다.
+- `Containment.exe --smoke`: DX11 60프레임 렌더 성공.
+- `Containment.exe --trainer-smoke PPO`: GUI와 같은 실행 경로에서 리그 학습 8쌍 완료, DX11 193프레임 렌더와 Python 정상 종료 확인. 마우스 클릭을 이용한 수동 플레이 검증은 수행하지 않았다.
+
+## 짧은 학습과 재현
+
+모드별 8쌍, seed 42, `eval-every=4`, 상대당 `eval-games=2`, `snapshot-every=2`, 기본 규칙 상대 확률 0.5다. 각각 보스 8판, 플레이어 8판이며 플레이어 알고리즘은 DQN이다. 각 run은 초기 두 정책과 4번의 역할별 갱신을 합쳐 10개 스냅샷을 저장했다.
+
+| 보스 모드 | 보스 갱신 수 | DQN 플레이어 갱신 수 |
+|---|---:|---:|
+| QTABLE | 232 | 315 |
+| DQN | 37 | 349 |
+| PPO | 16 | 367 |
+| SAC | 12 | 341 |
+
+저장 위치는 `runs/league-smoke-42-QTABLE`, `-DQN`, `-PPO`, `-SAC`다. 기존 단일 DQN은 `runs/single-smoke-42-DQN`에서 8판 완료, 38회 갱신했다. 리그 validation은 고정 5상대, 단일 validation은 Rookie 하나이므로 승률을 동일 조건 성능으로 비교하지 않는다. 에피소드당 계산량도 다르다.
+
+DQN 리그의 보스 8판 중 규칙 상대 4판, 동결 플레이어 상대 4판이었다. `player-000003`은 2쌍 후 61회 갱신된 정책이며 3, 4쌍에서 선택됐다. `player-000005`는 4쌍 후 149회 갱신된 정책이며 5쌍에서 선택됐다. 플레이어 8판 중 동결 보스 상대 7판, 규칙 보스 상대 1판이었다. 이 기록은 규칙 상대 랜덤 선택만으로 리그를 흉내 낸 것이 아님을 확인한다.
+
+같은 DQN 명령을 `runs/league-smoke-repeat-42-DQN`에 다시 실행해 `metrics.tsv`(NaN 포함 배열 대조), `matches.jsonl`, `latest.nn`이 모두 일치했다. 독립 평가 시드 2000000부터 상대당 2판, Target 포함 5규칙 봇과 보존 플레이어 5개를 평가했다. 두 번 생성한 `heldout-a.json`, `heldout-b.json`의 SHA256은 모두 `E7CCE3008622464F2A500E74D83FCE403B94D814B52E09DB9C08B30E3B382294`였다.
+
+## 로컬 패키지와 남은 범위
+
+`Package.ps1`로 `packages/Containment-0.2.0.zip`을 생성했다. ZIP을 실제로 풀어 EXE의 `--test`와 포함된 DLL/Python 스크립트의 2쌍 QTABLE 리그 학습을 수행했다. 보스 56회, 플레이어 44회 갱신, 스냅샷 6개를 확인했다. ZIP checksum은 함께 생성하는 `.zip.sha256`에 기록한다. 패키지, run과 모델은 Git에 포함하지 않는다.
+
+검증은 기능과 재현성을 다룬다. 8쌍/상대당 2판 결과로 수렴, 인간 상대 성능이나 행동 다양성 개선을 결론 내리지 않는다. 플레이어는 이동/회피만 학습하고 조준/사격은 자동이며, GUI 학습 플레이어 관전 로드는 없다. 장기 학습, 다중 seed 통계, 수동 키 입력 플레이 테스트와 전체 DevLabs 런처 통합은 수행하지 않았다. commit/push/PR/원격 릴리즈/배포도 수행하지 않았다. 실행과 풀 정책은 [리그 학습](LEAGUE.md)을 참고한다.
+
+# 이전 강화학습 연결 검증, 2026-09-09
 
 ## Q-table 중심 환경 검증 추가
 
