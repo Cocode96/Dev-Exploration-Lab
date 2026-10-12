@@ -2,4 +2,6 @@ x64/
 .vs/
 *.exe
 *.obj
-reports/
+# Runtime output stays local; reviewed reference measurements are versioned.
+/reports/*
+!/reports/reference/
