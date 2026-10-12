@@ -6,13 +6,13 @@
 
 | 소비 프로젝트 | 사용하는 모듈 | 통합 근거 | 상태 |
 |---|---|---|---|
-| DLSS 학습 전시관 | [Village Scene](../modules/village-scene/README.md) | [전시관 구조와 검증 기록](../experiments/cpp/dlss-learning/README.md), [모듈 연결 방법](../experiments/cpp/village-scene/README.md) | 학습 앱의 기존 연결. 이번 폴더 정리에서 실행 검사를 새로 수행한 것은 아님 |
+| DLSS 학습 전시관 | [Village Scene](../modules/village-scene/README.md) | [전시관 구조와 검증 기록](../../experiments/cpp/dlss-learning/README.md), [모듈 연결 방법](../../experiments/cpp/village-scene/README.md) | 학습 앱의 기존 연결. 이번 폴더 정리에서 실행 검사를 새로 수행한 것은 아님 |
 
 이 목록에는 출시 게임에서 통합을 검증한 항목이 아직 없습니다.
 
 ## 게임에 붙일 때 남길 기록
 
-실제 통합을 진행할 때 `integrations/<game-name>/README.md`에 다음을 기록합니다.
+실제 통합을 진행할 때 `docs/integrations/<game-name>/README.md`에 다음을 기록합니다.
 
 - 대상 저장소, 기준 버전/커밋과 해결할 플레이 기능
 - 사용 모듈의 버전/커밋, 연결 코드와 설정/에셋 위치

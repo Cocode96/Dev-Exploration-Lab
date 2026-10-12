@@ -12,4 +12,4 @@
 
 버전, 패키징과 검증 방법은 각 도구 README를 기준으로 합니다. 기능이나 동작을 변경하면 해당 도구의 검증, Release 빌드와 배포용 패키지를 함께 갱신합니다.
 
-[실험 목록](../experiments/README.md) / [재사용 모듈](../modules/README.md) / [저장소 홈](../README.md)
+[실험 목록](../experiments/README.md) / [재사용 모듈](../docs/modules/README.md) / [저장소 홈](../README.md)

@@ -137,4 +137,4 @@ p95는 개별 프레임 840개의 분포가 아니라 120프레임 평균을 7�
 
 Speedup과 Normalized Time은 기존 절대 시간을 나눈 파생 지표다. 하드웨어가 달라도 각 환경의 단일 CPU를 `1.0` 기준으로 결과를 읽기 쉽게 하지만, 하드웨어 자체의 차이를 제거하지는 않는다. 서로 다른 PC의 결과는 절대 손익분기점이 아니라 동일 작업에서 나타난 상대적인 변화 추세를 비교해야 한다.
 
-검증 결과와 해석은 [Q005 문서](../../../questions/game-development/q005-update-parallel-break-even/README.md)에 정리했다.
+검증 결과와 해석은 [Q005 문서](../../../docs/questions/game-development/q005-update-parallel-break-even/README.md)에 정리했다.

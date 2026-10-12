@@ -8,7 +8,7 @@ C++ / DirectX &nbsp; | &nbsp; Python / AI &nbsp; | &nbsp; Game Development Tools
 
 [![Graphics](https://img.shields.io/badge/Graphics-DirectX_11-58a6ff?style=flat-square)](experiments/cpp/dlss-learning/README.md)
 [![Game AI](https://img.shields.io/badge/Game_AI-Python_%2B_PyTorch-ef8b47?style=flat-square)](experiments/cpp/qlearning-boss-arena/README.md)
-[![Modules](https://img.shields.io/badge/Reusable-Modules-56c5b5?style=flat-square)](modules/README.md)
+[![Modules](https://img.shields.io/badge/Reusable-Modules-56c5b5?style=flat-square)](docs/modules/README.md)
 
 [대표 작업](#대표-작업) &nbsp; / &nbsp; [모듈과 도구](#모듈과-도구) &nbsp; / &nbsp; [학습과 실험](#학습과-실험) &nbsp; / &nbsp; [저장소 구조](#저장소-구조) &nbsp; / &nbsp; [English](#english)
 
@@ -81,7 +81,7 @@ Dev Exploration Lab은 게임 개발에 필요한 기술을 공부하고, 실행
 
 | 작업 | 제공하는 기능 | 현재 범위 |
 |---|---|---|
-| [Village Scene](modules/village-scene/README.md) | DX11 마을 장면, 주민 애니메이션과 경로 이동, 카메라 경로, 색상/깊이/모션 출력 | 독립 데모와 DLSS 학습 전시관에서 사용. 출시 게임 통합은 미확인 |
+| [Village Scene](docs/modules/village-scene/README.md) | DX11 마을 장면, 주민 애니메이션과 경로 이동, 카메라 경로, 색상/깊이/모션 출력 | 독립 데모와 DLSS 학습 전시관에서 사용. 출시 게임 통합은 미확인 |
 | [Effect Tool](tools/effect-tool/README.md) | Point/Quad/Trail/Mesh 이펙트 편집, 프리셋과 로컬 이미지 탐색 | 별도 실행 도구. 빌드에는 기존 Mabinogi 엔진 체크아웃 필요 |
 | [Binary Packer](tools/sb-packer/README.md) | 파일을 드롭해 이름, 크기와 원본 바이트를 `.sb` 컨테이너로 저장 | Windows 도구. 압축, 암호화와 복원 기능은 미포함 |
 | [Python benchmark runner](tools/benchmark-runner/README.md) | 워밍업, 반복 실행과 CSV 기록 | 실험 측정에 사용하는 경량 도구 |
@@ -97,12 +97,12 @@ Dev Exploration Lab은 게임 개발에 필요한 기술을 공부하고, 실행
 
 ## 학습과 실험
 
-[학습 안내](learning/README.md)에서 관심 있는 기능을 찾아 시작할 수 있습니다. 직접 구현하는 실습과 완성된 실험 코드는 각 프로젝트 문서에서 구분합니다.
+[학습 안내](docs/learning/README.md)에서 관심 있는 기능을 찾아 시작할 수 있습니다. 직접 구현하는 실습과 완성된 실험 코드는 각 프로젝트 문서에서 구분합니다.
 
 | 주제 | 확인하는 내용 | 코드와 기록 |
 |---|---|---|
-| 렌더러 구조 | DLL 교체 경계와 런타임 렌더러 구조 | [Q004](questions/game-development/q004-runtime-renderer-dll-swap/README.md) / [실행 프로젝트](experiments/cpp/windows/dll/q004-runtime-renderer-swap/README.md) |
-| 병렬 처리 | 작은 Update 작업에서 CPU 단일 스레드, 작업 스레드와 Compute Shader의 비용 비교 | [Q005](questions/game-development/q005-update-parallel-break-even/README.md) / [DX11 실험](experiments/cpp/dx11-update-break-even/README.md) |
+| 렌더러 구조 | DLL 교체 경계와 런타임 렌더러 구조 | [Q004](docs/questions/game-development/q004-runtime-renderer-dll-swap/README.md) / [실행 프로젝트](experiments/cpp/windows/dll/q004-runtime-renderer-swap/README.md) |
+| 병렬 처리 | 작은 Update 작업에서 CPU 단일 스레드, 작업 스레드와 Compute Shader의 비용 비교 | [Q005](docs/questions/game-development/q005-update-parallel-break-even/README.md) / [DX11 실험](experiments/cpp/dx11-update-break-even/README.md) |
 | 머신러닝과 제작 설정 | 이펙트 메타데이터로 기존 WBOIT 설정 선택을 재현할 수 있는지, 데이터 분할에 따라 평가가 어떻게 달라지는지 | [기준 실험 코드](experiments/python/wboit-mode-recommender/README.md) / [질문과 토론](https://github.com/Cocode96/Dev-Exploration-Lab/discussions/19) |
 
 WBOIT 추천 실험은 제작자의 기존 선택을 학습하는 기준 실험입니다. 렌더링 품질을 직접 판정하는 모델은 아니며, 유사 프리셋을 분리한 평가에서는 안정적인 추천 성능을 얻지 못했습니다.
@@ -121,22 +121,27 @@ WBOIT 추천 실험은 제작자의 기존 선택을 학습하는 기준 실험�
        대상 게임에 연결하고 플레이 검증
 ```
 
-실험의 조건과 원시 결과, 실패한 시도와 남은 의문도 보존합니다. 비교 결과는 해당 장면과 하드웨어, 데이터와 평가 조건 안에서 해석합니다. 현재 [통합 기록](integrations/README.md)에는 학습 앱의 모듈 재사용을 연결했으며, 출시 게임 통합을 검증한 항목은 아직 없습니다.
+실험의 조건과 원시 결과, 실패한 시도와 남은 의문도 보존합니다. 비교 결과는 해당 장면과 하드웨어, 데이터와 평가 조건 안에서 해석합니다. 현재 [통합 기록](docs/integrations/README.md)에는 학습 앱의 모듈 재사용을 연결했으며, 출시 게임 통합을 검증한 항목은 아직 없습니다.
 
 문제와 목표, 플레이 관찰과 결과 검토를 바탕으로 작업 방향을 정하고, Codex를 코드 작성과 자동 검증에 활용합니다. 직접 구현하며 배우는 실습에서는 환경과 최소 뼈대를 준비하고 핵심 로직을 작성하는 흐름도 함께 사용합니다.
 
 ## 저장소 구조
 
 ```text
-learning/      개념 학습과 직접 실습의 시작점
 experiments/   실행 가능한 실험, 설정과 원시 측정 결과
-modules/       재사용 모듈의 사용법, 의존성과 검증 근거
 tools/         게임 개발과 반복 작업을 돕는 제작 도구
-integrations/  소비 프로젝트의 연결과 플레이 검증 기록
-questions/     토론을 거쳐 정리한 기술 질문과 결론
+docs/
+  learning/      개념 학습과 직접 실습의 시작점
+  questions/     토론을 거쳐 정리한 기술 질문과 결론
+  modules/       재사용 모듈의 사용법, 의존성과 검증 근거
+  integrations/  소비 프로젝트의 연결과 플레이 검증 기록
+releases/      버전과 빌드/패키징 스크립트
+dist/          생성된 통합 패키지, Git 제외
 ```
 
-[전체 실험과 통합 현황](experiments/README.md) / [개발 도구 목록](tools/README.md) / [학습 안내](learning/README.md) / [모듈 목록](modules/README.md) / [통합 기록](integrations/README.md)
+[전체 실험과 통합 현황](experiments/README.md) / [개발 도구 목록](tools/README.md) / [학습 안내](docs/learning/README.md) / [모듈 목록](docs/modules/README.md) / [통합 기록](docs/integrations/README.md)
+
+학습, 질문, 재사용과 적용 문서는 [문서 목록](docs/README.md)에 모읍니다. 실행 프로젝트별 빌드 안내와 측정 결과는 해당 프로젝트에 둡니다.
 
 기존 실행 프로젝트의 경로는 유지하고, 학습과 모듈 안내에서 원본 소스로 연결합니다. 각 프로젝트의 README에 빌드 환경과 실행 방법을 둡니다. 측정 기록은 해당 실험의 `reports/reference/` 아래에서 조건과 함께 보존합니다. C++ 실행 프로그램은 주로 Windows를 대상으로 하며, 엔진과 SDK 의존성은 프로젝트마다 다릅니다.
 

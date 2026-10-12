@@ -1,13 +1,13 @@
 # Verified Questions
 
-[한국어](#한국어) | [English](#english) | [질문하기](https://github.com/Cocode96/Dev-Exploration-Lab/discussions/categories/q-a) | [저장소 홈](../README.md)
+[한국어](#한국어) | [English](#english) | [질문하기](https://github.com/Cocode96/Dev-Exploration-Lab/discussions/categories/q-a) | [저장소 홈](../../README.md)
 
 ## 한국어
 
 GitHub Discussions에서 각자의 생각을 나누고, 코드 실험과 공식 문서로 확인한 결론을 주제별로 정리하는 아카이브입니다.
 
 ```text
-questions/
+docs/questions/
 ├── cpp/
 ├── python/
 ├── cs/

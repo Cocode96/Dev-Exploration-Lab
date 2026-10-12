@@ -8,11 +8,11 @@
 |---|---|---|
 | DLSS 학습 전시관 | 샘플링, 지터, 모션 벡터와 프레임 이력 | [실행과 강의](cpp/dlss-learning/README.md). 교육용 시간 필터와 미완성 DLSS SDK 실습을 구분 |
 | 투명 렌더링 비교 | 알파 블렌딩, Z 정렬과 WBOIT의 화면 및 비용 | [실험 안내](cpp/dx11-wboit-benchmark/README.md), [기준 측정](cpp/dx11-wboit-benchmark/reports/reference/) |
-| Update 병렬 처리 | CPU 단일, 작업 스레드와 Compute Shader의 손익분기점 | [실험 안내](cpp/dx11-update-break-even/README.md), [기준 측정](cpp/dx11-update-break-even/reports/reference/update-baseline/README.md), [Q005 결론](../questions/game-development/q005-update-parallel-break-even/README.md) |
-| 런타임 렌더러 DLL | 렌더러 경계와 DLL 교체 | [실행 안내](cpp/windows/dll/q004-runtime-renderer-swap/README.md), [Q004 결론](../questions/game-development/q004-runtime-renderer-dll-swap/README.md) |
+| Update 병렬 처리 | CPU 단일, 작업 스레드와 Compute Shader의 손익분기점 | [실험 안내](cpp/dx11-update-break-even/README.md), [기준 측정](cpp/dx11-update-break-even/reports/reference/update-baseline/README.md), [Q005 결론](../docs/questions/game-development/q005-update-parallel-break-even/README.md) |
+| 런타임 렌더러 DLL | 렌더러 경계와 DLL 교체 | [실행 안내](cpp/windows/dll/q004-runtime-renderer-swap/README.md), [Q004 결론](../docs/questions/game-development/q004-runtime-renderer-dll-swap/README.md) |
 | 게임 루프 시간 간격 | 가변 dt, 고정 갱신과 보간 | [실험 안내](cpp/game-loop-timestep/README.md), [검증 기록](cpp/game-loop-timestep/reports/reference/2026-10-03/VALIDATION.md) |
 | 게임 루프 갱신 순서 | 이동, 포즈, 무기와 카메라의 데이터 의존성 | [실험 안내](cpp/game-loop-update-order/README.md), [검증 기록](cpp/game-loop-update-order/reports/reference/2026-10-04/VALIDATION.md) |
-| Village Scene | DX11 장면, 주민과 카메라 경로 | [소스와 독립 데모](cpp/village-scene/README.md), [모듈 안내](../modules/village-scene/README.md) |
+| Village Scene | DX11 장면, 주민과 카메라 경로 | [소스와 독립 데모](cpp/village-scene/README.md), [모듈 안내](../docs/modules/village-scene/README.md) |
 
 측정을 반복 실행하는 [Python benchmark runner](../tools/benchmark-runner/README.md)는 공용 도구이므로 `tools/benchmark-runner/`로 이동했습니다.
 
@@ -36,4 +36,4 @@
 - 화면과 설명 자료는 기존 프로젝트의 `Docs/`, `docs/` 또는 기준 측정 폴더를 사용합니다. 디렉터리 이름만 통일하기 위해 경로를 바꾸지 않습니다.
 - 실험의 소스를 학습, 모듈, 통합 폴더에 복사하지 않고 원본으로 연결합니다.
 
-[학습 안내](../learning/README.md) / [재사용 모듈](../modules/README.md) / [개발 도구](../tools/README.md) / [저장소 홈](../README.md)
+[학습 안내](../docs/learning/README.md) / [재사용 모듈](../docs/modules/README.md) / [개발 도구](../tools/README.md) / [저장소 홈](../README.md)
