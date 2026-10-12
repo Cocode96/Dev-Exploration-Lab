@@ -178,7 +178,7 @@ int main(int argc,char** argv){
         bool policyReady=!neuralMode||(neural.ready&&neural.algorithm==(training.mode==1?"DQN":training.mode==2?"PPO":"SAC"));
         ImGui::SetNextWindowPos({display.x-285,86});ImGui::SetNextWindowSize({270,display.y-106});
         ImGui::Begin("CONTROL ROOM",nullptr,ImGuiWindowFlags_NoResize|ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoCollapse);
-        ImGui::TextColored({.3f,.9f,.85f,1},"CONTAINMENT 0.2.0 / SECTOR 07");ImGui::Separator();
+        ImGui::TextColored({.3f,.9f,.85f,1},"CONTAINMENT 0.2.1 / SECTOR 07");ImGui::Separator();
         if(ImGui::Checkbox("Rule boss (baseline)",&baseline)){learning=false;paused=false;trainingRemaining=0;arena.reset();}
         ImGui::SetNextItemWidth(-1);
         if(ImGui::BeginCombo("##previewBot",Arena::botName(arena.bot))){for(int i=0;i<Arena::BotCount;++i)if(ImGui::Selectable(Arena::botName(i),arena.bot==i)){arena.bot=static_cast<Arena::Bot>(i);arena.reset();}ImGui::EndCombo();}

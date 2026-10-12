@@ -1,5 +1,6 @@
 .DS_Store
 Thumbs.db
+/dist/
 .idea/
 .vscode/
 *.vcxproj.user
