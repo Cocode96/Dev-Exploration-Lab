@@ -136,7 +136,9 @@ integrations/  소비 프로젝트의 연결과 플레이 검증 기록
 questions/     토론을 거쳐 정리한 기술 질문과 결론
 ```
 
-기존 실행 프로젝트의 경로는 유지하고, 학습과 모듈 안내에서 원본 소스로 연결합니다. 각 프로젝트의 README에 빌드 환경과 실행 방법을 둡니다. C++ 실행 프로그램은 주로 Windows를 대상으로 하며, 엔진과 SDK 의존성은 프로젝트마다 다릅니다.
+[전체 실험과 별도 브랜치 현황](experiments/README.md) / [개발 도구 목록](tools/README.md) / [학습 안내](learning/README.md) / [모듈 목록](modules/README.md) / [통합 기록](integrations/README.md)
+
+기존 실행 프로젝트의 경로는 유지하고, 학습과 모듈 안내에서 원본 소스로 연결합니다. 각 프로젝트의 README에 빌드 환경과 실행 방법을 둡니다. 측정 기록은 해당 실험의 `reports/reference/` 아래에서 조건과 함께 보존합니다. C++ 실행 프로그램은 주로 Windows를 대상으로 하며, 엔진과 SDK 의존성은 프로젝트마다 다릅니다.
 
 ## 질문과 협업
 

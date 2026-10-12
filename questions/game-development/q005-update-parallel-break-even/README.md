@@ -2,8 +2,8 @@
 
 - [원본 Discussion #14](https://github.com/Cocode96/Dev-Exploration-Lab/discussions/14)
 - [실험 코드](../../../experiments/cpp/dx11-update-break-even/README.md)
-- [반복별 원본 결과](../../../experiments/reports/raw_results.csv)
-- [중앙값 결과](../../../experiments/reports/summary_results.csv)
+- [반복별 원본 결과](../../../experiments/cpp/dx11-update-break-even/reports/reference/update-baseline/raw_results.csv)
+- [중앙값 결과](../../../experiments/cpp/dx11-update-break-even/reports/reference/update-baseline/summary_results.csv)
 
 ## 질문
 

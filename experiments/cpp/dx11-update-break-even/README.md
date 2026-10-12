@@ -30,6 +30,8 @@ msbuild .\Dx11UpdateBreakEven.sln /m /p:Configuration=Release /p:Platform=x64
 - `reports/raw_results.csv`: 작업 개수별 7회 반복 원본
 - `reports/summary_results.csv`: 7회 측정의 중앙값
 
+이 파일들은 실행할 때 생성되는 로컬 출력이다. Q005에 사용한 기존 CSV는 [기준 측정 기록](reports/reference/update-baseline/README.md)에 별도로 보존한다.
+
 ## 비교 조건
 
 - 모든 경로가 위치, 회전, 수명, World 행렬을 같은 방식으로 갱신한다.
