@@ -1,8 +1,8 @@
 {
-  "name": "q004-dll-architecture-comparison",
-  "iterations": 30,
-  "warmup": 3,
-  "timeout_seconds": 15,
+  "name": "q004-runtime-dll-comparison",
+  "iterations": 3,
+  "warmup": 1,
+  "timeout_seconds": 75,
   "random_seed": 20260819,
   "output_directory": "results",
   "variants": [
@@ -12,7 +12,9 @@
         "{python}",
         "dx_dll_adapter.py",
         "--executable",
-        "../../cpp/windows/dll/q004-runtime-renderer-swap/build/Release/renderer_compare.exe",
+        "../../experiments/cpp/windows/dll/q004-runtime-renderer-swap/x64/Release/real_dx_switch.exe",
+        "--format",
+        "runtime",
         "--mode",
         "separate"
       ]
@@ -23,7 +25,9 @@
         "{python}",
         "dx_dll_adapter.py",
         "--executable",
-        "../../cpp/windows/dll/q004-runtime-renderer-swap/build/Release/renderer_compare.exe",
+        "../../experiments/cpp/windows/dll/q004-runtime-renderer-swap/x64/Release/real_dx_switch.exe",
+        "--format",
+        "runtime",
         "--mode",
         "combined"
       ]
