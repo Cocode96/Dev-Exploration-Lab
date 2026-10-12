@@ -103,7 +103,7 @@ Dev Exploration Lab은 게임 개발에 필요한 기술을 공부하고, 실행
 |---|---|---|
 | 렌더러 구조 | DLL 교체 경계와 런타임 렌더러 구조 | [Q004](questions/game-development/q004-runtime-renderer-dll-swap/README.md) / [실행 프로젝트](experiments/cpp/windows/dll/q004-runtime-renderer-swap/README.md) |
 | 병렬 처리 | 작은 Update 작업에서 CPU 단일 스레드, 작업 스레드와 Compute Shader의 비용 비교 | [Q005](questions/game-development/q005-update-parallel-break-even/README.md) / [DX11 실험](experiments/cpp/dx11-update-break-even/README.md) |
-| 머신러닝과 제작 설정 | 이펙트 메타데이터로 기존 WBOIT 설정 선택을 재현할 수 있는지, 데이터 분할에 따라 평가가 어떻게 달라지는지 | [출발점이 된 질문과 토론](https://github.com/Cocode96/Dev-Exploration-Lab/discussions/19), 기준 실험 코드는 로컬 작업 브랜치에서 관리 |
+| 머신러닝과 제작 설정 | 이펙트 메타데이터로 기존 WBOIT 설정 선택을 재현할 수 있는지, 데이터 분할에 따라 평가가 어떻게 달라지는지 | [기준 실험 코드](experiments/python/wboit-mode-recommender/README.md) / [질문과 토론](https://github.com/Cocode96/Dev-Exploration-Lab/discussions/19) |
 
 WBOIT 추천 실험은 제작자의 기존 선택을 학습하는 기준 실험입니다. 렌더링 품질을 직접 판정하는 모델은 아니며, 유사 프리셋을 분리한 평가에서는 안정적인 추천 성능을 얻지 못했습니다.
 

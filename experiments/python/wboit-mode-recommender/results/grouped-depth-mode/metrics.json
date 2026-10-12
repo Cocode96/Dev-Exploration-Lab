@@ -1,0 +1,146 @@
+{
+  "target": "depth_mode",
+  "row_count": 544,
+  "features": [
+    "preset_type",
+    "category",
+    "color_family",
+    "brightness",
+    "color_status",
+    "color_r",
+    "color_g",
+    "color_b",
+    "color_source_count",
+    "default_color_count"
+  ],
+  "excluded_leakage_columns": [
+    "depth_formula",
+    "depth_mode",
+    "k_depth",
+    "mode_pair"
+  ],
+  "class_counts": {
+    "0": 261,
+    "1": 283
+  },
+  "split": {
+    "strategy": "grouped",
+    "train_rows": 428,
+    "test_rows": 116,
+    "test_size": 0.2,
+    "random_state": 42,
+    "total_groups": 285,
+    "train_groups": 228,
+    "test_groups": 57,
+    "shared_groups": 0
+  },
+  "dummy_test": {
+    "accuracy": 0.5862068965517241,
+    "balanced_accuracy": 0.5,
+    "f1_macro": 0.3695652173913043,
+    "roc_auc": 0.5,
+    "confusion_matrix": [
+      [
+        0,
+        48
+      ],
+      [
+        0,
+        68
+      ]
+    ],
+    "classification_report": {
+      "0": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 48.0
+      },
+      "1": {
+        "precision": 0.5862068965517241,
+        "recall": 1.0,
+        "f1-score": 0.7391304347826086,
+        "support": 68.0
+      },
+      "accuracy": 0.5862068965517241,
+      "macro avg": {
+        "precision": 0.29310344827586204,
+        "recall": 0.5,
+        "f1-score": 0.3695652173913043,
+        "support": 116.0
+      },
+      "weighted avg": {
+        "precision": 0.3436385255648038,
+        "recall": 0.5862068965517241,
+        "f1-score": 0.4332833583208396,
+        "support": 116.0
+      }
+    }
+  },
+  "logistic_test": {
+    "accuracy": 0.4827586206896552,
+    "balanced_accuracy": 0.47610294117647056,
+    "f1_macro": 0.4751131221719457,
+    "roc_auc": 0.4643075980392157,
+    "confusion_matrix": [
+      [
+        21,
+        27
+      ],
+      [
+        33,
+        35
+      ]
+    ],
+    "classification_report": {
+      "0": {
+        "precision": 0.3888888888888889,
+        "recall": 0.4375,
+        "f1-score": 0.4117647058823529,
+        "support": 48.0
+      },
+      "1": {
+        "precision": 0.5645161290322581,
+        "recall": 0.5147058823529411,
+        "f1-score": 0.5384615384615384,
+        "support": 68.0
+      },
+      "accuracy": 0.4827586206896552,
+      "macro avg": {
+        "precision": 0.47670250896057353,
+        "recall": 0.47610294117647056,
+        "f1-score": 0.4751131221719457,
+        "support": 116.0
+      },
+      "weighted avg": {
+        "precision": 0.49184278828327777,
+        "recall": 0.4827586206896552,
+        "f1-score": 0.48603526291153065,
+        "support": 116.0
+      }
+    }
+  },
+  "logistic_cross_validation": {
+    "accuracy": {
+      "mean": 0.5372655942890388,
+      "std": 0.04696328665707996
+    },
+    "balanced_accuracy": {
+      "mean": 0.537863686700896,
+      "std": 0.04694025061138689
+    },
+    "f1_macro": {
+      "mean": 0.5344510006056867,
+      "std": 0.04772263842211031
+    },
+    "roc_auc": {
+      "mean": 0.6207770551064223,
+      "std": 0.05152524372031587
+    }
+  },
+  "limitations": [
+    "The model reproduces existing author choices, not visual quality.",
+    "The category column is a filename and metadata heuristic.",
+    "Preset grouping is a numeric-suffix naming heuristic, not an explicit effect ID."
+  ]
+}
