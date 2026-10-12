@@ -57,6 +57,7 @@ public:
     void reseed(unsigned seed) { rng.seed(seed); botRng.seed(seed ^ 0x9e3779b9u); reset(); }
     Input botInput();
     int state() const;
+    float phase_remaining() const { return timer; }
     array<bool,ActionCount> legal() const;
     void cancelSample() { pending=false; }
 private:

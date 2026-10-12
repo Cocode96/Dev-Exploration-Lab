@@ -26,7 +26,9 @@ private:
     vector<string> runs;
     int episodes{500},evalEvery{25},evalGames{20},batch{64},rollout{256},seed{42},patience{};
     float lr{.0003f},tableLr{.16f},gamma{.96f},epsilon{.3f},epsilonMin{.05f},decay{.995f},clip{.2f},lambda{.95f},entropy{.01f},alpha{.2f};
-    bool resume{};
+    bool resume{},league{true};
+    int snapshotEvery{25},poolSize{8};
+    float ruleProbability{.5f};
     ULONGLONG lastPoll{};
     vector<float> rewards,means,evalRewards,wins,losses,actorLosses,entropies;
     int latestEpisode{},updates{};

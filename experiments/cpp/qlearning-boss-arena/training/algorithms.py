@@ -10,8 +10,8 @@ from torch.nn import functional as F
 from environment import OBS, ACTIONS, table_state
 
 
-def network(outputs=ACTIONS):
-    return nn.Sequential(nn.Linear(OBS, 64), nn.ReLU(), nn.Linear(64, 64), nn.ReLU(), nn.Linear(64, outputs))
+def network(outputs=ACTIONS, inputs=OBS):
+    return nn.Sequential(nn.Linear(inputs, 64), nn.ReLU(), nn.Linear(64, 64), nn.ReLU(), nn.Linear(64, outputs))
 
 
 def tensor(x, dtype=torch.float32):
@@ -41,13 +41,17 @@ class Agent:
     def __init__(self, config):
         self.c = config
         self.mode = config["mode"]
+        self.role = config.get("role", "boss")
+        if self.role not in ("boss", "player") or (self.role == "player" and self.mode != "DQN"):
+            raise ValueError("Player league policy currently supports DQN only")
+        self.inputs, self.actions = (32, 18) if self.role == "player" else (OBS, ACTIONS)
         self.updates = 0
         self.loss = 0.
         self.actor_loss = 0.
         self.entropy = 0.
         self.kl = 0.
         self.epsilon = config["epsilon"]
-        self.policy = network()
+        self.policy = network(self.actions, self.inputs)
         self.optimizer = torch.optim.Adam(self.policy.parameters(), lr=config["lr"])
         self.replay = deque(maxlen=50000)
         self.rollout = []
@@ -56,7 +60,7 @@ class Agent:
         if self.mode == "DQN":
             self.target = deepcopy(self.policy).requires_grad_(False)
         if self.mode == "PPO":
-            self.value = network(1)
+            self.value = network(1, self.inputs)
             self.value_optimizer = torch.optim.Adam(self.value.parameters(), lr=config["lr"])
         if self.mode == "SAC":
             self.q1, self.q2 = network(), network()
@@ -175,7 +179,9 @@ class Agent:
         self.rollout.clear()
 
     def checkpoint(self):
-        data = {"version": 1, "config": self.c, "updates": self.updates, "steps": self.steps,
+        data = {"version": 1, "config": self.c, "role": self.role,
+                "contract": "player-v1-32x18" if self.role == "player" else "boss-v1-24x6",
+                "updates": self.updates, "steps": self.steps,
                 "table": torch.from_numpy(self.table.copy()), "epsilon": self.epsilon}
         for name in ("policy", "optimizer", "target", "value", "value_optimizer", "q1", "q2", "target1", "target2", "q_optimizer"):
             if hasattr(self, name):
@@ -183,6 +189,9 @@ class Agent:
         return data
 
     def restore(self, data):
+        expected = "player-v1-32x18" if self.role == "player" else "boss-v1-24x6"
+        if data.get("role", "boss") != self.role or data.get("contract", "boss-v1-24x6") != expected:
+            raise ValueError("Checkpoint role/observation/action contract mismatch")
         if data["version"] != 1 or data["config"]["mode"] != self.mode:
             raise ValueError("Checkpoint algorithm mismatch")
         for name in ("policy", "optimizer", "target", "value", "value_optimizer", "q1", "q2", "target1", "target2", "q_optimizer"):
@@ -197,6 +206,8 @@ class Agent:
                     group["lr"] = self.c["lr"]
 
     def export(self, path):
+        if self.role != "boss":
+            raise ValueError("Player policies use role-tagged .pt snapshots, not boss runtime exports")
         temp = path.with_suffix(path.suffix + ".tmp")
         with temp.open("w", encoding="ascii") as f:
             if self.mode == "QTABLE":

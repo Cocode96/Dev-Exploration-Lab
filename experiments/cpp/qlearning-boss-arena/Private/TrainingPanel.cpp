@@ -25,13 +25,14 @@ void TrainingPanel::selectRun(const string& path){
     runPath=path;lastPoll=0;
     ifstream file(runPath+"/config.json");string content((istreambuf_iterator<char>(file)),istreambuf_iterator<char>());
     for(int i=0;i<4;++i)if(content.find(string("\"mode\": \"")+ids[i]+"\"")!=string::npos)mode=i;
+    league=content.find("\"training\": \"league\"")!=string::npos;
 }
-void TrainingPanel::startSmoke(int algorithm){mode=algorithm;episodes=8;evalEvery=4;evalGames=4;start();}
+void TrainingPanel::startSmoke(int algorithm){mode=algorithm;episodes=8;evalEvery=4;evalGames=1;snapshotEvery=4;start();}
 void TrainingPanel::start(){
     auto python=filesystem::absolute(".venv/Scripts/python.exe");
     if(!filesystem::exists(python)||!filesystem::exists("build/Release/ArenaTraining.dll")){status="Run setup-training.cmd and build.cmd first.";return;}
     if(process)return;
-    string source=runPath+"/latest.pt";
+    string source=runPath+"/latest.pt",sourceRun=runPath;
     if(resume&&!filesystem::exists(source)){status="No latest.pt in selected run.";return;}
     // 학습 실행은 충돌하지 않는 별도 폴더를 사용한다.
     SYSTEMTIME time;GetLocalTime(&time);char stamp[80];
@@ -43,7 +44,11 @@ void TrainingPanel::start(){
         <<" --epsilon "<<epsilon<<" --epsilon-min "<<epsilonMin<<" --epsilon-decay "<<decay
         <<" --batch "<<batch<<" --rollout "<<rollout<<" --clip "<<clip<<" --gae-lambda "<<lambda
         <<" --entropy "<<entropy<<" --sac-alpha "<<alpha<<" --eval-every "<<evalEvery<<" --eval-games "<<evalGames<<" --seed "<<seed<<" --patience "<<patience;
-    if(resume)cmd<<" --resume \""<<source<<'"';
+    cmd<<" --training "<<(league?"league":"single")<<" --snapshot-every "<<snapshotEvery<<" --pool-size "<<poolSize<<" --rule-probability "<<ruleProbability;
+    if(resume){
+        if(league&&filesystem::exists(sourceRun+"/league/manifest.json"))cmd<<" --league-resume \""<<sourceRun<<'"';
+        else cmd<<" --resume \""<<source<<'"';
+    }
     SECURITY_ATTRIBUTES sa{sizeof(sa),nullptr,TRUE};
     HANDLE log=CreateFileW(filesystem::path(runPath+"/console.log").c_str(),GENERIC_WRITE,FILE_SHARE_READ,&sa,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,nullptr);
     HANDLE input=CreateFileW(L"NUL",GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE,&sa,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
@@ -76,11 +81,12 @@ void TrainingPanel::draw(ImVec2 position,ImVec2 size){
     poll();ImGui::SetNextWindowPos(position);ImGui::SetNextWindowSize(size);
     ImGui::Begin("TRAINING LAB / Python + C++",nullptr,ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoResize|ImGuiWindowFlags_NoCollapse);
     ImGui::BeginDisabled(running());ImGui::SetNextItemWidth(145);ImGui::Combo("Mode",&mode,modes,4);
+    ImGui::SameLine();ImGui::Checkbox("League training",&league);
     ImGui::SameLine();if(ImGui::Button("Start training"))start();ImGui::SameLine();ImGui::Checkbox("Resume selected latest.pt",&resume);ImGui::EndDisabled();
     ImGui::SameLine();ImGui::BeginDisabled(!running());if(ImGui::Button("Stop")){ofstream(runPath+"/STOP");status="Stopping after current episode/evaluation...";}ImGui::EndDisabled();
     ImGui::BeginDisabled(running());ImGui::SetNextItemWidth(250);
     if(ImGui::BeginCombo("Training opponent",Arena::botName(opponent))){for(int i=0;i<Arena::BotCount;++i)if(ImGui::Selectable(Arena::botName(i),opponent==i))opponent=i;ImGui::EndCombo();}
-    ImGui::EndDisabled();ImGui::TextWrapped("Start with Q-table + Rookie. Compare against the rule boss before increasing difficulty.");
+    ImGui::EndDisabled();ImGui::TextWrapped(league?"League: alternate boss and DQN player training against frozen historical policies. Validation: four rule bots + fixed initial player. Training opponent above applies only to single mode.":"Single mode: train against the selected rule player. Existing checkpoints remain supported.");
     if(ImGui::CollapsingHeader("Hyperparameters (applied to next run)")){
         ImGui::BeginDisabled(running());
         ImGui::Columns(3,"parameters",false);
@@ -89,6 +95,11 @@ void TrainingPanel::draw(ImVec2 position,ImVec2 size){
         ImGui::NextColumn();ImGui::InputInt("Batch",&batch);ImGui::InputInt("PPO rollout",&rollout);ImGui::SliderFloat("PPO clip",&clip,.05f,.4f);ImGui::SliderFloat("GAE lambda",&lambda,0,1);ImGui::SliderFloat("PPO entropy",&entropy,0,.1f);ImGui::SliderFloat("SAC alpha (fixed)",&alpha,.001f,1);
         ImGui::Columns(1);ImGui::EndDisabled();
         episodes=clamp(episodes,1,100000);evalEvery=clamp(evalEvery,1,10000);evalGames=clamp(evalGames,1,1000);seed=max(0,seed);patience=max(0,patience);batch=clamp(batch,8,512);rollout=clamp(rollout,32,4096);lr=clamp(lr,.000001f,.1f);epsilonMin=min(epsilonMin,epsilon);
+    }
+    if(league&&ImGui::CollapsingHeader("League opponent pool")){
+        ImGui::BeginDisabled(running());ImGui::InputInt("Snapshot every (pairs)",&snapshotEvery);ImGui::InputInt("Recent snapshots per role",&poolSize);ImGui::SliderFloat("Rule-player match probability",&ruleProbability,0,.95f);ImGui::EndDisabled();
+        snapshotEvery=max(1,snapshotEvery);poolSize=clamp(poolSize,1,64);
+        ImGui::TextWrapped("Player: 25%% rule boss, 75%% frozen bosses. Learned opponents: 50%% latest, 50%% uniform recent history. Files stay archived. One episode is one boss match plus one player match.");
     }
     ImGui::BeginDisabled(running());ImGui::SetNextItemWidth(320);
     if(ImGui::BeginCombo("Run",runPath.empty()?"Select run":runPath.c_str())){if(runs.empty())refreshRuns();for(auto& path:runs)if(ImGui::Selectable(path.c_str(),path==runPath))selectRun(path);ImGui::EndCombo();}

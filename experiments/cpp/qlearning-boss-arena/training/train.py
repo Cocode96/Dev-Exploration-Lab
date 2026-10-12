@@ -15,7 +15,8 @@ def defaults():
     return dict(mode="DQN", episodes=500, lr=.0003, table_lr=.16, gamma=.96,
                 epsilon=.3, epsilon_min=.05, epsilon_decay=.995, batch=64,
                 rollout=256, clip=.2, gae_lambda=.95, entropy=.01, sac_alpha=.2,
-                eval_every=25, eval_games=20, seed=42, patience=0, bot=1)
+                eval_every=25, eval_games=20, seed=42, patience=0, bot=1,
+                training="single", snapshot_every=25, pool_size=8, rule_probability=.5)
 
 
 def validate(c):
@@ -25,6 +26,13 @@ def validate(c):
         raise ValueError("Unknown mode")
     if c["bot"] not in range(5):
         raise ValueError("Unknown bot")
+    if c.get("training", "single") not in ("single", "league"):
+        raise ValueError("Unknown training scheme")
+    for key in ("snapshot_every", "pool_size"):
+        if not isinstance(c.get(key, 1), int) or c.get(key, 1) < 1:
+            raise ValueError(f"{key} must be a positive integer")
+    if not 0 <= c.get("rule_probability", .5) < 1:
+        raise ValueError("Rule probability must be in [0, 1); learned opponents must participate")
     for key in ("episodes", "eval_every", "eval_games", "batch", "rollout"):
         if c[key] < 1:
             raise ValueError(f"{key} must be positive")
@@ -71,8 +79,13 @@ def evaluate(agent, env, games, seed_base=1000000, bot=4):
         torch.set_rng_state(trng)
 
 
-def run(config, folder, resume=None):
+def run(config, folder, resume=None, league_resume=None, boss_snapshots=None):
     validate(config)
+    if config.get("training", "single") == "league":
+        from league import run_league
+        return run_league(config, folder, resume, league_resume, boss_snapshots)
+    if league_resume or boss_snapshots:
+        raise ValueError("League imports require --training league")
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     if (folder / "metrics.tsv").exists():
@@ -155,15 +168,22 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--run", required=True)
     parser.add_argument("--resume")
+    parser.add_argument("--league-resume", help="Previous league run: both roles and historical pool")
+    parser.add_argument("--boss-snapshot", action="append", help="Import a historical boss .pt checkpoint")
     for key, value in defaults().items():
         parser.add_argument("--" + key.replace("_", "-"), type=type(value), default=value)
     args = vars(parser.parse_args())
     folder, resume = args.pop("run"), args.pop("resume")
+    league_resume, boss_snapshots = args.pop("league_resume"), args.pop("boss_snapshot")
+    if resume and league_resume:
+        parser.error("Choose --resume or --league-resume")
+    existing_run = (Path(folder) / "metrics.tsv").exists() or (Path(folder) / "league").exists()
     try:
-        run(args, folder, resume)
+        run(args, folder, resume, league_resume, boss_snapshots)
     except Exception:
-        Path(folder).mkdir(parents=True, exist_ok=True)
-        (Path(folder) / "error.txt").write_text(traceback.format_exc(), encoding="utf-8")
+        if not existing_run:
+            Path(folder).mkdir(parents=True, exist_ok=True)
+            (Path(folder) / "error.txt").write_text(traceback.format_exc(), encoding="utf-8")
         raise
 
 

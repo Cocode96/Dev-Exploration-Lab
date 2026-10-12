@@ -3,6 +3,7 @@
 /models/
 /.venv/
 /runs/
+/packages/
 **/__pycache__/
 /imgui.ini
 /.vs/
