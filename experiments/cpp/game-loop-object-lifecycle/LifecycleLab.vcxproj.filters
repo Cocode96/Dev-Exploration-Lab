@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup><Filter Include="Simulation" /><Filter Include="Experiment" /><Filter Include="MainApp" /><Filter Include="Definitions" /><Filter Include="ThirdParty" /></ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="main.cpp" />
+    <ClCompile Include="Simulation.cpp"><Filter>Simulation</Filter></ClCompile>
+    <ClCompile Include="Experiment.cpp"><Filter>Experiment</Filter></ClCompile>
+    <ClCompile Include="MainApp.cpp"><Filter>MainApp</Filter></ClCompile>
+    <ClCompile Include="MainAppUi.cpp"><Filter>MainApp</Filter></ClCompile>
+    <ClCompile Include="$(ImGuiDir)imgui.cpp"><Filter>ThirdParty</Filter></ClCompile>
+    <ClCompile Include="$(ImGuiDir)imgui_draw.cpp"><Filter>ThirdParty</Filter></ClCompile>
+    <ClCompile Include="$(ImGuiDir)imgui_tables.cpp"><Filter>ThirdParty</Filter></ClCompile>
+    <ClCompile Include="$(ImGuiDir)imgui_widgets.cpp"><Filter>ThirdParty</Filter></ClCompile>
+    <ClCompile Include="$(ImGuiDir)backends\imgui_impl_dx11.cpp"><Filter>ThirdParty</Filter></ClCompile>
+    <ClCompile Include="$(ImGuiDir)backends\imgui_impl_win32.cpp"><Filter>ThirdParty</Filter></ClCompile>
+    <ClInclude Include="Simulation.h"><Filter>Simulation</Filter></ClInclude>
+    <ClInclude Include="Experiment.h"><Filter>Experiment</Filter></ClInclude>
+    <ClInclude Include="MainApp.h"><Filter>MainApp</Filter></ClInclude>
+    <ClInclude Include="define_experiment.h"><Filter>Definitions</Filter></ClInclude>
+  </ItemGroup>
+</Project>
