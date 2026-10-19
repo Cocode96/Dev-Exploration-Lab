@@ -1,0 +1,23 @@
+[
+  {
+    "title": "틱별 재생과 프레임 입력 재사용",
+    "file": "Experiment.cpp",
+    "start": "vector<Experiment::State> Experiment::replay(",
+    "end": "string Experiment::encode(",
+    "focus": "frame_sampled"
+  },
+  {
+    "title": "실제 틱 상태 갱신",
+    "file": "Experiment.cpp",
+    "start": "Experiment::State Experiment::tick(",
+    "end": "vector<Experiment::State> Experiment::replay(",
+    "focus": "state."
+  },
+  {
+    "title": "파일 검증과 복원",
+    "file": "Experiment.cpp",
+    "start": "Experiment::Recording Experiment::decode(",
+    "end": "int Experiment::first_difference(",
+    "focus": "throw"
+  }
+]
