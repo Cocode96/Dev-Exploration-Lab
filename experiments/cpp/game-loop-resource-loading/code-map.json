@@ -1,0 +1,23 @@
+[
+  {
+    "title": "동기 / 백그라운드와 업로드 예산",
+    "file": "Experiment.cpp",
+    "start": "void Experiment::step()",
+    "end": "void Experiment::self_test()",
+    "focus": "m_background"
+  },
+  {
+    "title": "실제 GPU 업로드와 쿼리",
+    "file": "Experiment.cpp",
+    "start": "void Experiment::upload(",
+    "end": "void Experiment::collect()",
+    "focus": "m_context->"
+  },
+  {
+    "title": "파일 읽기와 RGBA 변환",
+    "file": "Experiment.cpp",
+    "start": "Experiment::Asset Experiment::read_decode(",
+    "end": "vector<Experiment::Asset> Experiment::load(",
+    "focus": "asset."
+  }
+]
