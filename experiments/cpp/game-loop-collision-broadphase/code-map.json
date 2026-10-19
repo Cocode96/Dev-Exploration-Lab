@@ -1,0 +1,16 @@
+[
+  {
+    "title": "전체 쌍 검사",
+    "file": "Experiment.cpp",
+    "start": "Experiment::Result Experiment::naive(",
+    "end": "Experiment::Result Experiment::grid(",
+    "focus": "for (size_t"
+  },
+  {
+    "title": "균일 격자와 중복 제거",
+    "file": "Experiment.cpp",
+    "start": "Experiment::Result Experiment::grid(",
+    "end": "void Experiment::self_test()",
+    "focus": "candidates"
+  }
+]
