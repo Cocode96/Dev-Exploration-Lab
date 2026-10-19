@@ -1,0 +1,23 @@
+[
+  {
+    "title": "선택 순서대로 데이터 갱신",
+    "file": "Simulation.cpp",
+    "start": "void Simulation::advance(",
+    "end": "Simulation::State Simulation::reference()",
+    "focus": "_frame"
+  },
+  {
+    "title": "현재 프레임의 기준 상태",
+    "file": "Simulation.cpp",
+    "start": "Simulation::State Simulation::reference()",
+    "end": "Simulation::Errors Simulation::errors()",
+    "focus": "result."
+  },
+  {
+    "title": "월드 오차와 화면 오차의 차이",
+    "file": "Simulation.cpp",
+    "start": "Simulation::Errors Simulation::errors()",
+    "end": "std::string Simulation::name(",
+    "focus": "camera"
+  }
+]

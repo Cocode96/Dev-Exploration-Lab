@@ -14,6 +14,7 @@ if ((Test-Path -LiteralPath $release) -or (Test-Path -LiteralPath $archive)) {
 }
 New-Item -ItemType Directory -Path $release -Force | Out-Null
 Copy-Item -LiteralPath $executable -Destination $release
+& (Join-Path $PSScriptRoot "../game-loop-common/Stage-Ui.ps1") -Directory $PSScriptRoot -Release $release
 foreach ($name in @('README.md', 'NOTICE.txt', 'VERSION')) {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination $release
 }
@@ -31,7 +32,7 @@ $sources = @(Get-ChildItem -LiteralPath $PSScriptRoot -File | Where-Object { $_.
 })
 [ordered]@{
     product = 'TimestepLab'; version = $version; configuration = 'Release'; architecture = 'x64'
-    runtime = 'Static MSVC runtime; Windows system DLLs only'; createdUtc = [DateTime]::UtcNow.ToString('o')
+    runtime = 'Static MSVC runtime; Windows Direct3D 11; Windows Malgun Gothic font'; createdUtc = [DateTime]::UtcNow.ToString('o')
     files = $files; sources = $sources
 } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $release 'manifest.json') -Encoding utf8
 Get-ChildItem -LiteralPath $release -File -Recurse | ForEach-Object {

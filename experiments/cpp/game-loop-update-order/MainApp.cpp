@@ -1,215 +1,109 @@
 #include "MainApp.h"
 #include "Experiment.h"
 #include "define_version.h"
+#include "Window.h"
+#include "Ui.h"
+#include "code_catalog.h"
+#include <algorithm>
 #include <cmath>
-#include <iomanip>
-#include <sstream>
-#include <string>
-
 namespace UpdateOrder
 {
+using namespace ImGui;
+using namespace std;
 void MainApp::reset()
 {
-    m_simulation = Simulation(m_orders.at(m_order_index), m_motion);
-    m_paused = false;
-    m_deadline = std::chrono::steady_clock::now() + std::chrono::duration_cast<std::chrono::steady_clock::duration>(std::chrono::duration<double>(4.0 / m_fps));
-    InvalidateRect(m_window, nullptr, FALSE);
+    m_simulation=Simulation(m_orders[m_order_index],m_motion);
+    m_reference=Simulation({Simulation::Stage::player,Simulation::Stage::animation,Simulation::Stage::weapon,Simulation::Stage::camera},m_motion);
+    m_paused=true;m_budget=0;
 }
-
-void MainApp::select(const std::string& name)
-{
-    for (size_t index = 0; index < m_orders.size(); ++index)
-        if (Simulation::name(m_orders[index]) == name) { m_order_index = index; reset(); return; }
-}
-
 void MainApp::advance_frame()
 {
-    if (m_simulation.frame() >= m_fps) return;
-    m_simulation.advance(1.0 / m_fps);
-    if (m_simulation.frame() == m_fps) m_paused = true;
-    InvalidateRect(m_window, nullptr, FALSE);
+    if(m_simulation.frame()>=m_fps)return;
+    m_simulation.advance(1.0/m_fps);m_reference.advance(1.0/m_fps);
+    if(m_simulation.frame()==m_fps)m_paused=true;
 }
-
-void MainApp::key(WPARAM key_code)
+void MainApp::draw()
 {
-    switch (key_code)
+    Lab::Ui::begin("갱신 순서 비교 실험실","같은 프레임의 기준 순서 PAWC와 선택 순서를 비교합니다. 위치 오차와 데이터가 만들어진 프레임을 함께 봅니다.");
+    if(BeginTabBar("보기"))
     {
-    case '1': select("PAWC"); break;
-    case '2': select("PWAC"); break;
-    case '3': select("CPAW"); break;
-    case '4': select("AWCP"); break;
-    case '5': select("WCPA"); break;
-    case 'F': m_fps = m_fps == 30 ? 60 : m_fps == 60 ? 144 : 30; reset(); break;
-    case 'M': m_motion = m_motion == Simulation::Motion::steady ? Simulation::Motion::reverse : Simulation::Motion::steady; reset(); break;
-    case 'R': reset(); break;
-    case VK_UP: m_order_index = (m_order_index + m_orders.size() - 1) % m_orders.size(); reset(); break;
-    case VK_DOWN: m_order_index = (m_order_index + 1) % m_orders.size(); reset(); break;
-    case VK_SPACE:
-        if (m_simulation.frame() < m_fps)
+        if(BeginTabItem("실행 비교"))
         {
-            m_paused = !m_paused;
-            m_deadline = std::chrono::steady_clock::now() + std::chrono::duration_cast<std::chrono::steady_clock::duration>(std::chrono::duration<double>(4.0 / m_fps));
-        }
-        break;
-    case VK_RIGHT: advance_frame(); m_paused = true; break;
-    case VK_END: while (m_simulation.frame() < m_fps) advance_frame(); break;
-    case VK_ESCAPE: DestroyWindow(m_window); break;
-    }
-    InvalidateRect(m_window, nullptr, FALSE);
-}
-
-void MainApp::paint(HDC dc, const RECT& area)
-{
-    const auto fill = [dc](RECT rect, COLORREF color)
-    {
-        HBRUSH brush = CreateSolidBrush(color); FillRect(dc, &rect, brush); DeleteObject(brush);
-    };
-    fill(area, RGB(18, 23, 33));
-    SetBkMode(dc, TRANSPARENT);
-    HFONT font = CreateFontW(-18, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET,
-        OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, DEFAULT_PITCH, L"Segoe UI");
-    const auto old_font = SelectObject(dc, font);
-    const auto text = [dc](int x, int y, const std::wstring& value, COLORREF color = RGB(220, 228, 240))
-    {
-        SetTextColor(dc, color); TextOutW(dc, x, y, value.c_str(), static_cast<int>(value.size()));
-    };
-    const auto number = [](double value)
-    {
-        std::wostringstream stream;
-        stream << std::fixed << std::setprecision(3) << (std::abs(value) < 0.0005 ? 0.0 : value);
-        return stream.str();
-    };
-    const auto line = [dc](int x1, int y1, int x2, int y2, COLORREF color, int width = 1)
-    {
-        HPEN pen = CreatePen(PS_SOLID, width, color); const auto old = SelectObject(dc, pen);
-        MoveToEx(dc, x1, y1, nullptr); LineTo(dc, x2, y2); SelectObject(dc, old); DeleteObject(pen);
-    };
-    text(28, 20, L"GAME LOOP / UPDATE ORDER LAB    v" UPDATE_ORDER_VERSION_WIDE, RGB(118, 213, 231));
-    text(28, 53, L"1  Correct     2  Stale pose     3  Stale camera     4  Hidden lag     5  Stale player + pose");
-    text(28, 81, L"Up/Down  All 24 orders     F  FPS     M  Motion     R  Replay     Space  Pause     Right  Step     End  Finish");
-    const auto name = Simulation::name(m_orders[m_order_index]);
-    std::wstring order;
-    for (const char stage : name) { if (!order.empty()) order += L" -> "; order += static_cast<wchar_t>(stage); }
-    text(28, 120, order + L"   |   " + std::to_wstring(m_fps) + L" FPS   |   " +
-        (m_motion == Simulation::Motion::steady ? L"steady" : L"reverse at 0.5 s") + L"   |   frame " + std::to_wstring(m_simulation.frame()) +
-        L"   |   " + (m_paused ? L"PAUSED" : L"PLAYING"), RGB(255, 200, 124));
-    text(28, 150, L"P Player world transform    A Local animation pose    W Weapon attachment    C Camera follow");
-    const auto& state = m_simulation.current();
-    const auto reference = m_simulation.reference();
-    const auto error = m_simulation.errors();
-    constexpr COLORREF player_color = RGB(126, 181, 255), weapon_color = RGB(255, 187, 105), camera_color = RGB(107, 223, 174);
-    for (int panel = 0; panel < 2; ++panel)
-    {
-        const int left = panel == 0 ? 24 : 560;
-        fill({left, 192, left + 516, 495}, RGB(29, 37, 50));
-        text(left + 18, 207, panel == 0 ? L"WORLD SPACE" : L"SCREEN SPACE  (world - camera)", RGB(118, 213, 231));
-        text(left + 18, 236, L"White outlines: current-frame reference");
-        const auto map = [panel, left](Simulation::Vec2 position) -> POINT
-        {
-            return {left + (panel == 0 ? 105 : 255) + static_cast<LONG>(std::lround(position.x * 1.5)),
-                354 - static_cast<LONG>(std::lround(position.y * 1.5))};
-        };
-        for (int y = 285; y <= 435; y += 30) line(left + 20, y, left + 495, y, RGB(43, 53, 69));
-        const auto draw = [&](const Simulation::State& pose, bool ghost)
-        {
-            const auto offset = panel == 0 ? Simulation::Vec2{} : pose.camera;
-            const auto p = map(pose.player - offset), w = map(pose.weapon - offset), c = map(pose.camera - offset);
-            line(p.x, p.y, w.x, w.y, ghost ? RGB(154, 165, 182) : weapon_color, ghost ? 1 : 2);
-            const auto dot = [dc, ghost](POINT point, int radius, COLORREF color)
+            if(Button("다음 프레임 [Right]")||(!Lab::Ui::modal_open()&&Shortcut(ImGuiKey_RightArrow))){m_paused=true;advance_frame();}
+            SameLine();
+            if(Button(m_paused?"재생 [Space]":"일시정지 [Space]")||(!Lab::Ui::modal_open()&&Shortcut(ImGuiKey_Space))){if(m_simulation.frame()==m_fps)reset();m_paused=!m_paused;m_budget=0;}
+            SameLine();if(Button("끝까지 계산"))while(m_simulation.frame()<m_fps)advance_frame();
+            SameLine();if(Button("초기화"))reset();
+            SameLine();
+            if(Lab::Ui::help("설명","데이터 의존 순서",
+                "P는 플레이어 월드 위치, A는 로컬 애니메이션 소켓, W는 무기 부착, C는 카메라 위치입니다.\n\n이 실험의 의존 관계는 P -> W, A -> W, P -> C입니다. A는 P를 읽지 않으므로 PAWC, PACW, PCAW, APWC, APCW가 모두 유효합니다.\n\nAWCP에서는 무기와 카메라가 함께 이전 플레이어 위치를 사용합니다. 화면 좌표 W-C에서는 두 오류가 상쇄되어 무기 화면 오차가 0이지만 월드 위치는 틀립니다. 그래서 입력 프레임 번호를 같이 비교합니다.\n\n빈 도형은 현재 프레임의 기준 상태, 채운 도형은 선택 순서의 결과입니다. 원은 플레이어, 사각형은 무기, 십자는 카메라입니다.\n\n0.25배속은 관찰용입니다. 입력 dt는 명목 FPS의 역수이며 실제 입력 지연이나 CPU/GPU 성능은 측정하지 않습니다."))m_paused=true;
+            SetNextItemWidth(170);
+            if(BeginCombo("선택 순서",Simulation::name(m_orders[m_order_index]).c_str()))
             {
-                HPEN pen = CreatePen(PS_SOLID, 2, ghost ? RGB(240, 242, 247) : color);
-                HBRUSH brush = CreateSolidBrush(color);
-                const auto old_pen = SelectObject(dc, pen);
-                const auto old_brush = SelectObject(dc, ghost ? GetStockObject(HOLLOW_BRUSH) : brush);
-                Ellipse(dc, point.x - radius, point.y - radius, point.x + radius, point.y + radius);
-                SelectObject(dc, old_pen); SelectObject(dc, old_brush); DeleteObject(pen); DeleteObject(brush);
-            };
-            dot(p, ghost ? 11 : 7, player_color);
-            dot(w, ghost ? 10 : 6, weapon_color);
-            line(c.x - 8, c.y, c.x + 8, c.y, ghost ? RGB(240, 242, 247) : camera_color, 2);
-            line(c.x, c.y - 8, c.x, c.y + 8, ghost ? RGB(240, 242, 247) : camera_color, 2);
-        };
-        draw(reference, true); draw(state, false);
-        text(left + 18, 458, L"Blue: player    Orange: weapon    Green: camera", RGB(170, 185, 205));
+                for(size_t i=0;i<m_orders.size();++i)if(Selectable(Simulation::name(m_orders[i]).c_str(),i==m_order_index)){m_order_index=i;reset();}
+                EndCombo();
+            }
+            SameLine();for(const int fps:{30,60,144}){SameLine();if(RadioButton((to_string(fps)+" FPS").c_str(),m_fps==fps)){m_fps=fps;reset();}}
+            bool reverse=m_motion==Simulation::Motion::reverse;SameLine();
+            if(Checkbox("0.5초에 방향 전환",&reverse)){m_motion=reverse?Simulation::Motion::reverse:Simulation::Motion::steady;reset();}
+            if(!m_paused&&!Lab::Ui::modal_open()){m_budget+=GetIO().DeltaTime*.25;while(!m_paused&&m_budget>=1.0/m_fps){m_budget-=1.0/m_fps;advance_frame();}}
+            Text("현재 프레임 %d / %d  |  입력 시간 %.3f초  |  P 이동 / A 포즈 / W 무기 / C 카메라",m_simulation.frame(),m_fps,m_simulation.elapsed());
+            const bool valid=Simulation::respects_dependencies(m_orders[m_order_index]);
+            TextColored(valid?Lab::Ui::accent:Lab::Ui::difference,"%s",valid?"의존 관계 충족: 모든 소비자가 현재 프레임의 값을 읽습니다.":"의존 관계 위반: 일부 소비자가 이전 프레임의 값을 읽습니다.");
+            if(BeginTable("지표",3,ImGuiTableFlags_Borders|ImGuiTableFlags_RowBg|ImGuiTableFlags_SizingStretchSame))
+            {
+                TableSetupColumn("동일 시점의 비교 항목");TableSetupColumn("기준 순서 PAWC");TableSetupColumn(Simulation::name(m_orders[m_order_index]).c_str());TableHeadersRow();
+                const char* rows[]{"무기 월드 위치 오차","카메라 월드 위치 오차","무기 화면 위치 오차","플레이어 화면 위치 오차","무기가 읽은 이동 / 현재 프레임","무기가 읽은 포즈 / 현재 프레임","카메라가 읽은 이동 / 현재 프레임"};
+                for(int r=0;r<7;++r)
+                {
+                    TableNextRow();TableNextColumn();TextUnformatted(rows[r]);
+                    for(const auto* sim:{&m_reference,&m_simulation})
+                    {
+                        TableNextColumn();const auto e=sim->errors();const auto& s=sim->current();
+                        if(r<4){const double values[]{e.weapon_world,e.camera_world,e.weapon_screen,e.player_screen};if(abs(values[r])>1e-8)TableSetBgColor(ImGuiTableBgTarget_CellBg,Lab::Ui::amber_fill);Text("%.6f",values[r]);}
+                        else{const int values[]{s.weapon_player_frame,s.weapon_animation_frame,s.camera_player_frame};if(values[r-4]!=sim->frame())TableSetBgColor(ImGuiTableBgTarget_CellBg,Lab::Ui::amber_fill);Text("%d / %d",values[r-4],sim->frame());}
+                    }
+                }
+                EndTable();
+            }
+            const auto errors=m_simulation.errors();
+            if(errors.weapon_world>1e-8&&errors.weapon_screen<1e-8)TextColored(Lab::Ui::difference,"관찰: 무기 화면 오차는 0이지만 월드 위치는 다릅니다. 두 지연이 화면에서 상쇄됐습니다.");
+            else TextWrapped("강조된 셀은 기준과 다른 값입니다. 위치 오차 단위는 월드 단위이며, 입력 프레임 번호가 현재와 같은지도 확인하세요.");
+            if(BeginTable("장면",2,ImGuiTableFlags_SizingStretchSame))
+            {
+                for(int panel=0;panel<2;++panel)
+                {
+                    TableNextColumn();TextUnformatted(panel?"화면 좌표 = 월드 - 카메라":"월드 좌표");const ImVec2 p=GetCursorScreenPos();const float width=GetContentRegionAvail().x;
+                    InvisibleButton(panel?"화면":"월드",ImVec2(width,210));auto* d=GetWindowDrawList();d->AddRectFilled(p,ImVec2(p.x+width,p.y+210),Lab::Ui::panel,4);
+                    const auto map=[&](Simulation::Vec2 v){return ImVec2(p.x+(panel?.5f:.24f)*width+static_cast<float>(v.x)*width/450,p.y+112-static_cast<float>(v.y)*1.4f);};
+                    for(float y=30;y<200;y+=30)d->AddLine(ImVec2(p.x+10,p.y+y),ImVec2(p.x+width-10,p.y+y),Lab::Ui::grid);
+                    for(int pass=0;pass<2;++pass)
+                    {
+                        const auto& s=pass?m_simulation.current():m_reference.current();const auto offset=panel?s.camera:Simulation::Vec2{};
+                        const auto player=map(s.player-offset),weapon=map(s.weapon-offset),camera=map(s.camera-offset);
+                        const ImU32 color=GetColorU32(pass?Lab::Ui::accent:Lab::Ui::text);
+                        d->AddLine(player,weapon,color,pass?2.f:1.f);
+                        if(pass){d->AddCircleFilled(player,5,color);d->AddRectFilled(ImVec2(weapon.x-5,weapon.y-5),ImVec2(weapon.x+5,weapon.y+5),GetColorU32(Lab::Ui::difference));}
+                        else{d->AddCircle(player,9,color,0,2);d->AddRect(ImVec2(weapon.x-9,weapon.y-9),ImVec2(weapon.x+9,weapon.y+9),color);}
+                        d->AddLine(ImVec2(camera.x-8,camera.y),ImVec2(camera.x+8,camera.y),color,2);
+                        d->AddLine(ImVec2(camera.x,camera.y-8),ImVec2(camera.x,camera.y+8),color,2);
+                    }
+                }
+                EndTable();
+            }
+            TextUnformatted("빈 도형: 기준 / 채운 도형: 선택 순서  |  원: 플레이어 / 사각형: 무기 / 십자: 카메라");
+            EndTabItem();
+        }
+        if(BeginTabItem("핵심 코드 비교")){m_paused=true;Lab::Ui::code_compare(code_catalog);EndTabItem();}
+        EndTabBar();
     }
-    fill({24, 513, 1076, 694}, RGB(29, 37, 50));
-    text(42, 528, L"Position error (world units)    Weapon world: " + number(error.weapon_world) + L"    Camera world: " + number(error.camera_world));
-    text(42, 557, L"Weapon screen: " + number(error.weapon_screen) + L"    Player screen: " + number(error.player_screen));
-    text(42, 592, L"Source age    W reads P: " + std::to_wstring(m_simulation.frame() - state.weapon_player_frame) + L" frame / " +
-        number((m_simulation.elapsed() - state.weapon_player_time) * 1000.0) + L" ms");
-    text(42, 622, L"W reads A: " + std::to_wstring(m_simulation.frame() - state.weapon_animation_frame) + L" frame / " +
-        number((m_simulation.elapsed() - state.weapon_animation_time) * 1000.0) + L" ms     C reads P: " +
-        std::to_wstring(m_simulation.frame() - state.camera_player_frame) + L" frame / " +
-        number((m_simulation.elapsed() - state.camera_player_time) * 1000.0) + L" ms");
-    text(42, 658, Simulation::respects_dependencies(m_orders[m_order_index]) ? L"Dependencies satisfied: P before W/C, A before W." :
-        L"Dependency violation: at least one consumer reads a previous-frame value.", RGB(255, 200, 124));
-    text(28, 717, L"Playback 0.25x. Simulation dt is unchanged. Input-to-display latency and actual FPS are not measured.", RGB(153, 170, 191));
-    text(28, 746, L"A local pose is independent of P here. No root motion, camera damping, physics or interpolation.", RGB(153, 170, 191));
-    SelectObject(dc, old_font); DeleteObject(font);
+    Lab::Ui::end();
 }
-
-LRESULT CALLBACK MainApp::window_proc(HWND window, UINT message, WPARAM w_param, LPARAM l_param)
-{
-    if (message == WM_NCCREATE)
-    {
-        const auto* creation = reinterpret_cast<CREATESTRUCTW*>(l_param);
-        SetWindowLongPtrW(window, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(creation->lpCreateParams));
-    }
-    auto* app = reinterpret_cast<MainApp*>(GetWindowLongPtrW(window, GWLP_USERDATA));
-    if (!app) return DefWindowProcW(window, message, w_param, l_param);
-    switch (message)
-    {
-    case WM_KEYDOWN: app->key(w_param); return 0;
-    case WM_ERASEBKGND: return 1;
-    case WM_PAINT:
-    {
-        PAINTSTRUCT paint{}; HDC dc = BeginPaint(window, &paint);
-        RECT area{}; GetClientRect(window, &area);
-        HDC memory = CreateCompatibleDC(dc);
-        HBITMAP bitmap = CreateCompatibleBitmap(dc, area.right, area.bottom);
-        const auto old_bitmap = SelectObject(memory, bitmap);
-        app->paint(memory, area);
-        BitBlt(dc, 0, 0, area.right, area.bottom, memory, 0, 0, SRCCOPY);
-        SelectObject(memory, old_bitmap); DeleteObject(bitmap); DeleteDC(memory); EndPaint(window, &paint);
-        return 0;
-    }
-    case WM_DESTROY: PostQuitMessage(0); return 0;
-    default: return DefWindowProcW(window, message, w_param, l_param);
-    }
-}
-
 int MainApp::run()
 {
-    m_orders = Experiment::orders();
-    SetProcessDPIAware();
-    WNDCLASSW window_class{};
-    window_class.lpfnWndProc = window_proc;
-    window_class.hInstance = GetModuleHandleW(nullptr);
-    window_class.hCursor = LoadCursorW(nullptr, IDC_ARROW);
-    window_class.lpszClassName = L"UpdateOrderLab";
-    if (!RegisterClassW(&window_class)) return 1;
-    RECT area{0, 0, 1100, 790};
-    const DWORD style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
-    AdjustWindowRect(&area, style, FALSE);
-    m_window = CreateWindowW(window_class.lpszClassName, L"Game Loop Update Order Lab", style, CW_USEDEFAULT, CW_USEDEFAULT,
-        area.right - area.left, area.bottom - area.top, nullptr, nullptr, window_class.hInstance, this);
-    if (!m_window) return 1;
-    select("AWCP");
-    ShowWindow(m_window, SW_SHOW);
-    MSG message{};
-    for (;;)
-    {
-        while (PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE))
-        {
-            if (message.message == WM_QUIT) return 0;
-            TranslateMessage(&message); DispatchMessageW(&message);
-        }
-        if (!m_paused && m_simulation.frame() < m_fps && std::chrono::steady_clock::now() >= m_deadline)
-        {
-            advance_frame();
-            m_deadline += std::chrono::duration_cast<std::chrono::steady_clock::duration>(std::chrono::duration<double>(4.0 / m_fps));
-        }
-        else Sleep(1);
-    }
+    m_orders=Experiment::orders();
+    for(size_t i=0;i<m_orders.size();++i)if(Simulation::name(m_orders[i])=="AWCP")m_order_index=i;
+    reset();Lab::Window window;
+    return window.run(L"갱신 순서 실험실 " UPDATE_ORDER_VERSION_WIDE,[this](ID3D11Device*,ID3D11DeviceContext*){draw();});
 }
 }

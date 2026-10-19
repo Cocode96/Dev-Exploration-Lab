@@ -1,0 +1,23 @@
+[
+  {
+    "title": "가변 dt와 고정 tick 분기",
+    "file": "Simulation.cpp",
+    "start": "void Simulation::advance(",
+    "end": "Simulation::State Simulation::displayed()",
+    "focus": "step("
+  },
+  {
+    "title": "렌더 보간: 상태와 표시의 분리",
+    "file": "Simulation.cpp",
+    "start": "Simulation::State Simulation::displayed()",
+    "end": "const char* Simulation::name(",
+    "focus": "std::lerp"
+  },
+  {
+    "title": "공통 적분과 끝점 충돌 판정",
+    "file": "Simulation.cpp",
+    "start": "void Simulation::step(",
+    "end": "void Simulation::advance(",
+    "focus": "collision_x"
+  }
+]

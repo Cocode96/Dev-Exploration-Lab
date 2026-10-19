@@ -11,4 +11,5 @@
     <ClInclude Include="MainApp.h"><Filter>MainApp</Filter></ClInclude>
     <ClInclude Include="define_experiment.h"><Filter>Definitions</Filter></ClInclude>
   </ItemGroup>
+  <Import Project="..\game-loop-common\LabUi.filters" />
 </Project>

@@ -1,5 +1,7 @@
 #include "MainApp.h"
 #include "imgui.h"
+#include "Ui.h"
+#include "code_catalog.h"
 #include <algorithm>
 #include <string>
 
@@ -33,7 +35,7 @@ void MainApp::draw_comparison()
             for (const auto& value : values)
             {
                 TableNextColumn();
-                if (different) TableSetBgColor(ImGuiTableBgTarget_CellBg, IM_COL32(48, 75, 91, 255));
+                if (different) TableSetBgColor(ImGuiTableBgTarget_CellBg, Lab::Ui::amber_fill);
                 TextUnformatted(value.c_str());
             }
         };
@@ -78,8 +80,8 @@ void MainApp::draw_comparison()
             {
                 if (slot % 8) SameLine();
                 const auto* entity = m_worlds[i].resolve(m_worlds[i].handle_at(slot));
-                const ImVec4 color = !entity ? ImVec4(0.49f, 0.20f, 0.26f, 1) :
-                    entity->ticks == 0 ? ImVec4(0.55f, 0.39f, 0.12f, 1) : ImVec4(0.15f, 0.38f, 0.59f, 1);
+                const ImVec4 color = !entity ? ImVec4(0.34f, 0.18f, 0.21f, 1) :
+                    entity->ticks == 0 ? ImVec4(0.32f, 0.26f, 0.16f, 1) : ImVec4(0.15f, 0.29f, 0.26f, 1);
                 PushStyleColor(ImGuiCol_Button, color);
                 const string label = to_string(slot) + (!entity ? " X" : entity->ticks == 0 ? " N" : " U");
                 if (Button(label.c_str(), ImVec2(width, 25 * m_scale)))
@@ -93,7 +95,7 @@ void MainApp::draw_comparison()
         EndTable();
     }
     if (show_slot) m_open_slot = true;
-    TextUnformatted("N 노랑: 아직 갱신 안 됨     U 파랑: 갱신 이력 있음     X 빨강: 접근 불가");
+    TextUnformatted("N 호박색: 아직 갱신 안 됨     U 청록색: 갱신 이력 있음     X 빨강: 접근 불가");
     TextDisabled("초기 객체도 N입니다. 이번 프레임 갱신 수는 위 표에서 확인합니다.");
 }
 
@@ -239,6 +241,7 @@ void MainApp::draw()
     {
         if (BeginTabItem("수명 단계 비교")) { draw_controls(); draw_comparison(); EndTabItem(); }
         if (BeginTabItem("성능 측정 결과")) { m_playing = false; draw_performance(); EndTabItem(); }
+        if (BeginTabItem("핵심 코드 비교")) { m_playing = false; Lab::Ui::code_compare(code_catalog); EndTabItem(); }
         EndTabBar();
     }
     Spacing(); if (SmallButton("숫자 / 색 / 메모리 설명")) open_help(2);

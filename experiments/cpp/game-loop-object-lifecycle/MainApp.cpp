@@ -1,6 +1,7 @@
 #include "MainApp.h"
 #include "define_version.h"
 #include "imgui.h"
+#include "Ui.h"
 #include "backends/imgui_impl_dx11.h"
 #include "backends/imgui_impl_win32.h"
 #include <filesystem>
@@ -129,13 +130,18 @@ int MainApp::run()
     if (!font) { IM_FREE(data); throw runtime_error("Cannot load Korean font."); }
     if (!io.Fonts->AddFontFromMemoryTTF(data, bytes, 17 * m_scale, nullptr, io.Fonts->GetGlyphRangesKorean()))
         throw runtime_error("Korean font initialization failed.");
-    StyleColorsDark(); auto& style = GetStyle();
-    style.WindowPadding = ImVec2(22, 18); style.FramePadding = ImVec2(10, 6);
-    style.CellPadding = ImVec2(10, 4); style.ItemSpacing = ImVec2(8, 6);
-    style.FrameRounding = 5; style.PopupRounding = 8; style.WindowRounding = 0;
-    style.Colors[ImGuiCol_WindowBg] = ImVec4(0.055f, 0.075f, 0.10f, 1);
-    style.Colors[ImGuiCol_Header] = ImVec4(0.12f, 0.29f, 0.36f, 1);
-    style.ScaleAllSizes(m_scale);
+    ifstream code_font(filesystem::path(windows_dir) / "Fonts" / "consola.ttf", ios::binary | ios::ate);
+    if (code_font) {
+        const int code_bytes = static_cast<int>(code_font.tellg());
+        if (code_bytes > 0) {
+            void* code_data = IM_ALLOC(static_cast<size_t>(code_bytes));
+            if (!code_data) throw bad_alloc();
+            code_font.seekg(0); code_font.read(static_cast<char*>(code_data), code_bytes);
+            if (code_font) io.Fonts->AddFontFromMemoryTTF(code_data, code_bytes, 14 * m_scale);
+            else IM_FREE(code_data);
+        }
+    }
+    Lab::Ui::apply_theme(m_scale);
     m_platform_ready = ImGui_ImplWin32_Init(m_window);
     if (!m_platform_ready) throw runtime_error("ImGui Win32 initialization failed.");
     m_renderer_ready = ImGui_ImplDX11_Init(m_device, m_context);
@@ -166,4 +172,3 @@ int MainApp::run()
     return static_cast<int>(message.wParam);
 }
 }
-

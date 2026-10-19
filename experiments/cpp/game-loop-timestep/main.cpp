@@ -1,3 +1,4 @@
+#include <Windows.h>
 #include "Experiment.h"
 #include "MainApp.h"
 #include "define_version.h"
@@ -26,6 +27,7 @@ int wmain(int argc, wchar_t* argv[])
     }
     catch (const std::exception& error)
     {
+        if (argc == 1 || (argc == 2 && std::wstring(argv[1]) == L"--gui")) MessageBoxA(nullptr, error.what(), "Experiment error", MB_OK | MB_ICONERROR);
         std::cerr << "ERROR: " << error.what() << '\n';
         return 1;
     }

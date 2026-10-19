@@ -2,193 +2,104 @@
 #include "Experiment.h"
 #include "define_experiment.h"
 #include "define_version.h"
-
+#include "Window.h"
+#include "Ui.h"
+#include "code_catalog.h"
 #include <algorithm>
-#include <cmath>
-#include <iomanip>
-#include <sstream>
-#include <string>
-
+#include <cstdio>
 namespace Timestep
 {
+using namespace ImGui;
+using namespace std;
 void MainApp::reset()
 {
-    m_simulations = {Simulation(Simulation::Mode::variable), Simulation(Simulation::Mode::fixed), Simulation(Simulation::Mode::interpolated)};
-    m_frames = Experiment::schedule(m_fps, m_stall);
-    m_frame = 0;
-    m_paused = false;
-    m_deadline = std::chrono::steady_clock::now() + std::chrono::duration_cast<std::chrono::steady_clock::duration>(std::chrono::duration<double>(m_frames[0]));
-    InvalidateRect(m_window, nullptr, FALSE);
+    m_simulations={Simulation(Simulation::Mode::variable),Simulation(Simulation::Mode::fixed),Simulation(Simulation::Mode::interpolated)};
+    m_frames=Experiment::schedule(m_fps,m_stall); m_frame=0; m_budget=0; m_paused=true; m_steps_this_frame.fill(0);
 }
-
 void MainApp::advance_frame()
 {
-    if (m_frame >= m_frames.size()) return;
-    for (auto& simulation : m_simulations) simulation.advance(m_frames[m_frame]);
-    ++m_frame;
-    if (m_frame == m_frames.size()) m_paused = true;
-    InvalidateRect(m_window, nullptr, FALSE);
+    if(m_frame>=m_frames.size())return;
+    for(size_t i=0;i<3;++i){const int before=m_simulations[i].steps();m_simulations[i].advance(m_frames[m_frame]);m_steps_this_frame[i]=m_simulations[i].steps()-before;}
+    ++m_frame; if(m_frame==m_frames.size())m_paused=true;
 }
-
-void MainApp::key(WPARAM key_code)
+void MainApp::draw()
 {
-    if (key_code >= '1' && key_code <= '3')
+    Lab::Ui::begin("시간 간격 비교 실험실","같은 시간표를 가변 dt, 고정 120 Hz, 고정 갱신 + 렌더 보간으로 처리합니다.");
+    if(BeginTabBar("보기"))
     {
-        m_fps = key_code == '1' ? 30 : key_code == '2' ? 60 : 144;
-        reset();
-    }
-    else if (key_code == 'H') { m_stall = !m_stall; reset(); }
-    else if (key_code == 'R') reset();
-    else if (key_code == VK_SPACE)
-    {
-        m_paused = !m_paused;
-        if (m_frame < m_frames.size())
-            m_deadline = std::chrono::steady_clock::now() + std::chrono::duration_cast<std::chrono::steady_clock::duration>(std::chrono::duration<double>(m_frames[m_frame]));
-    }
-    else if (key_code == VK_RIGHT) { advance_frame(); m_paused = true; }
-    else if (key_code == VK_END) { while (m_frame < m_frames.size()) advance_frame(); }
-    else if (key_code == VK_ESCAPE) DestroyWindow(m_window);
-    InvalidateRect(m_window, nullptr, FALSE);
-}
-
-void MainApp::paint(HDC dc, const RECT& area)
-{
-    const auto fill = [dc](RECT rect, COLORREF color)
-    {
-        HBRUSH brush = CreateSolidBrush(color);
-        FillRect(dc, &rect, brush);
-        DeleteObject(brush);
-    };
-    fill(area, RGB(18, 23, 33));
-    SetBkMode(dc, TRANSPARENT);
-    HFONT font = CreateFontW(-18, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
-        CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, DEFAULT_PITCH, L"Segoe UI");
-    const auto old_font = SelectObject(dc, font);
-    const auto text = [dc](int x, int y, const std::wstring& value, COLORREF color = RGB(220, 228, 240))
-    {
-        SetTextColor(dc, color);
-        TextOutW(dc, x, y, value.c_str(), static_cast<int>(value.size()));
-    };
-    const auto number = [](double value)
-    {
-        std::wostringstream stream;
-        stream << std::fixed << std::setprecision(3) << value;
-        return stream.str();
-    };
-    text(28, 20, L"GAME LOOP / TIMESTEP LAB    v" TIMESTEP_VERSION_WIDE, RGB(118, 213, 231));
-    text(28, 52, L"1  30 FPS     2  60 FPS     3  144 FPS     H  Toggle 100ms gap     R  Replay");
-    text(28, 80, L"Space  Pause/resume     Right  Step frame     End  Finish     Esc  Close");
-    text(28, 118, L"Scripted input: " + std::to_wstring(m_fps) + L" FPS | gap " + (m_stall ? L"ON" : L"OFF") +
-        L" | t = " + number(m_simulations[0].elapsed()) + L" s | " + (m_paused ? L"PAUSED" : L"PLAYING"));
-    text(28, 145, L"Same recorded dt as CSV. Playback timing depends on OS/display; this is not an FPS benchmark.", RGB(153, 170, 191));
-    const std::array<std::wstring, 3> labels{L"VARIABLE dt", L"FIXED 120 Hz", L"FIXED 120 Hz + INTERPOLATION"};
-    const std::array<COLORREF, 3> colors{RGB(255, 174, 99), RGB(133, 179, 255), RGB(106, 224, 181)};
-    const int track_left = 58, track_right = area.right - 55;
-    const auto screen_x = [track_left, track_right](double x)
-    {
-        return track_left + static_cast<int>(std::round(x / 750.0 * (track_right - track_left)));
-    };
-    for (size_t index = 0; index < m_simulations.size(); ++index)
-    {
-        const int top = 185 + static_cast<int>(index) * 155;
-        fill({24, top, area.right - 24, top + 143}, RGB(29, 37, 50));
-        const auto& simulation = m_simulations[index];
-        const auto& state = simulation.current();
-        const auto display = simulation.displayed();
-        text(40, top + 9, labels[index], colors[index]);
-        text(475, top + 9, L"ticks " + std::to_wstring(simulation.steps()) + L" | age " +
-            number((simulation.elapsed() - display.free_x / speed) * 1000.0) + L" ms");
-        fill({track_left, top + 56, track_right, top + 58}, RGB(68, 81, 98));
-        fill({track_left, top + 91, track_right, top + 93}, RGB(68, 81, 98));
-        const int reference = screen_x(speed * simulation.elapsed());
-        fill({reference - 1, top + 44, reference + 2, top + 68}, RGB(235, 238, 243));
-        fill({screen_x(wall_left) - 2, top + 77, screen_x(wall_right) + 2, top + 107}, RGB(228, 99, 120));
-        HBRUSH brush = CreateSolidBrush(colors[index]);
-        const auto old_brush = SelectObject(dc, brush);
-        const auto old_pen = SelectObject(dc, GetStockObject(NULL_PEN));
-        for (const auto [x, y] : {std::pair{display.free_x, top + 57}, std::pair{display.collision_x, top + 92}})
+        if(BeginTabItem("실행 비교"))
         {
-            const int center = screen_x(x);
-            Ellipse(dc, center - 5, y - 5, center + 5, y + 5);
+            if(Button("다음 프레임 [Right]")||(!Lab::Ui::modal_open()&&Shortcut(ImGuiKey_RightArrow))){m_paused=true;advance_frame();}
+            SameLine();
+            if(Button(m_paused?"재생 [Space]":"일시정지 [Space]")||(!Lab::Ui::modal_open()&&Shortcut(ImGuiKey_Space))){if(m_frame==m_frames.size())reset();m_paused=!m_paused;m_budget=0;}
+            SameLine();if(Button("끝까지 계산")){while(m_frame<m_frames.size())advance_frame();}
+            SameLine();if(Button("초기화 [R]")||(!Lab::Ui::modal_open()&&Shortcut(ImGuiKey_R)))reset();
+            SameLine();
+            if(Lab::Ui::help("설명","시간 간격과 보간",
+                "가변 dt는 받은 프레임 시간만큼 한 번 갱신합니다. 고정 방식은 시간을 누적하고 1/120초 단위로 여러 번 갱신합니다.\n\n보간은 이전 상태와 현재 상태 사이의 표시 위치만 계산합니다. 시뮬레이션 결과는 고정 방식과 같고 초기 한 tick 이후 표시가 약 8.333ms 늦습니다.\n\n100ms 공백은 화면 자체의 멈춤을 재현합니다. 보간이 그 공백을 없애지는 않습니다. 재생은 관찰을 위해 0.25배속이며 계산 dt는 바꾸지 않습니다.\n\n가속도 오차는 semi-implicit Euler 적분과 해석해의 차이입니다. 고정 갱신이 항상 더 정확하지는 않습니다. 벽 판정은 프레임 끝의 겹침만 검사하며 고속에서는 고정 갱신도 충돌을 놓칠 수 있습니다."))m_paused=true;
+            TextUnformatted("입력 시간표");SameLine();
+            for(const int fps:{30,60,144}){SameLine();if(RadioButton((to_string(fps)+" FPS").c_str(),m_fps==fps)){m_fps=fps;reset();}}
+            SameLine();if(Checkbox("0.4초에 100ms 공백",&m_stall))reset();
+            if(!m_paused&&!Lab::Ui::modal_open())
+            {
+                m_budget+=GetIO().DeltaTime*.25;
+                while(!m_paused&&m_frame<m_frames.size()&&m_budget+epsilon>=m_frames[m_frame])
+                {m_budget-=m_frames[m_frame];advance_frame();}
+            }
+            Text("입력 프레임 %zu / %zu  |  경과 %.3f초  |  이번 입력 dt %.3fms  |  0.25배속",
+                m_frame,m_frames.size(),m_simulations[0].elapsed(),m_frame?m_frames[m_frame-1]*1000:0);
+            const char* names[]{"가변 dt","고정 120 Hz","고정 + 렌더 보간"};
+            if(BeginTable("지표",4,ImGuiTableFlags_Borders|ImGuiTableFlags_RowBg|ImGuiTableFlags_SizingStretchSame))
+            {
+                TableSetupColumn("동일 시점의 비교 항목");for(auto name:names)TableSetupColumn(name);TableHeadersRow();
+                const char* rows[]{"시뮬레이션 위치","화면 표시 위치","가속도 위치 오차","표시 상태 지연 (ms)","이번 프레임 / 누적 갱신","벽 충돌 결과"};
+                for(int r=0;r<6;++r)
+                {
+                    TableNextRow();TableNextColumn();TextUnformatted(rows[r]);
+                    for(size_t i=0;i<3;++i)
+                    {
+                        TableNextColumn();const auto& sim=m_simulations[i];const auto& s=sim.current();const auto shown=sim.displayed();
+                        if(r==0)Text("%.3f",s.free_x);
+                        if(r==1)Text("%.3f",shown.free_x);
+                        if(r==2)Text("%.6f",s.accelerated_x-.5*acceleration*sim.elapsed()*sim.elapsed());
+                        if(r==3)Text("%.3f",(sim.elapsed()-shown.free_x/speed)*1000);
+                        if(r==4)Text("%d / %d회",m_steps_this_frame[i],sim.steps());
+                        if(r==5)TextColored(s.missed?Lab::Ui::danger:Lab::Ui::text,"%s",s.hit?"충돌 감지":s.missed?"충돌 누락":"접근 중");
+                    }
+                }
+                EndTable();
+            }
+            Spacing();TextUnformatted("동일한 위치 축 0 ~ 750  |  위: 일정 속도 이동 / 아래: 얇은 벽 통과");
+            if(BeginTable("장면",3,ImGuiTableFlags_SizingStretchSame))
+            {
+                for(size_t i=0;i<3;++i)
+                {
+                    TableNextColumn();TextUnformatted(names[i]);const auto p=GetCursorScreenPos();const float width=GetContentRegionAvail().x;
+                    InvisibleButton(names[i],ImVec2(width,145));auto* d=GetWindowDrawList();
+                    d->AddRectFilled(p,ImVec2(p.x+width,p.y+145),Lab::Ui::panel,4);
+                    const auto x=[&](double value){return p.x+12+static_cast<float>(value/750)*(width-24);};
+                    for(float y:{45.f,105.f})d->AddLine(ImVec2(p.x+12,p.y+y),ImVec2(p.x+width-12,p.y+y),Lab::Ui::grid);
+                    const auto shown=m_simulations[i].displayed();const float ref=x(speed*m_simulations[i].elapsed());
+                    d->AddCircle(ImVec2(ref,p.y+45),7,GetColorU32(Lab::Ui::text),0,2);
+                    d->AddRectFilled(ImVec2(x(wall_left)-2,p.y+87),ImVec2(x(wall_right)+2,p.y+123),GetColorU32(Lab::Ui::danger));
+                    d->AddCircleFilled(ImVec2(x(shown.free_x),p.y+45),5,GetColorU32(Lab::Ui::accent));
+                    d->AddCircleFilled(ImVec2(x(shown.collision_x),p.y+105),5,GetColorU32(Lab::Ui::difference));
+                    d->AddText(ImVec2(p.x+10,p.y+10),GetColorU32(Lab::Ui::muted),"빈 원: 해석해 / 채운 원: 표시 위치");
+                }
+                EndTable();
+            }
+            TextWrapped("보간은 표시만 바꿉니다. 고정 갱신과 보간의 시뮬레이션 위치, 누적 갱신 수를 먼저 비교하세요.");
+            TextDisabled("명목 FPS는 입력 dt 조건입니다. 실제 CPU/GPU 성능이나 입력 장치 지연을 측정한 수치가 아닙니다.");
+            EndTabItem();
         }
-        SelectObject(dc, old_pen);
-        SelectObject(dc, old_brush);
-        DeleteObject(brush);
-        text(40, top + 112, L"Free " + number(state.free_x) + L" | accel error " +
-            number(state.accelerated_x - 0.5 * acceleration * simulation.elapsed() * simulation.elapsed()) +
-            L" | wall: " + (state.hit ? L"HIT" : state.missed ? L"MISSED" : L"approaching"));
+        if(BeginTabItem("핵심 코드 비교")){m_paused=true;Lab::Ui::code_compare(code_catalog);EndTabItem();}
+        EndTabBar();
     }
-    text(28, 663, L"Upper track: constant speed + white analytical reference. Lower: endpoint-only wall collision.", RGB(153, 170, 191));
-    text(28, 691, L"Interpolation changes display only. Smaller steps reduce tunneling risk, but do not replace CCD.", RGB(153, 170, 191));
-    SelectObject(dc, old_font);
-    DeleteObject(font);
+    Lab::Ui::end();
 }
-
-LRESULT CALLBACK MainApp::window_proc(HWND window, UINT message, WPARAM w_param, LPARAM l_param)
-{
-    if (message == WM_NCCREATE)
-    {
-        auto* creation = reinterpret_cast<CREATESTRUCTW*>(l_param);
-        SetWindowLongPtrW(window, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(creation->lpCreateParams));
-    }
-    auto* app = reinterpret_cast<MainApp*>(GetWindowLongPtrW(window, GWLP_USERDATA));
-    if (!app) return DefWindowProcW(window, message, w_param, l_param);
-    switch (message)
-    {
-    case WM_KEYDOWN: app->key(w_param); return 0;
-    case WM_ERASEBKGND: return 1;
-    case WM_PAINT:
-    {
-        PAINTSTRUCT paint{};
-        HDC dc = BeginPaint(window, &paint);
-        RECT area{}; GetClientRect(window, &area);
-        HDC memory = CreateCompatibleDC(dc);
-        HBITMAP bitmap = CreateCompatibleBitmap(dc, area.right, area.bottom);
-        const auto old_bitmap = SelectObject(memory, bitmap);
-        app->paint(memory, area);
-        BitBlt(dc, 0, 0, area.right, area.bottom, memory, 0, 0, SRCCOPY);
-        SelectObject(memory, old_bitmap);
-        DeleteObject(bitmap); DeleteDC(memory);
-        EndPaint(window, &paint);
-        return 0;
-    }
-    case WM_DESTROY: PostQuitMessage(0); return 0;
-    default: return DefWindowProcW(window, message, w_param, l_param);
-    }
-}
-
 int MainApp::run()
 {
-    SetProcessDPIAware();
-    WNDCLASSW window_class{};
-    window_class.lpfnWndProc = window_proc;
-    window_class.hInstance = GetModuleHandleW(nullptr);
-    window_class.hCursor = LoadCursorW(nullptr, IDC_ARROW);
-    window_class.lpszClassName = L"TimestepLab";
-    if (!RegisterClassW(&window_class)) return 1;
-    RECT area{0, 0, 1100, 735};
-    const DWORD style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
-    AdjustWindowRect(&area, style, FALSE);
-    m_window = CreateWindowW(window_class.lpszClassName, L"Game Loop Timestep Lab", style,
-        CW_USEDEFAULT, CW_USEDEFAULT, area.right - area.left, area.bottom - area.top, nullptr, nullptr, window_class.hInstance, this);
-    if (!m_window) return 1;
-    reset();
-    ShowWindow(m_window, SW_SHOW);
-    MSG message{};
-    for (;;)
-    {
-        while (PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE))
-        {
-            if (message.message == WM_QUIT) return 0;
-            TranslateMessage(&message); DispatchMessageW(&message);
-        }
-        if (!m_paused && m_frame < m_frames.size() && std::chrono::steady_clock::now() >= m_deadline)
-        {
-            advance_frame();
-            if (m_frame < m_frames.size())
-                m_deadline += std::chrono::duration_cast<std::chrono::steady_clock::duration>(std::chrono::duration<double>(m_frames[m_frame]));
-        }
-        else Sleep(1);
-    }
+    reset();Lab::Window window;
+    return window.run(L"시간 간격 실험실 " TIMESTEP_VERSION_WIDE,[this](ID3D11Device*,ID3D11DeviceContext*){draw();});
 }
 }

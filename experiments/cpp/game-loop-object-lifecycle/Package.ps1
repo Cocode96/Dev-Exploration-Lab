@@ -14,8 +14,7 @@ if ((Test-Path -LiteralPath $release) -or (Test-Path -LiteralPath $archive)) {
 }
 New-Item -ItemType Directory -Path $release -Force | Out-Null
 Copy-Item -LiteralPath $executable -Destination $release
-New-Item -ItemType Directory -Path (Join-Path $release 'Licenses') | Out-Null
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot '../dx11-wboit-benchmark/ThirdParty/imgui/LICENSE.txt') -Destination (Join-Path $release 'Licenses/Dear-ImGui.txt')
+& (Join-Path $PSScriptRoot "../game-loop-common/Stage-Ui.ps1") -Directory $PSScriptRoot -Release $release
 foreach ($name in @('README.md', 'NOTICE.txt', 'VERSION')) {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination $release
 }

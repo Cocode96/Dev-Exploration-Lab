@@ -1,0 +1,30 @@
+[
+  {
+    "title": "즉시 회수와 지연 회수의 분기",
+    "file": "Simulation.cpp",
+    "start": "bool Simulation::destroy(",
+    "end": "bool Simulation::spawn(",
+    "focus": "Mode::immediate"
+  },
+  {
+    "title": "프레임 끝 회수와 생성",
+    "file": "Simulation.cpp",
+    "start": "void Simulation::commit()",
+    "end": "size_t Simulation::reserved_bytes()",
+    "focus": "release("
+  },
+  {
+    "title": "힙 생성과 풀 슬롯 재사용",
+    "file": "Simulation.cpp",
+    "start": "void Simulation::create()",
+    "end": "void Simulation::release(",
+    "focus": "Mode::pool"
+  },
+  {
+    "title": "예전 핸들 접근 차단",
+    "file": "Simulation.cpp",
+    "start": "const Simulation::Entity* Simulation::resolve(",
+    "end": "void Simulation::create()",
+    "focus": "generation"
+  }
+]
