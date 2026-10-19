@@ -9,6 +9,7 @@
 | 샘플링과 시간 재구성 | [DLSS 학습 전시관과 SDK 실습](../../experiments/cpp/dlss-learning/README.md) | 보간, 모션 벡터, 깊이와 이력 관리. 전시관의 교육용 필터와 실제 DLSS 연결은 별도 단계 |
 | 게임 루프와 시간 간격 | [Game Loop Timestep](../../experiments/cpp/game-loop-timestep/README.md) | 고정 갱신, 렌더 보간과 충돌 조건 |
 | 프레임 내 갱신 순서 | [Game Loop Update Order](../../experiments/cpp/game-loop-update-order/README.md) | 이동, 포즈, 무기와 카메라의 데이터 갱신 순서 |
+| 객체 수명과 풀링 | [Game Loop Object Lifecycle](../../experiments/cpp/game-loop-object-lifecycle/README.md) | 즉시/지연 회수와 풀 재사용, 한국어 단계 비교와 설명 팝업 |
 | DX11 장면과 주민 이동 | [Village Scene](../../experiments/cpp/village-scene/README.md) | 장면 렌더링과 경로 이동, 소비 프로젝트 연결 |
 
 이 표는 이미 존재하는 실습의 탐색 목록이며, 전부 순서대로 학습해야 한다는 과제 목록은 아닙니다.

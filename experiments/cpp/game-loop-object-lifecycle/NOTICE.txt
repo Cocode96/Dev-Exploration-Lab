@@ -1,0 +1,9 @@
+LifecycleLab
+
+This package uses Windows Direct3D 11 and a statically linked Microsoft C++ runtime.
+Dear ImGui 1.91.8 is compiled from the repository's existing third-party sources.
+Its MIT license is included as Licenses/Dear-ImGui.txt.
+The Korean interface loads the installed Windows Malgun Gothic font at runtime.
+The Windows font is not redistributed in this package.
+The repository does not currently contain a root software license. This notice
+does not establish or change the source code's licensing terms.
