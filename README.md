@@ -68,7 +68,7 @@ Dev Exploration Lab은 게임 개발에 필요한 기술을 공부하고, 실행
 <p><strong>C++ / 고정 갱신 / 보간 / 데이터 의존 순서</strong></p>
 <p>가변 시간 간격과 고정 갱신, 렌더 보간을 비교합니다. 별도 실험에서는 이동, 포즈, 무기와 카메라의 갱신 순서를 바꾸며 화면에서 가려지는 한 프레임 지연을 확인합니다.</p>
 <p>시간 간격 18조건과 갱신 순서 144조건의 위치 오차 및 원시 결과를 기록했습니다. 입력 장치부터 화면까지의 실제 지연 측정은 아닙니다.</p>
-<p><a href="experiments/cpp/game-loop-timestep/README.md">시간 간격과 보간</a> / <a href="experiments/cpp/game-loop-update-order/README.md">갱신 순서</a> / <a href="experiments/cpp/game-loop-object-lifecycle/README.md">객체 수명과 풀링 (한국어 비교 UI)</a></p>
+<p><a href="experiments/cpp/game-loop-timestep/README.md">시간 간격과 보간</a> / <a href="experiments/cpp/game-loop-update-order/README.md">갱신 순서</a> / <a href="experiments/cpp/game-loop-object-lifecycle/README.md">객체 수명과 풀링 (한국어 비교 UI)</a> / <a href="experiments/cpp/game-loop-collision-broadphase/README.md">충돌 후보</a> / <a href="experiments/cpp/game-loop-resource-loading/README.md">리소스 로딩</a> / <a href="experiments/cpp/game-loop-input-replay/README.md">입력 재생</a></p>
 </td>
 </tr>
 </table>

@@ -1,20 +1,19 @@
 # Game Loop Timestep Lab
 
-가변 dt, 고정 120Hz 갱신, 고정 갱신과 렌더 보간을 같은 입력 시간표로 비교하는 C++ 실험이다. 일정 속도 이동, 가속도 적분, 얇은 벽 충돌을 분리해 관찰한다. Win32/GDI 화면은 측정 결과를 재생하는 최소 장면이며 게임용 아트가 아니다.
+가변 dt, 고정 120Hz 갱신, 고정 갱신과 렌더 보간을 같은 입력 시간표로 비교하는 C++ 실험이다. 일정 속도 이동, 가속도 적분, 얇은 벽 충돌을 분리해 관찰한다. Win32/DX11/ImGui 화면은 측정 결과를 재생하는 최소 장면이며 게임용 아트가 아니다.
 
 ## 실행
 
-Windows x64용 로컬 릴리즈는 `TimestepLab-v0.1.0-win64.zip`이다. 압축을 풀고 `START.cmd` 또는 `TimestepLab.exe`를 실행한다. 런타임은 정적 링크하여 별도 VC++ 재배포 패키지, GPU SDK, 네트워크 연결이 필요하지 않다.
+Windows x64용 로컬 릴리즈는 `TimestepLab-v0.2.0-win64.zip`이다. 압축을 풀고 `START.cmd` 또는 `TimestepLab.exe`를 실행한다. 런타임은 정적 링크하여 별도 VC++ 재배포 패키지, GPU SDK, 네트워크 연결이 필요하지 않다.
 
-| 키 | 동작 |
+| 조작 | 동작 |
 |---|---|
-| 1 / 2 / 3 | 30 / 60 / 144 FPS 입력 시간표로 다시 실행 |
-| H | 100ms 공백 켜기/끄기, 처음부터 재생 |
-| R | 현재 조건 다시 실행 |
-| Space | 일시정지/계속 |
-| Right | 다음 프레임 하나 진행 후 정지 |
-| End | 마지막 프레임까지 진행 |
-| Esc | 창 닫기 |
+| FPS / 조건 선택 | 같은 조건으로 초기화 |
+| Right / 다음 프레임 | 한 프레임 진행 후 정지 |
+| Space / 재생 | 재생 또는 정지 |
+| 끝까지 계산 / 초기화 | 마지막 결과 / 처음으로 |
+| 설명 | 원리와 한계 팝업 |
+| 핵심 코드 비교 | 빌드한 원본 함수 비교 |
 
 윗줄은 일정 속도 물체와 흰색 해석해 기준점이다. 아랫줄은 같은 속도로 얇은 벽에 접근하는 물체다. 표시 원은 가독성을 위해 실제 충돌 반지름보다 크게 그린다. `ticks`는 수행한 갱신 횟수, `age`는 일정 속도 기준으로 계산한 표시 상태의 시간 지연이다. 패널의 가속도 오차는 현재 시뮬레이션 위치와 현재 입력 경과 시간의 해석해를 비교한다.
 
@@ -68,7 +67,7 @@ PowerShell 7, Visual Studio 2026 C++ 도구(v145), Windows SDK가 필요하다. 
 .\build\Release\TimestepLab.exe --self-test
 .\build\Release\TimestepLab.exe --benchmark reports/local/run-01
 .\Package.ps1
-.\Verify-Package.ps1 -Archive .\dist\TimestepLab-v0.1.0-win64.zip
+.\Verify-Package.ps1 -Archive .\dist\TimestepLab-v0.2.0-win64.zip
 ```
 
 `VERSION`은 실행 파일 표시와 패키지 버전의 단일 기준이다. ZIP에는 실행 파일, 안내, 원시 결과, 대표 화면, manifest와 SHA-256 목록이 들어간다. 패키징은 기존 버전을 덮어쓰지 않는다. 버전을 올리거나 별도 `-OutputRoot`를 사용한다. 업데이트는 새 폴더에 압축을 풀어 실행하고, 이전 폴더를 보존하면 이전 실행 파일로 돌아갈 수 있다. 로컬 생성만 수행하며 GitHub Release에 게시하지 않는다.
@@ -78,3 +77,10 @@ PowerShell 7, Visual Studio 2026 C++ 도구(v145), Windows SDK가 필요하다. 
 Release x64와 Debug x64 빌드에서 경고를 오류로 취급한다. `--self-test`는 18조건의 해석해, 일정 속도 거리, 고정 tick 수, 보간의 상태 불변성 및 한 tick 지연, 충돌 누락/성공, 고속 반례, 초기 상태, 잘못된 dt를 검사한다. 세부 검증 로그와 환경은 [VALIDATION.md](reports/reference/2026-10-03/VALIDATION.md)에 기록한다.
 
 재현 범위는 한 Windows PC의 동일 입력 시간표다. 다른 컴퓨터, 장시간 과부하에서의 catch-up 제한, 실제 입력 지연, 다른 부동소수점 환경의 결정성은 검증하지 않았다.
+
+
+## 0.2.0 UI 갱신
+
+차콜 배경에 청록색 선택 표시, 호박색 차이 표시와 빨간 삭제/오류 표시를 사용한다. 글자와 도형을 함께 표시하고 자세한 설명은 팝업으로 분리한다. 핵심 코드 비교는 code-map.json의 원본 함수를 빌드 때 포함한다. 줄 번호, 함수 선택, 복사와 동기 스크롤을 제공한다.
+
+GUI는 Direct3D 11과 Windows 맑은 고딕을 사용한다. 코드는 Consolas가 있으면 사용하며 폰트는 재배포하지 않는다. [공통 UI](../game-loop-common/README.md)를 공유하며 패키지에 Source/ 사본과 ImGui 라이선스를 넣는다. 기존 수치 결과와 코어는 유지했다. 기존 이미지는 당시 버전의 기록이다.

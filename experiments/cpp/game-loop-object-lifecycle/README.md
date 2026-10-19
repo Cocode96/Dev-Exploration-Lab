@@ -15,7 +15,7 @@ Windows x64에서 배포 ZIP을 새 폴더에 풀고 `START.cmd` 또는 `Lifecyc
 ./Verify-Results.ps1 -Directory reports/local/my-run
 ./build/Release/LifecycleLab.exe --gui
 ./Package.ps1
-./Verify-Package.ps1 -Archive dist/LifecycleLab-v0.2.0-win64.zip
+./Verify-Package.ps1 -Archive dist/LifecycleLab-v0.3.0-win64.zip
 ```
 
 CLI의 `--version`은 버전을 출력합니다. 알 수 없는 인자는 종료 코드 2, 출력 경로 등의 실행 오류는 1, 성공은 0입니다. 측정 명령은 지정 폴더의 CSV 두 개를 덮어쓰므로 원시 기록을 보존하려면 새 폴더를 사용합니다. 패키징은 같은 버전을 덮어쓰지 않습니다. 새 버전도 별도 폴더에 풀고 문제가 있으면 이전 폴더의 실행 파일로 돌아갑니다. 앱 자체의 저장 데이터는 없습니다.
@@ -108,3 +108,10 @@ scene.commit();           // 슬롯 반환 후 새 객체 생성
 2026-10-17, 0.1.0: Release/Debug 빌드와 자체 수명 검증 통과. 36조건, 21,600개 측정 프레임의 상태 체크섬이 방식별로 일치했고 할당/해제 횟수와 거부 횟수를 별도 검사했습니다. 원시 시간은 재실행마다 달라지므로 패키지 재검증은 시간의 바이트 동일성을 요구하지 않습니다.
 
 2026-10-19, 0.2.0: 한국어 ImGui 비교 표, 단계별 차이 설명, 슬롯 상세와 도움말 팝업, 저장된 성능 비교 탭을 추가했습니다. Release/Debug 빌드와 자체 검사를 통과했고 실제 GUI에서 요청, 갱신, 프레임 끝 반영과 한국어 출력을 확인했습니다. 최종 패키지 검증 및 화면 조작 범위는 [0.2.0 검증 기록](reports/reference/2026-10-19/README.md)에 기록합니다. [0.1.0 기록](reports/reference/2026-10-17/README.md)은 당시 후보 상태를 보존합니다.
+
+
+## 0.3.0 UI 갱신
+
+차콜 배경에 청록색 선택 표시, 호박색 차이 표시와 빨간 삭제/오류 표시를 사용한다. 글자와 도형을 함께 표시하고 자세한 설명은 팝업으로 분리한다. 핵심 코드 비교는 code-map.json의 원본 함수를 빌드 때 포함한다. 줄 번호, 함수 선택, 복사와 동기 스크롤을 제공한다.
+
+GUI는 Direct3D 11과 Windows 맑은 고딕을 사용한다. 코드는 Consolas가 있으면 사용하며 폰트는 재배포하지 않는다. [공통 UI](../game-loop-common/README.md)를 공유하며 패키지에 Source/ 사본과 ImGui 라이선스를 넣는다. 기존 수치 결과와 코어는 유지했다. 기존 이미지는 당시 버전의 기록이다.
