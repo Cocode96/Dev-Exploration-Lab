@@ -2,7 +2,7 @@
 
 명령줄 프로그램의 여러 구현을 같은 조건으로 반복 실행하고 CSV와 Markdown 보고서를 생성하는 작은 도구다. Python 표준 라이브러리만 사용한다.
 
-공용 제작 도구로 분류해 `experiments/python/benchmark-runner`에서 `tools/benchmark-runner`로 이동했다. 아래 명령은 이 폴더에서 실행한다. 원본 Q004 측정 CSV는 `reports/q004-dll-architecture-comparison/`에 그대로 보존했다.
+공용 제작 도구로 분류해 `tools/benchmark-runner`에서 `tools/benchmark-runner`로 이동했다. 아래 명령은 이 폴더에서 실행한다. 원본 Q004 측정 CSV는 `reports/q004-dll-architecture-comparison/`에 그대로 보존했다.
 
 ## 현재 DLL 실험 연결
 

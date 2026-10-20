@@ -28,16 +28,20 @@ Release/Debug 자체 검사에서 4시드 x4길이 x5FPS의 80번 재생을 모�
 
 ## 실행과 로컬 패키지
 
-버전 0.1.0, Windows x64. dist/InputReplayLab-v0.1.0-win64.zip을 새 폴더에 풀고 START.cmd 또는 실행 파일을 연다. Direct3D 11과 Windows 맑은 고딕을 사용한다. MSVC 런타임은 정적 링크하며 ImGui MIT 라이선스를 동봉한다. 네트워크와 인증키는 필요하지 않다.
+버전 0.1.1, Windows x64. dist/InputReplayLab-v0.1.1-win64.zip을 새 폴더에 풀고 START.cmd 또는 실행 파일을 연다. Direct3D 11과 Windows 맑은 고딕을 사용한다. MSVC 런타임은 정적 링크하며 ImGui MIT 라이선스를 동봉한다. 네트워크와 인증키는 필요하지 않다.
 
 ~~~powershell
 ./Build.ps1 -Configuration Release
 ./build/Release/InputReplayLab.exe --self-test
 ./build/Release/InputReplayLab.exe --benchmark reports/local/my-run
 ./Package.ps1
-./Verify-Package.ps1 -Archive ./dist/InputReplayLab-v0.1.0-win64.zip
+./Verify-Package.ps1 -Archive ./dist/InputReplayLab-v0.1.1-win64.zip
 ~~~
 
-빌드는 PowerShell 7, Visual Studio v145 C++20, Windows SDK, game-loop-common과 dx11-wboit-benchmark/ThirdParty/imgui를 사용한다. [공통 UI 연결](../game-loop-common/README.md)을 참고한다. 프로젝트를 직접 열어도 원본 코드 카탈로그가 생성된다. Source는 실제 코드 확인용 사본이다.
+빌드는 PowerShell 7, Visual Studio v145 C++20, Windows SDK, common/과 dx11-wboit-benchmark/ThirdParty/imgui를 사용한다. [공통 UI 연결](../common/README.md)을 참고한다. 프로젝트를 직접 열어도 원본 코드 카탈로그가 생성된다. Source는 실제 코드 확인용 사본이다.
 
 CLI는 --version, --self-test, --benchmark 출력폴더를 제공한다. 인수 오류는 2, 파일/실행 오류는 1이다. 같은 CSV는 덮어쓰므로 새 폴더를 지정한다. 새 버전은 새 폴더에 풀고 이전 폴더를 보존해 되돌릴 수 있다. 사용자 설정 파일은 없다.
+
+## 0.1.1 경로 정리
+
+소스를 experiments/cpp/game-loop/input-replay/로 모으고 공통 UI, 빌드와 패키징 참조를 새 경로에 맞췄습니다. 비교 코어와 UI 구현은 그대로 보존합니다. 통합 패키징은 releases/game-loop/에서 관리합니다.

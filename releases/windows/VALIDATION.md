@@ -28,7 +28,7 @@ Python 기본 명령은 이 PC의 Windows Store 별칭이므로 프로젝트 전
 
 ## 폴더 정리와 보존
 
-공용 `experiments/python/benchmark-runner`를 `tools/benchmark-runner`로 옮겼다. 이전 README는 안내 링크로 유지하고 기존 측정 CSV의 내용은 그대로 보존했다. DLL 예제의 오래된 실행 파일 경로와 출력 형식을 현재 프로그램에 맞게 수정했다.
+공용 `tools/benchmark-runner`를 `tools/benchmark-runner`로 옮겼다. 이전 README는 안내 링크로 유지하고 기존 측정 CSV의 내용은 그대로 보존했다. DLL 예제의 오래된 실행 파일 경로와 출력 형식을 현재 프로그램에 맞게 수정했다.
 
 Village Scene은 DLSS 프로젝트의 `.props`와 패키징 스크립트가 직접 참조한다. WBOIT 엔진/ImGui도 다른 실험이 소스로 참조하므로 실행 프로젝트의 위치는 유지했다. 소유권이나 Context 구조를 바꾸는 모듈 재설계는 이번 정리에 포함하지 않았다.
 

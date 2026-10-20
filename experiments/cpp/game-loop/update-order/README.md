@@ -6,7 +6,7 @@ Win32/DX11/ImGui 장면은 측정과 동일한 코드를 0.25배속으로 보여
 
 ## 실행
 
-`UpdateOrderLab-v0.2.0-win64.zip`을 풀고 `START.cmd` 또는 `UpdateOrderLab.exe`를 실행한다. Windows x64용이며 MSVC 런타임은 정적 링크한다. 외부 GPU SDK, 리소스, 네트워크 연결은 필요하지 않다.
+`UpdateOrderLab-v0.2.1-win64.zip`을 풀고 `START.cmd` 또는 `UpdateOrderLab.exe`를 실행한다. Windows x64용이며 MSVC 런타임은 정적 링크한다. 외부 GPU SDK, 리소스, 네트워크 연결은 필요하지 않다.
 
 | 조작 | 동작 |
 |---|---|
@@ -71,7 +71,7 @@ PowerShell 7, Visual Studio 2026 C++ 도구(v145), Windows SDK가 필요하다. 
 .\build\Release\UpdateOrderLab.exe --self-test
 .\build\Release\UpdateOrderLab.exe --benchmark reports/local/run-01
 .\Package.ps1
-.\Verify-Package.ps1 -Archive .\dist\UpdateOrderLab-v0.2.0-win64.zip
+.\Verify-Package.ps1 -Archive .\dist\UpdateOrderLab-v0.2.1-win64.zip
 ```
 
 이 독립 실험의 첫 릴리즈는 v0.1.0이다. `VERSION`을 실행 파일 표시와 패키지 이름에 함께 적용한다. ZIP에는 실행 파일, 안내, 원시 결과, 대표 화면, manifest와 SHA-256 목록이 포함된다. 기존 버전을 덮어쓰지 않으며, 재생성이 필요하면 버전을 올리거나 별도 `-OutputRoot`를 지정한다.
@@ -89,4 +89,8 @@ Release/Debug x64에서 `/W4 /WX` 빌드와 self-test를 수행한다. 테스트
 
 차콜 배경에 청록색 선택 표시, 호박색 차이 표시와 빨간 삭제/오류 표시를 사용한다. 글자와 도형을 함께 표시하고 자세한 설명은 팝업으로 분리한다. 핵심 코드 비교는 code-map.json의 원본 함수를 빌드 때 포함한다. 줄 번호, 함수 선택, 복사와 동기 스크롤을 제공한다.
 
-GUI는 Direct3D 11과 Windows 맑은 고딕을 사용한다. 코드는 Consolas가 있으면 사용하며 폰트는 재배포하지 않는다. [공통 UI](../game-loop-common/README.md)를 공유하며 패키지에 Source/ 사본과 ImGui 라이선스를 넣는다. 기존 수치 결과와 코어는 유지했다. 기존 이미지는 당시 버전의 기록이다.
+GUI는 Direct3D 11과 Windows 맑은 고딕을 사용한다. 코드는 Consolas가 있으면 사용하며 폰트는 재배포하지 않는다. [공통 UI](../common/README.md)를 공유하며 패키지에 Source/ 사본과 ImGui 라이선스를 넣는다. 기존 수치 결과와 코어는 유지했다. 기존 이미지는 당시 버전의 기록이다.
+
+## 0.2.1 경로 정리
+
+소스를 experiments/cpp/game-loop/update-order/로 모으고 공통 UI, 빌드와 패키징 참조를 새 경로에 맞췄습니다. 비교 코어와 UI 구현은 그대로 보존합니다. 통합 패키징은 releases/game-loop/에서 관리합니다.

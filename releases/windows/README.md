@@ -1,4 +1,4 @@
-# Dev Exploration Lab Windows 배포판 1.1.0
+# Dev Exploration Lab Windows 배포판 1.1.1
 
 Windows x64에서 `START.cmd`를 실행해 WBOIT, Update/Bone Palette, 런타임 렌더러 DLL, 보스 AI 실험을 선택합니다. 셰이더, 프리셋, 텍스처와 MSVC 런타임 DLL이 포함됩니다. Windows의 DirectX 11/12 지원 그래픽 드라이버가 필요합니다.
 
@@ -20,4 +20,4 @@ Python benchmark runner는 `Python-Benchmark-Runner/`에 있습니다. Python으
 
 ## 소스에서 패키지 만들기
 
-PowerShell 7과 Visual Studio C++ 빌드 도구가 필요합니다. 저장소 루트에서 `./releases/windows/Package.ps1`을 실행하면 전체 Release 재빌드 후 `dist/Dev-Exploration-Lab-v1.1.0-win64.zip`을 만듭니다. 이미 존재하는 같은 버전은 덮어쓰지 않습니다. `-SkipBuild`는 검증된 최신 Release 산출물이 있을 때만 사용합니다. 보스 AI 버전은 `Containment/VERSION`에 따로 기록합니다.
+PowerShell 7과 Visual Studio C++ 빌드 도구가 필요합니다. 저장소 루트에서 `./releases/windows/Package.ps1`을 실행하면 전체 Release 재빌드 후 `dist/Dev-Exploration-Lab-v1.1.1-win64.zip`을 만듭니다. 이미 존재하는 같은 버전은 덮어쓰지 않습니다. `-SkipBuild`는 검증된 최신 Release 산출물이 있을 때만 사용합니다. 보스 AI 버전은 `Containment/VERSION`에 따로 기록합니다.

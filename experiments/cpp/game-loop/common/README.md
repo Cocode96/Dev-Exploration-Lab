@@ -37,8 +37,8 @@ UI는 Windows 맑은 고딕, 코드는 설치된 Consolas를 사용한다. Conso
 
 각 앱 Package.ps1은 Stage-Ui.ps1로 소스 사본과 라이선스를 넣는다. Source는 코드 확인용이며 독립 빌드에 필요한 전체 ImGui 배포본은 원본 저장소에 있다.
 
-## 통합 실행 묶음 1.0.0
+## 통합 실행 묶음
 
-각 앱의 Package.ps1과 Verify-Package.ps1을 통과한 뒤 이 폴더의 Package-Suite.ps1을 실행한다. dist/GameLoopLabs-v1.0.0-win64.zip에 여섯 앱을 각각 넣는다. 압축을 풀고 START.cmd에서 번호를 선택하거나 각 폴더의 실행 파일을 직접 연다. 기존 버전을 덮어쓰지 않으며 업데이트는 새 폴더에서 실행한다.
+통합 버전과 빌드/패키징 스크립트는 [releases/game-loop](../../../../releases/game-loop/README.md)에서 관리한다. 이 폴더에는 공통 UI 소스와 각 앱의 빌드/패키징에서 사용하는 보조 스크립트만 둔다.
 
-실제 확인 범위는 [검증 기록](VALIDATION.md)에 있다.
+실제 확인 범위는 [검증 기록](../../../../releases/game-loop/VALIDATION.md)에 있다.

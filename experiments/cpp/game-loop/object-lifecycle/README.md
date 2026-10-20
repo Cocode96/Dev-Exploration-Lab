@@ -1,4 +1,4 @@
-# Game Loop Object Lifecycle Lab 0.2.0
+# Game Loop Object Lifecycle Lab
 
 총알이나 이펙트가 한꺼번에 생기고 사라질 때 발생하는 CPU 비용과 객체 참조 문제를 비교하는 Windows C++20 실험입니다. 즉시 생성/삭제, 프레임 끝 지연 처리, 미리 확보한 풀의 재사용에 같은 요청을 넣습니다. 기존 게임의 객체 소유권이나 Manager를 변경하지 않는 독립 실행 실험이며, `Simulation`은 이 앱 내부 구현입니다.
 
@@ -6,7 +6,7 @@
 
 Windows x64에서 배포 ZIP을 새 폴더에 풀고 `START.cmd` 또는 `LifecycleLab.exe`를 실행합니다. MSVC 런타임과 Dear ImGui 1.91.8은 실행 파일에 포함됩니다. GUI에는 Windows Direct3D 11과 설치된 맑은 고딕(`Windows/Fonts/malgun.ttf`)이 필요합니다. 폰트를 재배포하지 않으며, 누락되면 시작 오류 창을 표시합니다. 네트워크와 설정 파일은 필요하지 않습니다.
 
-소스 빌드에는 Visual Studio의 Desktop development with C++, v145 도구 집합, Windows SDK가 필요합니다. 저장소의 `../dx11-wboit-benchmark/ThirdParty/imgui/` 소스를 참조하므로 실험 폴더만 복사해서 GUI를 빌드할 수는 없습니다. 아래 스크립트 검증은 PowerShell 7에서 수행했습니다.
+소스 빌드에는 Visual Studio의 Desktop development with C++, v145 도구 집합, Windows SDK가 필요합니다. 저장소의 `../../dx11-wboit-benchmark/ThirdParty/imgui/` 소스를 참조하므로 실험 폴더만 복사해서 GUI를 빌드할 수는 없습니다. 아래 스크립트 검증은 PowerShell 7에서 수행했습니다.
 
 ```powershell
 ./Build.ps1 -Configuration Release
@@ -15,7 +15,7 @@ Windows x64에서 배포 ZIP을 새 폴더에 풀고 `START.cmd` 또는 `Lifecyc
 ./Verify-Results.ps1 -Directory reports/local/my-run
 ./build/Release/LifecycleLab.exe --gui
 ./Package.ps1
-./Verify-Package.ps1 -Archive dist/LifecycleLab-v0.3.0-win64.zip
+./Verify-Package.ps1 -Archive dist/LifecycleLab-v0.3.1-win64.zip
 ```
 
 CLI의 `--version`은 버전을 출력합니다. 알 수 없는 인자는 종료 코드 2, 출력 경로 등의 실행 오류는 1, 성공은 0입니다. 측정 명령은 지정 폴더의 CSV 두 개를 덮어쓰므로 원시 기록을 보존하려면 새 폴더를 사용합니다. 패키징은 같은 버전을 덮어쓰지 않습니다. 새 버전도 별도 폴더에 풀고 문제가 있으면 이전 폴더의 실행 파일로 돌아갑니다. 앱 자체의 저장 데이터는 없습니다.
@@ -114,4 +114,8 @@ scene.commit();           // 슬롯 반환 후 새 객체 생성
 
 차콜 배경에 청록색 선택 표시, 호박색 차이 표시와 빨간 삭제/오류 표시를 사용한다. 글자와 도형을 함께 표시하고 자세한 설명은 팝업으로 분리한다. 핵심 코드 비교는 code-map.json의 원본 함수를 빌드 때 포함한다. 줄 번호, 함수 선택, 복사와 동기 스크롤을 제공한다.
 
-GUI는 Direct3D 11과 Windows 맑은 고딕을 사용한다. 코드는 Consolas가 있으면 사용하며 폰트는 재배포하지 않는다. [공통 UI](../game-loop-common/README.md)를 공유하며 패키지에 Source/ 사본과 ImGui 라이선스를 넣는다. 기존 수치 결과와 코어는 유지했다. 기존 이미지는 당시 버전의 기록이다.
+GUI는 Direct3D 11과 Windows 맑은 고딕을 사용한다. 코드는 Consolas가 있으면 사용하며 폰트는 재배포하지 않는다. [공통 UI](../common/README.md)를 공유하며 패키지에 Source/ 사본과 ImGui 라이선스를 넣는다. 기존 수치 결과와 코어는 유지했다. 기존 이미지는 당시 버전의 기록이다.
+
+## 0.3.1 경로 정리
+
+소스를 experiments/cpp/game-loop/object-lifecycle/로 모으고 공통 UI, 빌드와 패키징 참조를 새 경로에 맞췄습니다. 비교 코어와 UI 구현은 그대로 보존합니다. 통합 패키징은 releases/game-loop/에서 관리합니다.

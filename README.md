@@ -62,13 +62,13 @@ Dev Exploration Lab은 게임 개발에 필요한 기술을 공부하고, 실행
 </td>
 <td width="50%" valign="top">
 <h3>04 / 게임 루프 실험</h3>
-<a href="experiments/cpp/game-loop-update-order/README.md">
-<img src="experiments/cpp/game-loop-update-order/reports/reference/2026-10-04/ui-hidden-lag.png" width="100%" alt="월드 좌표와 화면 좌표를 나란히 보여주며 무기와 카메라의 이전 프레임 참조를 확인하는 실험">
+<a href="experiments/cpp/game-loop/update-order/README.md">
+<img src="experiments/cpp/game-loop/update-order/reports/reference/2026-10-04/ui-hidden-lag.png" width="100%" alt="월드 좌표와 화면 좌표를 나란히 보여주며 무기와 카메라의 이전 프레임 참조를 확인하는 실험">
 </a>
-<p><strong>C++ / 고정 갱신 / 보간 / 데이터 의존 순서</strong></p>
-<p>가변 시간 간격과 고정 갱신, 렌더 보간을 비교합니다. 별도 실험에서는 이동, 포즈, 무기와 카메라의 갱신 순서를 바꾸며 화면에서 가려지는 한 프레임 지연을 확인합니다.</p>
-<p>시간 간격 18조건과 갱신 순서 144조건의 위치 오차 및 원시 결과를 기록했습니다. 입력 장치부터 화면까지의 실제 지연 측정은 아닙니다.</p>
-<p><a href="experiments/cpp/game-loop-timestep/README.md">시간 간격과 보간</a> / <a href="experiments/cpp/game-loop-update-order/README.md">갱신 순서</a> / <a href="experiments/cpp/game-loop-object-lifecycle/README.md">객체 수명과 풀링 (한국어 비교 UI)</a> / <a href="experiments/cpp/game-loop-collision-broadphase/README.md">충돌 후보</a> / <a href="experiments/cpp/game-loop-resource-loading/README.md">리소스 로딩</a> / <a href="experiments/cpp/game-loop-input-replay/README.md">입력 재생</a></p>
+<p><strong>C++ / 시간 간격 / 갱신 순서 / 수명 / 충돌 / 로딩 / 재생</strong></p>
+<p>여섯 실험에서 게임 루프의 선택에 따른 상태 차이와 비용을 비교합니다. 한국어 설명, 원본 코드 비교와 조건별 측정 결과를 함께 제공합니다.</p>
+<p><a href="experiments/cpp/game-loop/README.md">여섯 실험 목록</a> / <a href="releases/game-loop/README.md">실행 패키지</a>. 각 측정의 조건과 한계는 실험별 기록에 구분합니다.</p>
+<p><a href="experiments/cpp/game-loop/timestep/README.md">시간 간격과 보간</a> / <a href="experiments/cpp/game-loop/update-order/README.md">갱신 순서</a> / <a href="experiments/cpp/game-loop/object-lifecycle/README.md">객체 수명과 풀링 (한국어 비교 UI)</a> / <a href="experiments/cpp/game-loop/collision-broadphase/README.md">충돌 후보</a> / <a href="experiments/cpp/game-loop/resource-loading/README.md">리소스 로딩</a> / <a href="experiments/cpp/game-loop/input-replay/README.md">입력 재생</a></p>
 </td>
 </tr>
 </table>
@@ -101,7 +101,7 @@ Dev Exploration Lab은 게임 개발에 필요한 기술을 공부하고, 실행
 
 | 주제 | 확인하는 내용 | 코드와 기록 |
 |---|---|---|
-| 렌더러 구조 | DLL 교체 경계와 런타임 렌더러 구조 | [Q004](docs/questions/game-development/q004-runtime-renderer-dll-swap/README.md) / [실행 프로젝트](experiments/cpp/windows/dll/q004-runtime-renderer-swap/README.md) |
+| 렌더러 구조 | DLL 교체 경계와 런타임 렌더러 구조 | [Q004](docs/questions/game-development/q004-runtime-renderer-dll-swap/README.md) / [실행 프로젝트](experiments/cpp/runtime-renderer-swap/README.md) |
 | 병렬 처리 | 작은 Update 작업에서 CPU 단일 스레드, 작업 스레드와 Compute Shader의 비용 비교 | [Q005](docs/questions/game-development/q005-update-parallel-break-even/README.md) / [DX11 실험](experiments/cpp/dx11-update-break-even/README.md) |
 | 머신러닝과 제작 설정 | 이펙트 메타데이터로 기존 WBOIT 설정 선택을 재현할 수 있는지, 데이터 분할에 따라 평가가 어떻게 달라지는지 | [기준 실험 코드](experiments/python/wboit-mode-recommender/README.md) / [질문과 토론](https://github.com/Cocode96/Dev-Exploration-Lab/discussions/19) |
 
@@ -129,6 +129,7 @@ WBOIT 추천 실험은 제작자의 기존 선택을 학습하는 기준 실험�
 
 ```text
 experiments/   실행 가능한 실험, 설정과 원시 측정 결과
+  cpp/game-loop/  여섯 게임 루프 실험과 공통 UI
 tools/         게임 개발과 반복 작업을 돕는 제작 도구
 docs/
   learning/      개념 학습과 직접 실습의 시작점
@@ -136,6 +137,8 @@ docs/
   modules/       재사용 모듈의 사용법, 의존성과 검증 근거
   integrations/  소비 프로젝트의 연결과 플레이 검증 기록
 releases/      버전과 빌드/패키징 스크립트
+  windows/       그래픽스, 렌더러 DLL과 보스 AI 묶음
+  game-loop/     여섯 게임 루프 실험 묶음
 dist/          생성된 통합 패키지, Git 제외
 ```
 
@@ -145,7 +148,7 @@ dist/          생성된 통합 패키지, Git 제외
 
 기존 실행 프로젝트의 경로는 유지하고, 학습과 모듈 안내에서 원본 소스로 연결합니다. 각 프로젝트의 README에 빌드 환경과 실행 방법을 둡니다. 측정 기록은 해당 실험의 `reports/reference/` 아래에서 조건과 함께 보존합니다. C++ 실행 프로그램은 주로 Windows를 대상으로 하며, 엔진과 SDK 의존성은 프로젝트마다 다릅니다.
 
-Windows 통합 패키지의 제작과 실행은 [릴리즈 안내](releases/windows/README.md)를 참고합니다.
+실행 패키지의 선택, 제작과 실행은 [릴리즈 목록](releases/README.md)을 참고합니다.
 
 ## 질문과 협업
 
