@@ -17,7 +17,7 @@ if (-not $SkipBuild) { & (Join-Path $PSScriptRoot 'Build.ps1') }
 $projects = [ordered]@{
     WBOIT = 'experiments/cpp/dx11-wboit-benchmark'
     'Update-Break-Even' = 'experiments/cpp/dx11-update-break-even'
-    'Runtime-Renderer-Swap' = 'experiments/cpp/windows/dll/q004-runtime-renderer-swap'
+    'Runtime-Renderer-Swap' = 'experiments/cpp/runtime-renderer-swap'
     Containment = 'experiments/cpp/qlearning-boss-arena'
 }
 $binaries = @{
@@ -52,7 +52,7 @@ foreach ($entry in $projects.GetEnumerator()) {
 }
 $renderer = Join-Path $package 'Runtime-Renderer-Swap/x64/Release'
 foreach ($folder in @('Texture', 'Presets')) {
-    Copy-Item -LiteralPath (Join-Path $root "experiments/cpp/windows/dll/q004-runtime-renderer-swap/$folder") -Destination $renderer -Recurse
+    Copy-Item -LiteralPath (Join-Path $root "experiments/cpp/runtime-renderer-swap/$folder") -Destination $renderer -Recurse
 }
 $boss = Join-Path $root $projects.Containment
 $bossTarget = Join-Path $package 'Containment'
@@ -77,7 +77,7 @@ $config | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $configPath -Encodi
 $licenses = Join-Path $package 'Licenses'
 New-Item -ItemType Directory -Path $licenses | Out-Null
 Copy-Item -LiteralPath (Join-Path $root 'experiments/cpp/dx11-wboit-benchmark/ThirdParty/imgui/LICENSE.txt') -Destination (Join-Path $licenses 'Dear-ImGui.txt')
-Copy-Item -LiteralPath (Join-Path $root 'experiments/cpp/windows/dll/q004-runtime-renderer-swap/ThirdParty/nlohmann/json.hpp') -Destination (Join-Path $licenses 'nlohmann-json.hpp')
+Copy-Item -LiteralPath (Join-Path $root 'experiments/cpp/runtime-renderer-swap/ThirdParty/nlohmann/json.hpp') -Destination (Join-Path $licenses 'nlohmann-json.hpp')
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'START.cmd') -Destination $package
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'README.md') -Destination $package
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'VERSION') -Destination $package

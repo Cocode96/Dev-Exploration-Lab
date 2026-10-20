@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <LabUiDir>$(MSBuildThisFileDirectory)</LabUiDir>
+    <ImGuiDir>$(LabUiDir)..\..\dx11-wboit-benchmark\ThirdParty\imgui\</ImGuiDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile><AdditionalIncludeDirectories>$(LabUiDir);$(ImGuiDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories></ClCompile>
+    <Link><AdditionalDependencies>d3d11.lib;dxgi.lib;d3dcompiler.lib;dwmapi.lib;%(AdditionalDependencies)</AdditionalDependencies></Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="$(LabUiDir)Window.cpp" /><ClInclude Include="$(LabUiDir)Window.h" />
+    <ClCompile Include="$(LabUiDir)Ui.cpp" /><ClInclude Include="$(LabUiDir)Ui.h" />
+    <ClCompile Include="$(ImGuiDir)imgui.cpp" /><ClCompile Include="$(ImGuiDir)imgui_draw.cpp" />
+    <ClCompile Include="$(ImGuiDir)imgui_tables.cpp" /><ClCompile Include="$(ImGuiDir)imgui_widgets.cpp" />
+    <ClCompile Include="$(ImGuiDir)backends\imgui_impl_dx11.cpp" /><ClCompile Include="$(ImGuiDir)backends\imgui_impl_win32.cpp" />
+    <None Include="code-map.json" />
+  </ItemGroup>
+  <Target Name="EmbedSourceCode" BeforeTargets="PrepareForBuild">
+    <Exec Command="powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;$(LabUiDir)Embed-Code.ps1&quot; -Directory &quot;$(ProjectDir).&quot;" />
+  </Target>
+</Project>
