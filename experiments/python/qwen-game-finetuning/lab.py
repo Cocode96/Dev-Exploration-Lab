@@ -7,6 +7,7 @@ import json
 import math
 import os
 import platform
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -198,6 +199,79 @@ def chat(args, config):
             stream.write(text + "\n")
 
 
+def project_command(args, config):
+    from project_context import (project_options, scan_project, inventory, retrieve,
+                                 pack_context, check_citations)
+    root, source_dirs, exclude = project_options(args)
+    root = root.resolve(strict=True)
+    output = Path(args.output).resolve()
+    if output.is_relative_to(root):
+        raise ValueError("Output must be outside the read-only target project")
+    if output.exists():
+        raise FileExistsError(f"Output already exists: {output}")
+    documents, skipped = scan_project(root, source_dirs, exclude)
+    report = inventory(documents, skipped)
+    report.update(root=str(root), source_dirs=source_dirs, exclude=exclude)
+    if args.command == "project-scan":
+        output.parent.mkdir(parents=True, exist_ok=True)
+        with output.open("x", encoding="utf-8") as stream:
+            json.dump(report, stream, ensure_ascii=False, indent=2)
+        print(f"Indexed {report['file_count']} files, {report['line_count']} lines; skipped {len(skipped)} files. {output}")
+        return
+    query = Path(args.question_file).read_text(encoding="utf-8-sig").strip()
+    if not query:
+        raise ValueError("Question must not be empty")
+    candidates = retrieve(documents, query, args.search, args.file)
+    if not candidates:
+        raise ValueError("No matching source. Try a real C++ identifier with --search")
+    from transformers import AutoTokenizer
+    tokenizer = AutoTokenizer.from_pretrained(config["model"], revision=config["revision"], trust_remote_code=False)
+    messages, tokens, selected = pack_context(query, candidates, tokenizer, args.context_tokens, args.max_new_tokens)
+    output.mkdir(parents=True, exist_ok=False)
+    save_json(output / "inventory.json", report)
+    save_json(output / "sources.json", selected)
+    save_json(output / "messages.json", messages)
+    (output / "prompt.txt").write_text("\n\n".join(m["content"] for m in messages), encoding="utf-8")
+    run = {"status": "prepared", "mode": args.command, "versions": versions(), "config": config,
+           "project": str(root), "search": args.search, "files": args.file, "question": query,
+           "input_tokens": len(tokens), "context_tokens": args.context_tokens,
+           "max_new_tokens": args.max_new_tokens, "excerpt_count": len(selected),
+           "adapter": None, "limitation": "Lexical retrieval, not an AST/call graph or whole-project understanding"}
+    save_json(output / "run.json", run)
+    if args.prepare_only:
+        print(f"Prepared {len(selected)} excerpts, {len(tokens)} input tokens: {output}")
+        return
+    try:
+        import torch
+        model, tokenizer = load_model(config)
+        model.eval()
+        model.config.use_cache = True
+        inputs = torch.tensor([tokens], device=model.device)
+        torch.cuda.reset_peak_memory_stats()
+        torch.cuda.synchronize()
+        started = time.perf_counter()
+        with torch.inference_mode():
+            answer_ids = model.generate(input_ids=inputs, attention_mask=torch.ones_like(inputs),
+                                        max_new_tokens=args.max_new_tokens, do_sample=False,
+                                        pad_token_id=tokenizer.eos_token_id)
+        torch.cuda.synchronize()
+        answer = tokenizer.decode(answer_ids[0, len(tokens):], skip_special_tokens=True)
+        (output / "answer.md").write_text(answer + "\n", encoding="utf-8")
+        run.update(status="completed", generation_seconds=time.perf_counter() - started,
+                   output_tokens=int(answer_ids.shape[1] - len(tokens)),
+                   ended_with_eos=bool(answer_ids[0, -1].item() == tokenizer.eos_token_id),
+                   peak_allocated_gib=torch.cuda.max_memory_allocated() / 2**30,
+                   peak_reserved_gib=torch.cuda.max_memory_reserved() / 2**30,
+                   citations=check_citations(answer, selected))
+        print(answer, flush=True)
+        print(f"\nEvidence and metrics: {output}", flush=True)
+    except Exception as error:
+        run.update(status="failed", error=str(error))
+        raise
+    finally:
+        save_json(output / "run.json", run)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -218,6 +292,21 @@ def main():
     infer.add_argument("--prompt-file", required=True)
     infer.add_argument("--output")
     infer.add_argument("--max-new-tokens", type=int, default=256)
+    for name in ("project-scan", "ask-project"):
+        command = sub.add_parser(name)
+        location = command.add_mutually_exclusive_group(required=True)
+        location.add_argument("--project")
+        location.add_argument("--project-config")
+        command.add_argument("--source-dir", action="append")
+        command.add_argument("--exclude", action="append", default=[])
+        command.add_argument("--output", required=True)
+        if name == "ask-project":
+            command.add_argument("--question-file", required=True)
+            command.add_argument("--search", action="append")
+            command.add_argument("--file", action="append", help="Exact project-relative path; repeatable")
+            command.add_argument("--context-tokens", type=int, choices=(2048, 4096, 8192), default=4096)
+            command.add_argument("--max-new-tokens", type=int, choices=range(1, 2049), default=512)
+            command.add_argument("--prepare-only", action="store_true")
     args = parser.parse_args()
     config = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
     if args.command == "validate":
@@ -237,6 +326,8 @@ def main():
                           "cuda_matrix_result": value}, indent=2))
     elif args.command in ("smoke", "train"):
         train(args, config)
+    elif args.command in ("project-scan", "ask-project"):
+        project_command(args, config)
     else:
         chat(args, config)
 

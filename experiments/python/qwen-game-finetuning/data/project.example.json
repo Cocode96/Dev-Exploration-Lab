@@ -1,0 +1,5 @@
+{
+  "root": "C:/path/to/your/cpp-project",
+  "source_dirs": ["."],
+  "exclude": ["third_party/*"]
+}
