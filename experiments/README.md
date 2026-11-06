@@ -6,7 +6,7 @@
 
 | 실험 | 확인하는 내용 | 실행과 근거 |
 |---|---|---|
-| Qwen C++ 게임 코드 추가 학습 | 4B 모델의 QLoRA 학습, C++ 프로젝트 검색과 출처 기반 질의 | [실행 안내](python/qwen-game-finetuning/README.md). 예제 실행 검증과 게임 제작 성능 평가를 구분 |
+| Qwen C++ 게임 코드 추가 학습 | 4B 모델의 QLoRA 학습, C++ 코드 질의와 결정/이유 회상 | [실행 안내](python/qwen-game-finetuning/README.md). 예제 실행 검증과 게임 제작 성능 평가를 구분 |
 | DLSS 학습 전시관 | 샘플링, 지터, 모션 벡터와 프레임 이력 | [실행과 강의](cpp/dlss-learning/README.md). 교육용 시간 필터와 미완성 DLSS SDK 실습을 구분 |
 | 투명 렌더링 비교 | 알파 블렌딩, Z 정렬과 WBOIT의 화면 및 비용 | [실험 안내](cpp/dx11-wboit-benchmark/README.md), [기준 측정](cpp/dx11-wboit-benchmark/reports/reference) |
 | Update 병렬 처리 | CPU 단일, 작업 스레드와 Compute Shader의 손익분기점 | [실험 안내](cpp/dx11-update-break-even/README.md), [기준 측정](cpp/dx11-update-break-even/reports/reference/update-baseline/README.md), [Q005 결론](../docs/questions/game-development/q005-update-parallel-break-even/README.md) |
