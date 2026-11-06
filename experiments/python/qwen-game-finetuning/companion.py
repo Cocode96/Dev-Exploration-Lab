@@ -1,6 +1,7 @@
 """Local conversation with automatic, conservative capture of explicit preferences."""
 
 from datetime import datetime, timezone
+from contextlib import nullcontext
 import hashlib
 import json
 from pathlib import Path
@@ -9,6 +10,7 @@ import uuid
 
 from conversation_data import clean_message, CORRECTION
 from decision_memory import list_records, save_record, recall, memory_context, MEMORY_RULES
+from work_context import WorkContext, CONTEXT_RULES, pack_work_context
 
 
 def capture_feedback(text, store, scope, source):
@@ -66,13 +68,20 @@ def generation_result(token_ids, eos_token_id, limit):
 
 
 def talk(args, config, load_model):
+    context = WorkContext(args.work_context_config) if args.work_context_config else None
+    with context if context else nullcontext():
+        _talk(args, config, load_model, context)
+
+
+def _talk(args, config, load_model, context):
     run = Path(args.output or Path(__file__).parent / "runs" / ("talk-" + uuid.uuid4().hex[:12]))
     if run.exists():
         raise FileExistsError(run)
     run.mkdir(parents=True)
     metadata = {"status": "started", "scope": args.scope, "adapter": args.adapter,
                 "memory_store": str(Path(args.memory_store).resolve()), "config": config,
-                "capture_only": args.capture_only, "max_new_tokens": args.max_new_tokens, "context_tokens": args.context_tokens}
+                "capture_only": args.capture_only, "work_context_config": args.work_context_config,
+                "max_new_tokens": args.max_new_tokens, "context_tokens": args.context_tokens}
     (run / "run.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
     transcript = run / "conversation.jsonl"
     model = tokenizer = None
@@ -87,8 +96,11 @@ def talk(args, config, load_model):
     if args.input_file:
         inputs = iter(Path(args.input_file).read_text(encoding="utf-8-sig").splitlines())
     history = []
+    last_project = None
     event_count = 0
     print(f"Conversation: {run}\nScope: {args.scope}. Enter /exit to stop.", flush=True)
+    if context:
+        print("작업 맥락 연결됨: /context 확인, /project 목록, /project ID 고정, /project auto 자동, /context off 중지", flush=True)
     while True:
         try:
             text = next(inputs) if inputs is not None else input("You> ")
@@ -98,6 +110,29 @@ def talk(args, config, load_model):
             break
         if not text.strip():
             continue
+        if text.startswith(("/context", "/project")):
+            if not context:
+                print("--work-context-config 설정으로 실행해야 작업 맥락을 사용할 수 있습니다.", flush=True)
+                continue
+            command = text.strip().split()
+            if command == ["/context"]:
+                print(json.dumps(context.snapshot(), ensure_ascii=False, indent=2), flush=True)
+            elif command in (["/context", "off"], ["/context", "on"]):
+                context.set_enabled(command[1] == "on")
+                history.clear()  # Old observations must not leak after disabling or changing scope.
+                print("작업 맥락 " + command[1], flush=True)
+            elif command == ["/project"]:
+                print("프로젝트: " + ", ".join(context.projects) + "; auto: 최근 편집기 관측 또는 기본값", flush=True)
+            elif len(command) == 2 and command[0] == "/project":
+                try:
+                    context.select(command[1])
+                    history.clear()
+                    print("프로젝트 선택: " + command[1], flush=True)
+                except ValueError as error:
+                    print(str(error), flush=True)
+            else:
+                print("명령: /context [on|off], /project [ID|auto]", flush=True)
+            continue
         cleaned = clean_message(text)
         if not cleaned:
             print("입력에 비밀정보 또는 지원하지 않는 문맥이 있어 저장/전달하지 않았습니다.", flush=True)
@@ -106,6 +141,12 @@ def talk(args, config, load_model):
         feedback = capture_feedback(cleaned, args.memory_store, args.scope, source)
         append_event(transcript, {"role": "user", "text": cleaned, "timestamp": datetime.now(timezone.utc).isoformat(), **feedback})
         event_count += 1
+        snapshot = context.snapshot(cleaned) if context else None
+        if snapshot is not None:
+            if snapshot.get("project") != last_project:
+                history.clear()
+            last_project = snapshot.get("project")
+            (run / "context-latest.json").write_text(json.dumps(snapshot, ensure_ascii=False, indent=2), encoding="utf-8")
         if feedback["memory"]:
             print(f"기억에 추가: {feedback['memory']['id']} (이유: {feedback['memory']['reason'] or '미기록'})", flush=True)
         elif feedback["classification"] == "candidate":
@@ -126,6 +167,9 @@ def talk(args, config, load_model):
                   "코드 구현 요청에는 짧게 전제를 밝히고 파일명과 실제 코드를 먼저 제시하세요. "
                   "요청 요약이나 할 일 목록만 반복하지 마세요. 사용자가 계속이라고 하면 직전 잘린 지점부터 이어 쓰세요. "
                   "도구 실행 기능이 없으므로 파일 변경이나 외부 작업을 완료했다고 말하지 마세요.\n" + MEMORY_RULES)
+        context_text, delivered_context = pack_work_context(snapshot, tokenizer, min(1100, args.context_tokens // 3)) if snapshot else ("", None)
+        if context_text:
+            system += "\n" + CONTEXT_RULES + "\n작업 관측 JSON:\n" + context_text
         def build(selected, recent):
             return [{"role": "system", "content": system + "\n저장된 기록:\n" + memory_context(selected)}, *recent,
                     {"role": "user", "content": cleaned}]
@@ -154,7 +198,7 @@ def talk(args, config, load_model):
         answer = tokenizer.decode(generated[0, len(tokens):], skip_special_tokens=True)
         result = generation_result(generated[0, len(tokens):].tolist(), tokenizer.eos_token_id, args.max_new_tokens)
         append_event(transcript, {"role": "assistant", "text": answer, "input_tokens": len(tokens),
-                                 "memories": selected, "adapter": args.adapter,
+                                 "memories": selected, "adapter": args.adapter, "work_context": delivered_context,
                                  **result})
         event_count += 1
         history.extend([{"role": "user", "content": cleaned}, {"role": "assistant", "content": answer}])

@@ -1,0 +1,12 @@
+{
+  "default_project": "my-game",
+  "projects": [
+    {
+      "id": "my-game",
+      "root": "C:/Code/MyGame",
+      "window_aliases": ["MyGame"],
+      "source_dirs": ["Engine/Public", "Engine/Private", "Client/Public", "Client/Private"],
+      "exclude": []
+    }
+  ]
+}
