@@ -79,8 +79,10 @@ def _talk(args, config, load_model, context):
         raise FileExistsError(run)
     run.mkdir(parents=True)
     metadata = {"status": "started", "scope": args.scope, "adapter": args.adapter,
+                "lab_version": (Path(__file__).parent / "VERSION").read_text(encoding="utf-8").strip(),
                 "memory_store": str(Path(args.memory_store).resolve()), "config": config,
                 "capture_only": args.capture_only, "work_context_config": args.work_context_config,
+                "agent_config": getattr(args, "agent_config", None),
                 "max_new_tokens": args.max_new_tokens, "context_tokens": args.context_tokens}
     (run / "run.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
     transcript = run / "conversation.jsonl"
@@ -101,6 +103,10 @@ def _talk(args, config, load_model, context):
     print(f"Conversation: {run}\nScope: {args.scope}. Enter /exit to stop.", flush=True)
     if context:
         print("작업 맥락 연결됨: /context 확인, /project 목록, /project ID 고정, /project auto 자동, /context off 중지", flush=True)
+    agent_config = getattr(args, "agent_config", None)
+    if agent_config:
+        agent_root = json.loads(Path(agent_config).read_text(encoding="utf-8-sig"))["root"]
+        print("파일/빌드 도구 연결됨: /agent 요청내용\n쓰기 대상: " + agent_root, flush=True)
     while True:
         try:
             text = next(inputs) if inputs is not None else input("You> ")
@@ -109,6 +115,27 @@ def _talk(args, config, load_model, context):
         if text.strip() == "/exit":
             break
         if not text.strip():
+            continue
+        if text.strip() == "/agent" or text.startswith("/agent "):
+            if not agent_config or args.capture_only:
+                print("실행 모델과 --agent-config 설정이 필요합니다.", flush=True)
+                continue
+            request = clean_message(text[len("/agent"):].strip())
+            if not request:
+                print("/agent 뒤에 실제 작업 요청을 입력해 주세요.", flush=True)
+                continue
+            from code_agent import CodeWorkspace, run_agent, model_generator
+            task = run / ("agent-" + uuid.uuid4().hex[:12])
+            try:
+                workspace = CodeWorkspace(agent_config, task)
+                result = run_agent(request, workspace, model_generator(model, tokenizer, args.context_tokens, args.max_new_tokens))
+                append_event(transcript, {"role": "user", "text": text, "mode": "agent"})
+                append_event(transcript, {"role": "assistant", "text": "파일/빌드 실행 결과: " + result["status"],
+                                         "mode": "agent", "result_file": str(task / "result.json")})
+                event_count += 2
+                history.clear()
+            except (OSError, ValueError) as error:
+                print("Agent error> " + str(error), flush=True)
             continue
         if text.startswith(("/context", "/project")):
             if not context:
@@ -167,6 +194,9 @@ def _talk(args, config, load_model, context):
                   "코드 구현 요청에는 짧게 전제를 밝히고 파일명과 실제 코드를 먼저 제시하세요. "
                   "요청 요약이나 할 일 목록만 반복하지 마세요. 사용자가 계속이라고 하면 직전 잘린 지점부터 이어 쓰세요. "
                   "도구 실행 기능이 없으므로 파일 변경이나 외부 작업을 완료했다고 말하지 마세요.\n" + MEMORY_RULES)
+        if agent_config:
+            system = system.replace("도구 실행 기능이 없으므로 파일 변경이나 외부 작업을 완료했다고 말하지 마세요.",
+                                    "일반 대화에서는 파일을 수정하지 않습니다. 실제 파일 생성/수정/빌드는 /agent 요청내용으로 실행할 수 있다고 안내하세요. 실제 도구 결과 없이 완료했다고 말하지 마세요.")
         context_text, delivered_context = pack_work_context(snapshot, tokenizer, min(1100, args.context_tokens // 3)) if snapshot else ("", None)
         if context_text:
             system += "\n" + CONTEXT_RULES + "\n작업 관측 JSON:\n" + context_text

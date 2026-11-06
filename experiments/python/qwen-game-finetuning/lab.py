@@ -401,6 +401,7 @@ def main():
     companion.add_argument("--memory-store", default=str(ROOT / "data/private/decisions.sqlite3"))
     companion.add_argument("--adapter")
     companion.add_argument("--work-context-config", help="Registered local projects for read-only work context")
+    companion.add_argument("--agent-config", help="Explicit writable C++ sandbox profile for /agent tasks")
     companion.add_argument("--input-file", help="One user turn per line; omit for interactive conversation")
     companion.add_argument("--output")
     companion.add_argument("--capture-only", action="store_true", help="Verify automatic capture without GPU inference")
