@@ -1,0 +1,4 @@
+{"prompt":"실행 확인용 예제다. C++에서 정수 체력이 0 이하인지 반환하는 IsDead 함수를 코드만 작성해.","completion":"bool IsDead(int health)\n{\n    return health <= 0;\n}","synthetic_smoke":true}
+{"prompt":"실행 확인용 예제다. C++에서 수량이 0보다 큰지 반환하는 HasItems 함수를 코드만 작성해.","completion":"bool HasItems(int count)\n{\n    return count > 0;\n}","synthetic_smoke":true}
+{"prompt":"실행 확인용 예제다. C++에서 현재 거리와 최대 거리를 받아 상호작용 범위 안인지 반환하는 CanInteract 함수를 작성해. 음수 거리는 거부해. 코드만 작성해.","completion":"bool CanInteract(float distance, float maxDistance)\n{\n    return distance >= 0.0f && distance <= maxDistance;\n}","synthetic_smoke":true}
+{"prompt":"실행 확인용 예제다. C++에서 정수 점수 두 개를 받아 더 큰 점수를 반환하는 BestScore 함수를 코드만 작성해.","completion":"int BestScore(int first, int second)\n{\n    return first > second ? first : second;\n}","synthetic_smoke":true}

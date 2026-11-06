@@ -1,0 +1,245 @@
+"""Local Qwen QLoRA experiment. Example data verifies execution, not game ability."""
+
+import argparse
+import hashlib
+import importlib.metadata
+import json
+import math
+import os
+import platform
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+os.environ.setdefault("HF_HOME", str(ROOT / ".cache/huggingface"))
+os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
+os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
+
+
+def read_data(path):
+    rows, seen = [], set()
+    for number, line in enumerate(Path(path).read_text(encoding="utf-8-sig").splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError as error:
+            raise ValueError(f"{path}:{number}: invalid JSON: {error.msg}") from error
+        if not isinstance(row, dict):
+            raise ValueError(f"{path}:{number}: expected a JSON object")
+        for key in ("prompt", "completion"):
+            if not isinstance(row.get(key), str) or not row[key].strip():
+                raise ValueError(f"{path}:{number}: {key} must be a nonempty string")
+        normalized = row["prompt"].strip()
+        if normalized in seen:
+            raise ValueError(f"{path}:{number}: duplicate prompt")
+        seen.add(normalized)
+        rows.append(row)
+    if not rows:
+        raise ValueError(f"{path}: empty dataset")
+    return rows
+
+
+def validate_split(train, evaluation):
+    overlap = {r["prompt"].strip() for r in train} & {r["prompt"].strip() for r in evaluation}
+    if overlap:
+        raise ValueError("Training and evaluation contain the same prompt")
+
+
+def save_json(path, value):
+    Path(path).write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def versions():
+    result = {"lab": (ROOT / "VERSION").read_text(encoding="utf-8").strip(),
+              "python": platform.python_version()}
+    for name in ("torch", "transformers", "trl", "peft", "bitsandbytes", "accelerate", "datasets"):
+        try:
+            result[name] = importlib.metadata.version(name)
+        except importlib.metadata.PackageNotFoundError:
+            result[name] = None
+    return result
+
+
+def load_model(config):
+    import torch
+    from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+    from huggingface_hub import snapshot_download
+
+    if not torch.cuda.is_available():
+        raise RuntimeError("CUDA GPU unavailable; run the doctor command first")
+    snapshot = snapshot_download(repo_id=config["model"], revision=config["revision"],
+                                 allow_patterns=["*.json", "*.safetensors", "*.txt", "*.model", "*.jinja", "LICENSE"])
+    dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+    model = AutoModelForCausalLM.from_pretrained(
+        snapshot, device_map={"": 0}, dtype=dtype, trust_remote_code=False,
+        quantization_config=BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
+                                               bnb_4bit_use_double_quant=True, bnb_4bit_compute_dtype=dtype),
+        attn_implementation="sdpa",
+    )
+    tokenizer = AutoTokenizer.from_pretrained(snapshot, trust_remote_code=False)
+    return model, tokenizer
+
+
+def make_dataset(rows, tokenizer, max_length):
+    from datasets import Dataset
+
+    formatted = []
+    for index, row in enumerate(rows, 1):
+        item = {
+            "prompt": [{"role": "user", "content": row["prompt"]}],
+            "completion": [{"role": "assistant", "content": row["completion"]}],
+        }
+        tokens = tokenizer.apply_chat_template(item["prompt"] + item["completion"], tokenize=True)
+        if len(tokens) > max_length:
+            raise ValueError(f"Example {index}: {len(tokens)} tokens exceeds {max_length}; shorten the task, not the answer")
+        formatted.append(item)
+    return Dataset.from_list(formatted)
+
+
+def train(args, config):
+    data_path = ROOT / "data/smoke.jsonl" if args.command == "smoke" else Path(args.data)
+    rows = read_data(data_path)
+    evaluation = read_data(args.eval_data) if args.eval_data else None
+    if evaluation:
+        validate_split(rows, evaluation)
+    if args.command == "train" and any(r.get("synthetic_smoke") for r in rows):
+        raise ValueError("Example data is for the smoke command only; supply reviewed training data")
+    output = Path(args.output)
+    # Never overwrite previous checkpoints or user training results.
+    output.mkdir(parents=True, exist_ok=False)
+    save_json(output / "run.json", {"status": "started", "mode": args.command, "config": config,
+              "data_sha256": hashlib.sha256(data_path.read_bytes()).hexdigest(), "examples": len(rows)})
+    model, tokenizer = load_model(config)
+    import torch
+    from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
+    from transformers import set_seed
+    from trl import SFTConfig, SFTTrainer
+
+    set_seed(config["seed"])
+    model.config.use_cache = False
+    model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True,
+                                           gradient_checkpointing_kwargs={"use_reentrant": False})
+    model = get_peft_model(model, LoraConfig(
+        r=config["lora_rank"], lora_alpha=config["lora_alpha"], lora_dropout=0,
+        target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
+        bias="none", task_type="CAUSAL_LM",
+    ))
+    dataset = make_dataset(rows, tokenizer, config["max_seq_length"])
+    eval_dataset = make_dataset(evaluation, tokenizer, config["max_seq_length"]) if evaluation else None
+    bf16 = torch.cuda.is_bf16_supported()
+    trainer = SFTTrainer(
+        model=model, processing_class=tokenizer, train_dataset=dataset, eval_dataset=eval_dataset,
+        args=SFTConfig(
+            output_dir=str(output / "checkpoints"), per_device_train_batch_size=1,
+            per_device_eval_batch_size=1, gradient_accumulation_steps=config["gradient_accumulation_steps"],
+            num_train_epochs=config["epochs"], max_steps=args.steps if args.command == "smoke" else -1,
+            learning_rate=config["learning_rate"], max_length=config["max_seq_length"],
+            optim="adamw_8bit", bf16=bf16, fp16=not bf16, logging_steps=1,
+            save_strategy="no" if args.command == "smoke" else "epoch", report_to="none", seed=config["seed"],
+            packing=False, completion_only_loss=True, dataset_num_proc=1,
+            gradient_checkpointing=True, gradient_checkpointing_kwargs={"use_reentrant": False},
+            dataloader_num_workers=0,
+        ),
+    )
+    torch.cuda.reset_peak_memory_stats()
+    result = trainer.train()
+    if result.global_step <= 0 or not math.isfinite(result.training_loss):
+        raise RuntimeError("No valid training steps completed; adapter was not accepted")
+    adapter_updated = any(torch.count_nonzero(parameter.detach()).item() > 0
+                          for name, parameter in model.named_parameters() if "lora_B" in name)
+    if not adapter_updated:
+        raise RuntimeError("LoRA B weights stayed at zero; check completion labels and gradients")
+    evaluation_metrics = trainer.evaluate() if evaluation else None
+    adapter = output / "adapter"
+    # Keep adapters portable: do not persist this machine's snapshot path.
+    model.peft_config["default"].base_model_name_or_path = config["model"]
+    model.peft_config["default"].revision = config["revision"]
+    model.save_pretrained(adapter)
+    tokenizer.save_pretrained(adapter)
+    save_json(output / "run.json", {
+        "status": "completed", "mode": args.command, "config": config, "versions": versions(),
+        "gpu": torch.cuda.get_device_name(0), "examples": len(rows),
+        "requested_steps": args.steps if args.command == "smoke" else None,
+        "adapter_updated": adapter_updated,
+        "data_sha256": hashlib.sha256(data_path.read_bytes()).hexdigest(),
+        "eval_data_sha256": hashlib.sha256(Path(args.eval_data).read_bytes()).hexdigest() if evaluation else None,
+        "metrics": result.metrics, "evaluation": evaluation_metrics,
+        "peak_allocated_gib": torch.cuda.max_memory_allocated() / 2**30,
+        "peak_reserved_gib": torch.cuda.max_memory_reserved() / 2**30,
+        "limitation": "Synthetic smoke run is not a game-development quality evaluation" if args.command == "smoke" else "Evaluate generated code in the target engine separately",
+    })
+    print((output / "run.json").read_text(encoding="utf-8"), flush=True)
+
+
+def chat(args, config):
+    model, tokenizer = load_model(config)
+    if args.adapter:
+        from peft import PeftModel
+        model = PeftModel.from_pretrained(model, args.adapter)
+    model.eval()
+    model.config.use_cache = True
+    prompt = Path(args.prompt_file).read_text(encoding="utf-8-sig")
+    tokens = tokenizer.apply_chat_template([{"role": "user", "content": prompt}],
+                                          tokenize=True, add_generation_prompt=True)
+    if len(tokens) + args.max_new_tokens > config["max_seq_length"]:
+        raise ValueError("Prompt plus requested output exceeds the configured context length")
+    import torch
+    inputs = torch.tensor([tokens], device=model.device)
+    with torch.inference_mode():
+        answer = model.generate(input_ids=inputs, attention_mask=torch.ones_like(inputs),
+                                max_new_tokens=args.max_new_tokens, do_sample=False,
+                                pad_token_id=tokenizer.eos_token_id)
+    text = tokenizer.decode(answer[0, inputs.shape[1]:], skip_special_tokens=True)
+    print(text, flush=True)
+    if args.output:
+        path = Path(args.output)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("x", encoding="utf-8") as stream:
+            stream.write(text + "\n")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("doctor")
+    check = sub.add_parser("validate")
+    check.add_argument("--data", required=True)
+    check.add_argument("--eval-data")
+    for name in ("smoke", "train"):
+        command = sub.add_parser(name)
+        command.add_argument("--output", required=True)
+        command.add_argument("--eval-data")
+        if name == "train":
+            command.add_argument("--data", required=True)
+        else:
+            command.add_argument("--steps", type=int, choices=range(1, 11), default=10)
+    infer = sub.add_parser("chat")
+    infer.add_argument("--adapter")
+    infer.add_argument("--prompt-file", required=True)
+    infer.add_argument("--output")
+    infer.add_argument("--max-new-tokens", type=int, default=256)
+    args = parser.parse_args()
+    config = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+    if args.command == "validate":
+        rows = read_data(args.data)
+        if args.eval_data:
+            validate_split(rows, read_data(args.eval_data))
+        print(f"Valid examples: {len(rows)}; near-duplicate task families require manual review")
+    elif args.command == "doctor":
+        import torch
+        if not torch.cuda.is_available():
+            raise RuntimeError("CUDA GPU unavailable")
+        # Actual CUDA work catches unsupported GPU architecture builds.
+        value = (torch.ones((32, 32), device="cuda") @ torch.ones((32, 32), device="cuda")).mean().item()
+        print(json.dumps({"versions": versions(), "gpu": torch.cuda.get_device_name(0),
+                          "capability": torch.cuda.get_device_capability(0), "cuda": torch.version.cuda,
+                          "vram_gib": torch.cuda.get_device_properties(0).total_memory / 2**30,
+                          "cuda_matrix_result": value}, indent=2))
+    elif args.command in ("smoke", "train"):
+        train(args, config)
+    else:
+        chat(args, config)
+
+
+if __name__ == "__main__":
+    main()
