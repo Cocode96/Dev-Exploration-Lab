@@ -1,0 +1,11 @@
+{
+  "id": "example-project-choice",
+  "scope": "example",
+  "kind": "proposal",
+  "statement": "예시: A 프로젝트를 코드 읽기 대상으로 사용한다",
+  "reason": null,
+  "source": "형식 설명용 예시. 실제 사용자 결정이 아님",
+  "quote": "예시 제안이며 사용자 승인 전이다",
+  "reason_quote": null,
+  "tags": ["프로젝트", "코드"]
+}

@@ -135,16 +135,20 @@ SYSTEM_PROMPT = """제공된 C++ 코드 발췌만 근거로 한국어 4문장 �
 근거가 없으면 확인할 파일/함수를 명시하고 추측을 사실처럼 말하지 마세요. 전체 프로젝트를 이해했다고 주장하지 마세요."""
 
 
-def messages_for(query, excerpts):
+def messages_for(query, excerpts, memories=None):
+    from decision_memory import MEMORY_RULES, memory_context
     blocks = [f"SOURCE [{item['path']}:{item['start']}-{item['end']}]\n{item['text']}" for item in excerpts]
-    return [{"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": "QUESTION\n" + query + "\n\nSOURCE EXCERPTS\n" + "\n\n".join(blocks)}]
+    system = SYSTEM_PROMPT + ("\n" + MEMORY_RULES if memories else "")
+    content = "QUESTION\n" + query + "\n\nSOURCE EXCERPTS\n" + "\n\n".join(blocks)
+    if memories:
+        content += "\n\nSAVED DECISIONS\n" + memory_context(memories)
+    return [{"role": "system", "content": system}, {"role": "user", "content": content}]
 
 
-def pack_context(query, candidates, tokenizer, context_tokens, output_tokens):
+def pack_context(query, candidates, tokenizer, context_tokens, output_tokens, memories=None):
     selected = []
     def encode(items):
-        return tokenizer.apply_chat_template(messages_for(query, items), tokenize=True, add_generation_prompt=True)
+        return tokenizer.apply_chat_template(messages_for(query, items, memories), tokenize=True, add_generation_prompt=True)
     if len(encode([])) + output_tokens > context_tokens:
         raise ValueError("Question and output budget exceed context limit")
     for item in candidates:
@@ -156,7 +160,7 @@ def pack_context(query, candidates, tokenizer, context_tokens, output_tokens):
             break
     if not selected:
         raise ValueError("No matching excerpt fits. Narrow --search/--file or increase --context-tokens")
-    return messages_for(query, selected), encode(selected), selected
+    return messages_for(query, selected, memories), encode(selected), selected
 
 
 def check_citations(answer, selected):

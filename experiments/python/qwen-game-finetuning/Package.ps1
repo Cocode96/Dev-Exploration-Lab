@@ -11,10 +11,10 @@ Push-Location $PSScriptRoot
 try {
     & uv run --no-project --python 3.12 python -m unittest -v
     if ($LASTEXITCODE -ne 0) { throw 'Data validation tests failed' }
-    & uv run --no-project --python 3.12 python -m py_compile lab.py project_context.py test_data.py test_project_context.py
+    & uv run --no-project --python 3.12 python -m py_compile lab.py project_context.py decision_memory.py test_data.py test_project_context.py test_decision_memory.py
     if ($LASTEXITCODE -ne 0) { throw 'Python compilation failed' }
     New-Item -ItemType Directory -Path (Join-Path $package 'data') -Force | Out-Null
-    $files = @('VERSION','config.json','requirements.in','requirements-lock.txt','lab.py','project_context.py','test_data.py','test_project_context.py','Setup.ps1','Run.ps1','README.md','PROJECT_CONTEXT.md','VALIDATION.md','data/project.example.json','data/smoke.jsonl','data/probe.txt',
+    $files = @('VERSION','config.json','requirements.in','requirements-lock.txt','lab.py','project_context.py','decision_memory.py','test_data.py','test_project_context.py','test_decision_memory.py','Setup.ps1','Run.ps1','README.md','PROJECT_CONTEXT.md','DECISION_MEMORY.md','VALIDATION.md','data/project.example.json','data/decision.example.json','data/smoke.jsonl','data/probe.txt',
         'reports/reference/2026-11-06/smoke-run.json','reports/reference/2026-11-06/baseline.txt',
         'reports/reference/2026-11-06/after-smoke.txt','reports/reference/2026-11-06/probe-comparison.cpp')
     foreach ($file in $files) {

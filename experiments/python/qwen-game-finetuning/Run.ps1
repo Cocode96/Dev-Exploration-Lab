@@ -1,6 +1,6 @@
 param(
     [Parameter(Position=0, Mandatory=$true)]
-    [ValidateSet('doctor','validate','smoke','train','chat','project-scan','ask-project')][string]$Command,
+    [ValidateSet('doctor','validate','smoke','train','chat','project-scan','ask-project','remember','memory-list','memory-retract','recall','ask-memory')][string]$Command,
     [Parameter(ValueFromRemainingArguments=$true)][string[]]$LabArgs
 )
 $ErrorActionPreference = 'Stop'
