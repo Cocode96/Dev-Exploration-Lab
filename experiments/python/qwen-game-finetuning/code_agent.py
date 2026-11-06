@@ -354,10 +354,28 @@ def run_agent(request, workspace, generate, max_steps=12):
     return report
 
 
+def compact_tool_history(messages):
+    """Completed writes need receipts, not two copies of their entire source."""
+    result = [dict(message) for message in messages]
+    for i in range(1, len(result)):
+        if result[i]["role"] != "tool" or result[i-1]["role"] != "assistant":
+            continue
+        try:
+            receipt = json.loads(result[i]["content"])
+            call = parse_call(result[i-1]["content"])
+        except (ValueError, TypeError):
+            continue
+        if (call and call["name"] in {"write_file", "edit_file"}
+                and receipt.get("status") in {"written", "unchanged"}):
+            result[i-1]["content"] = "Completed " + call["name"] + " for " + call["arguments"]["path"] + ". Source omitted from history; use read_file to inspect it."
+            result[i]["content"] = json.dumps({k: receipt[k] for k in ("path", "status", "sha256") if k in receipt}, ensure_ascii=False)
+    return result
+
+
 def model_generator(model, tokenizer, context_tokens, max_new_tokens):
     def generate(messages, tools):
         # Retain the task plus newest complete interaction pairs, not stale file versions.
-        recent = messages[2:]
+        recent = compact_tool_history(messages[2:])
         def encode():
             return tokenizer.apply_chat_template(messages[:2] + recent, tools=tools, tokenize=True, add_generation_prompt=True)
         tokens = encode()

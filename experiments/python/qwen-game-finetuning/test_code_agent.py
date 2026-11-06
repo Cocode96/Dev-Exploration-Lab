@@ -7,10 +7,22 @@ import tempfile
 import unittest
 from unittest.mock import patch, Mock
 
-from code_agent import CodeWorkspace, digest, parse_call, run_agent, init_sandbox
+from code_agent import CodeWorkspace, digest, parse_call, run_agent, init_sandbox, compact_tool_history
 
 
 class CodeAgentTests(unittest.TestCase):
+    def test_completed_write_history_is_compact_but_read_sources_and_events_are_preserved(self):
+        code = "int health = 100;\n" * 500
+        original = [{"role": "assistant", "content": json.dumps({"name": "write_file", "arguments": {"path": "src/test.h", "content": code}})},
+                    {"role": "tool", "content": json.dumps({"path": "src/test.h", "status": "written", "sha256": "abc", "diff": code})},
+                    {"role": "assistant", "content": json.dumps({"name": "read_file", "arguments": {"path": "src/test.h"}})},
+                    {"role": "tool", "content": json.dumps({"path": "src/test.h", "content": code, "sha256": "abc"})}]
+        compact = compact_tool_history(original)
+        self.assertLess(len(compact[0]["content"]) + len(compact[1]["content"]), 400)
+        self.assertEqual(compact[2:], original[2:])
+        self.assertIn("health", original[0]["content"])
+        self.assertIn("diff", original[1]["content"])
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
