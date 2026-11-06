@@ -59,6 +59,12 @@ def clarification_for(text, classification):
     return None
 
 
+def generation_result(token_ids, eos_token_id, limit):
+    ended = bool(token_ids) and token_ids[-1] == eos_token_id
+    return {"output_tokens": len(token_ids), "ended_with_eos": ended,
+            "finish_reason": "eos" if ended else "length" if len(token_ids) >= limit else "stopped"}
+
+
 def talk(args, config, load_model):
     run = Path(args.output or Path(__file__).parent / "runs" / ("talk-" + uuid.uuid4().hex[:12]))
     if run.exists():
@@ -66,7 +72,7 @@ def talk(args, config, load_model):
     run.mkdir(parents=True)
     metadata = {"status": "started", "scope": args.scope, "adapter": args.adapter,
                 "memory_store": str(Path(args.memory_store).resolve()), "config": config,
-                "capture_only": args.capture_only}
+                "capture_only": args.capture_only, "max_new_tokens": args.max_new_tokens, "context_tokens": args.context_tokens}
     (run / "run.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
     transcript = run / "conversation.jsonl"
     model = tokenizer = None
@@ -117,6 +123,8 @@ def talk(args, config, load_model):
         memories = recall(args.memory_store, args.scope, cleaned) if Path(args.memory_store).is_file() else []
         system = ("한국어로 간결하게 대화하세요. 사용자의 정정을 반영하되 틀린 사실에 동의하지 마세요. "
                   "질문을 불만으로 단정하지 말고, 모호한 정정은 필요한 부분만 물으세요. "
+                  "코드 구현 요청에는 짧게 전제를 밝히고 파일명과 실제 코드를 먼저 제시하세요. "
+                  "요청 요약이나 할 일 목록만 반복하지 마세요. 사용자가 계속이라고 하면 직전 잘린 지점부터 이어 쓰세요. "
                   "도구 실행 기능이 없으므로 파일 변경이나 외부 작업을 완료했다고 말하지 마세요.\n" + MEMORY_RULES)
         def build(selected, recent):
             return [{"role": "system", "content": system + "\n저장된 기록:\n" + memory_context(selected)}, *recent,
@@ -144,11 +152,14 @@ def talk(args, config, load_model):
             generated = model.generate(input_ids=ids, attention_mask=torch.ones_like(ids), max_new_tokens=args.max_new_tokens,
                                        do_sample=False, pad_token_id=tokenizer.eos_token_id)
         answer = tokenizer.decode(generated[0, len(tokens):], skip_special_tokens=True)
+        result = generation_result(generated[0, len(tokens):].tolist(), tokenizer.eos_token_id, args.max_new_tokens)
         append_event(transcript, {"role": "assistant", "text": answer, "input_tokens": len(tokens),
                                  "memories": selected, "adapter": args.adapter,
-                                 "ended_with_eos": generated[0, -1].item() == tokenizer.eos_token_id})
+                                 **result})
         event_count += 1
         history.extend([{"role": "user", "content": cleaned}, {"role": "assistant", "content": answer}])
         print("Qwen> " + answer, flush=True)
+        if result["finish_reason"] != "eos":
+            print(f"[답변이 잘렸습니다: {result['finish_reason']}, {result['output_tokens']}토큰. '계속'을 입력하면 이어서 요청합니다.]", flush=True)
     metadata.update(status="completed", events=event_count)
     (run / "run.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")

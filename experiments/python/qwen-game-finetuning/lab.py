@@ -404,7 +404,7 @@ def main():
     companion.add_argument("--output")
     companion.add_argument("--capture-only", action="store_true", help="Verify automatic capture without GPU inference")
     companion.add_argument("--context-tokens", type=int, choices=(2048, 4096, 8192), default=4096)
-    companion.add_argument("--max-new-tokens", type=int, choices=range(1, 2049), default=256)
+    companion.add_argument("--max-new-tokens", type=int, choices=range(1, 2049), default=1024)
     args = parser.parse_args()
     config = json.loads(Path(getattr(args, "config_file", None) or ROOT / "config.json").read_text(encoding="utf-8"))
     if args.command == "validate":

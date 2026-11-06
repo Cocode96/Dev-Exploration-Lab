@@ -5,13 +5,18 @@ import sys
 import tempfile
 import unittest
 
-from companion import capture_feedback, clarification_for
+from companion import capture_feedback, clarification_for, generation_result
 from conversation_data import clean_message, collect
 from decision_memory import recall, retract_record
 from lab import validate_split
 
 
 class ConversationLearningTests(unittest.TestCase):
+    def test_generation_reports_length_cutoff_and_natural_eos_separately(self):
+        self.assertEqual(generation_result([1, 2, 3], 99, 3)["finish_reason"], "length")
+        self.assertEqual(generation_result([1, 2, 99], 99, 3)["finish_reason"], "eos")
+        self.assertEqual(generation_result([1], 99, 3)["finish_reason"], "stopped")
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
