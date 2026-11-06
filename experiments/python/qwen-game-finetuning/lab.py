@@ -44,6 +44,10 @@ def validate_split(train, evaluation):
     overlap = {r["prompt"].strip() for r in train} & {r["prompt"].strip() for r in evaluation}
     if overlap:
         raise ValueError("Training and evaluation contain the same prompt")
+    train_threads = {row["source_thread"] for row in train if row.get("source_thread")}
+    eval_threads = {row["source_thread"] for row in evaluation if row.get("source_thread")}
+    if train_threads & eval_threads:
+        raise ValueError("Training and evaluation share a source conversation")
 
 
 def save_json(path, value):
@@ -336,6 +340,7 @@ def main():
         command = sub.add_parser(name)
         command.add_argument("--output", required=True)
         command.add_argument("--eval-data")
+        command.add_argument("--config-file")
         if name == "train":
             command.add_argument("--data", required=True)
         else:
@@ -388,8 +393,20 @@ def main():
             command.add_argument("--context-tokens", type=int, choices=(2048, 4096, 8192), default=4096)
             command.add_argument("--max-new-tokens", type=int, choices=range(1, 2049), default=256)
             command.add_argument("--prepare-only", action="store_true")
+    collect = sub.add_parser("collect-conversations")
+    collect.add_argument("--sessions-root", required=True)
+    collect.add_argument("--output", required=True)
+    companion = sub.add_parser("talk")
+    companion.add_argument("--scope", required=True)
+    companion.add_argument("--memory-store", default=str(ROOT / "data/private/decisions.sqlite3"))
+    companion.add_argument("--adapter")
+    companion.add_argument("--input-file", help="One user turn per line; omit for interactive conversation")
+    companion.add_argument("--output")
+    companion.add_argument("--capture-only", action="store_true", help="Verify automatic capture without GPU inference")
+    companion.add_argument("--context-tokens", type=int, choices=(2048, 4096, 8192), default=4096)
+    companion.add_argument("--max-new-tokens", type=int, choices=range(1, 2049), default=256)
     args = parser.parse_args()
-    config = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+    config = json.loads(Path(getattr(args, "config_file", None) or ROOT / "config.json").read_text(encoding="utf-8"))
     if args.command == "validate":
         rows = read_data(args.data)
         if args.eval_data:
@@ -411,6 +428,12 @@ def main():
         project_command(args, config)
     elif args.command in ("remember", "memory-list", "memory-retract", "recall", "ask-memory"):
         memory_command(args, config)
+    elif args.command == "collect-conversations":
+        from conversation_data import collect
+        print(json.dumps(collect(args.sessions_root, args.output), ensure_ascii=False, indent=2))
+    elif args.command == "talk":
+        from companion import talk
+        talk(args, config, load_model)
     else:
         chat(args, config)
 
