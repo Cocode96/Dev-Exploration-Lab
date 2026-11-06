@@ -1,0 +1,5 @@
+```cpp
+bool CanCast(int currentMana, int consumeMana) {
+    return currentMana >= 0 && consumeMana >= 0 && currentMana >= consumeMana;
+}
+```
