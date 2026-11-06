@@ -9,7 +9,7 @@ from types import SimpleNamespace
 from contextlib import nullcontext, redirect_stdout
 import io
 
-from work_context import WorkContext, git_state, pack_work_context, parse_status
+from work_context import WorkContext, git_state, pack_work_context, parse_status, select_conversation_memories
 
 
 class WorkContextTests(unittest.TestCase):
@@ -127,6 +127,26 @@ class WorkContextTests(unittest.TestCase):
         with self.context:
             self.assertTrue(self.context.thread.is_alive())
         self.assertFalse(self.context.thread.is_alive())
+
+    def test_old_project_memory_is_only_used_when_requested(self):
+        records = [{"statement": "BetaGame을 참고 대상으로 선택", "quote": "BetaGame 연결"},
+                   {"statement": "설명은 짧게", "quote": "설명은 짧게 해줘"}]
+        self.assertEqual(select_conversation_memories(records, "지금 작업 시작하자", {"project": "alpha"}, self.context.projects), records[1:])
+        self.assertEqual(select_conversation_memories(records, "BetaGame은 왜 골랐어?", {"project": "alpha"}, self.context.projects), records)
+        self.assertEqual(select_conversation_memories(records, "이전에 선택했던 프로젝트는?", {"project": "alpha"}, self.context.projects), records)
+
+    def test_commands_ignore_case_and_unknown_commands_never_become_model_questions(self):
+        inputs = self.root / "commands.txt"
+        inputs.write_text("/Context\n/PROJECT\n/Project BETA\n/ConText Off\n/unknown\n/Exit\n", encoding="utf-8")
+        output = self.root / "command-session"
+        result = subprocess.run([sys.executable, "-X", "utf8", str(Path(__file__).with_name("lab.py")), "talk", "--scope", "test",
+                                 "--work-context-config", str(self.config), "--input-file", str(inputs), "--capture-only", "--output", str(output)],
+                                capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("프로젝트 선택: beta", result.stdout)
+        self.assertIn("알 수 없는 명령", result.stdout)
+        self.assertEqual(json.loads((output / "run.json").read_text())["events"], 0)
+        self.assertFalse((output / "conversation.jsonl").exists())
 
     def test_model_receives_current_context_and_off_clears_old_history(self):
         from companion import talk

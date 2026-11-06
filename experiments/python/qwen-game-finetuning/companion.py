@@ -10,7 +10,7 @@ import uuid
 
 from conversation_data import clean_message, CORRECTION
 from decision_memory import list_records, save_record, recall, memory_context, MEMORY_RULES
-from work_context import WorkContext, CONTEXT_RULES, pack_work_context
+from work_context import WorkContext, CONTEXT_RULES, pack_work_context, select_conversation_memories
 
 
 def capture_feedback(text, store, scope, source):
@@ -112,11 +112,13 @@ def _talk(args, config, load_model, context):
             text = next(inputs) if inputs is not None else input("You> ")
         except (StopIteration, EOFError, KeyboardInterrupt):
             break
-        if text.strip() == "/exit":
+        text = text.strip()
+        command_name = text.split(maxsplit=1)[0].casefold() if text else ""
+        if command_name == "/exit":
             break
         if not text.strip():
             continue
-        if text.strip() == "/agent" or text.startswith("/agent "):
+        if command_name == "/agent":
             if not agent_config or args.capture_only:
                 print("실행 모델과 --agent-config 설정이 필요합니다.", flush=True)
                 continue
@@ -137,11 +139,11 @@ def _talk(args, config, load_model, context):
             except (OSError, ValueError) as error:
                 print("Agent error> " + str(error), flush=True)
             continue
-        if text.startswith(("/context", "/project")):
+        if command_name in {"/context", "/project"}:
             if not context:
                 print("--work-context-config 설정으로 실행해야 작업 맥락을 사용할 수 있습니다.", flush=True)
                 continue
-            command = text.strip().split()
+            command = [part.casefold() for part in text.split()]
             if command == ["/context"]:
                 print(json.dumps(context.snapshot(), ensure_ascii=False, indent=2), flush=True)
             elif command in (["/context", "off"], ["/context", "on"]):
@@ -159,6 +161,9 @@ def _talk(args, config, load_model, context):
                     print(str(error), flush=True)
             else:
                 print("명령: /context [on|off], /project [ID|auto]", flush=True)
+            continue
+        if text.startswith("/"):
+            print("알 수 없는 명령입니다. /context, /project, /agent 요청내용, /exit를 사용해 주세요.", flush=True)
             continue
         cleaned = clean_message(text)
         if not cleaned:
@@ -189,6 +194,8 @@ def _talk(args, config, load_model, context):
             print("Qwen> " + clarification, flush=True)
             continue
         memories = recall(args.memory_store, args.scope, cleaned) if Path(args.memory_store).is_file() else []
+        if context:
+            memories = select_conversation_memories(memories, cleaned, snapshot, context.projects)
         system = ("한국어로 간결하게 대화하세요. 사용자의 정정을 반영하되 틀린 사실에 동의하지 마세요. "
                   "질문을 불만으로 단정하지 말고, 모호한 정정은 필요한 부분만 물으세요. "
                   "코드 구현 요청에는 짧게 전제를 밝히고 파일명과 실제 코드를 먼저 제시하세요. "
