@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>나의 작업 기억</title>
+<style>
+:root{color-scheme:dark;font:15px/1.65 system-ui,sans-serif;background:#101719;color:#e9f0ed}body{max-width:1140px;margin:auto;padding:36px 24px}h1{font-size:30px;margin:4px 0}h2{font-size:20px;margin:0 0 14px}p{margin:5px 0;color:#afc3be}.top,.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.mark{font-size:11px;color:#80d5bb;letter-spacing:3px}.panel{background:#182326;border:1px solid #2d4144;border-radius:14px;padding:22px;margin:20px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}.card{background:#1d2b2d;border:1px solid #34484b;border-radius:10px;padding:18px}.badge{display:inline-block;border:1px solid #42615c;color:#9ae4ce;border-radius:20px;padding:2px 9px;font-size:12px;margin:0 5px 8px 0}.muted{color:#9bb2ac;font-size:13px}button,input,select,textarea{font:inherit;color:inherit;border:1px solid #48615c;border-radius:7px;background:#172220;padding:7px 12px}button{cursor:pointer}button:hover{background:#29483e}.primary{background:#26654f}input{flex:1;min-width:200px}textarea{box-sizing:border-box;width:100%;resize:vertical;min-height:100px;margin:10px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 ui-monospace,monospace;color:#c3d6d1;max-height:350px;overflow:auto}summary{cursor:pointer;color:#9ac6b9}blockquote{border-left:3px solid #5c8d7e;padding-left:12px;margin:12px 0;color:#b5c8c2}#message{color:#ffd1a1}footer{margin-top:28px;font-size:12px;color:#93aba4}.count{font-size:27px;color:#c1f6dd}button:disabled{opacity:.5;cursor:default}
+</style>
+<div class="top"><div><div class="mark">PERSONAL WORK CONTEXT</div><h1>나의 작업 기억</h1><p>내가 말한 근거를 확인하고, 다음 대화에 참고할 내용을 고칩니다.</p></div><button id="toggle">불러오는 중</button></div>
+<p id="message" role="status"></p>
+<div class="panel"><div class="bar"><h2>자동 연결 상태</h2><button id="refresh">새로고침</button></div><p id="connection"></p><p class="muted">훅 실행 기록은 전달할 문맥을 만든 증거입니다. AI가 답변에 실제 반영했는지는 대화에서 확인해야 합니다.</p><div id="last"></div></div>
+<div class="panel"><h2>이번 질문에 어떤 기억이 선택될까?</h2><div class="bar"><input id="query" placeholder="예: Qwen 학습을 설명해줘"><button id="search" class="primary">검색 확인</button></div><p class="muted">미리보기 검색은 대화 입력이나 새로운 기억으로 저장하지 않습니다.</p><pre id="preview"></pre></div>
+<div class="bar"><h2>기억과 확인할 후보 <span id="count" class="count"></span></h2><select id="filter"><option value="all">전체</option><option value="active">참고 중</option><option value="candidate">확인할 후보</option><option value="retracted">철회됨</option></select></div>
+<p>자기보고는 내가 말했다는 근거입니다. 실제로 이해하거나 구현했다는 판정과 다릅니다. 후보는 검색 문맥에 넣지 않습니다.</p><div id="cards" class="grid"></div>
+<div class="panel"><h2>최근 연결 기록</h2><div id="deliveries"></div></div>
+<footer>대화 텍스트의 제한된 표현만 수집합니다. 마이크, 화면, 키보드 활동은 수집하지 않습니다. 기록은 이 PC에 저장되며 선택된 근거만 Codex 대화로 전달됩니다.</footer>
+<script>
+const token='__TOKEN__';let state;
+const $=id=>document.getElementById(id);
+const label={active:'참고 중',candidate:'확인할 후보',retracted:'철회됨',self_report:'사용자 자기보고',preference:'설명/작업 선호',feedback:'정정 후보',observation:'관찰 근거',workflow:'작업 방식'};
+function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
+async function api(path,data){const res=await fetch(path,{method:data?'POST':'GET',headers:{'X-Context-Token':token,...(data?{'Content-Type':'application/json'}:{})},body:data?JSON.stringify(data):undefined});const r=await res.json();if(!res.ok)throw Error(r.error);return r;}
+async function action(fn){$('message').textContent='';try{await fn();}catch(e){$('message').textContent=e.message;}}
+async function reload(){state=await api('/api/state');render();}
+function render(){
+ $('toggle').textContent=state.enabled?'수집과 전달 일시중지':'수집과 전달 다시 켜기';$('count').textContent=state.records.length;
+ const last=state.deliveries.find(d=>d.status==='hook_output');
+ $('connection').textContent=!state.enabled?'일시중지됨':last?'훅 실행 확인: '+new Date(last.stamp).toLocaleString():'실제 훅 실행 기록 없음 — Codex에서 훅 신뢰 검토 후 새 대화를 시작하세요.';
+ $('last').replaceChildren();if(last){const d=el('details');d.append(el('summary','최근 전달 문맥 보기 ('+last.record_ids.length+'개)'),el('pre',last.context||'선택된 기억 없음'));$('last').append(d);}
+ $('cards').replaceChildren();const filter=$('filter').value;
+ for(const r of state.records.filter(r=>filter==='all'||r.state===filter)){
+  const card=el('article',undefined,'card');card.append(el('span',label[r.state],'badge'),el('span',label[r.kind]||r.kind,'badge'),el('p',r.topics.join(' / '),'muted'));
+  const text=el('textarea');text.value=r.statement;text.setAttribute('aria-label','기억 내용');card.append(text);
+  const detail=el('details');detail.append(el('summary','원문과 출처'),el('blockquote',r.quote),el('pre',JSON.stringify(r.source,null,2)),el('p','수정일 '+new Date(r.updated).toLocaleString()+' / 범위 '+(r.scope==='*'?'프로젝트 공통':r.scope),'muted'));card.append(detail);
+  const buttons=el('div',undefined,'bar');
+  for(const [title,next] of [['내용 저장',r.state],...(r.state==='candidate'?[['참고하도록 확인','active']]:[]),...(r.state!=='retracted'?[['철회','retracted']]:[['후보로 복원','candidate']])]){
+   const b=el('button',title);b.onclick=()=>action(async()=>{await api('/api/record',{id:r.id,revision:r.revision,statement:text.value,state:next});await reload();});buttons.append(b);
+  }card.append(buttons);$('cards').append(card);
+ }
+ if(!$('cards').children.length)$('cards').append(el('p','해당 기록이 없습니다.'));
+ $('deliveries').replaceChildren();for(const d of state.deliveries){const row=el('details');row.append(el('summary',new Date(d.stamp).toLocaleString()+' / '+d.event+' / '+(d.status==='simulation'?'모의 검증':d.status==='paused'?'중지':'훅 출력')+' / '+d.record_ids.length+'개'),el('pre',JSON.stringify({session:d.session,turn:d.turn_id,captured:d.captured,cwd:d.cwd,context:d.context},null,2)));$('deliveries').append(row);}
+}
+$('toggle').onclick=()=>action(async()=>{await api('/api/enabled',{enabled:!state.enabled});await reload();});$('refresh').onclick=()=>action(reload);$('filter').onchange=()=>render();
+$('search').onclick=()=>action(async()=>{const latest=state.deliveries[0];const result=await api('/api/search',{query:$('query').value,cwd:latest?.cwd||''});$('preview').textContent=result.context||'관련된 활성 기억이 없습니다.';});action(reload);
+</script></html>
