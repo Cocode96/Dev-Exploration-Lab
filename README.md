@@ -101,6 +101,7 @@ Dev Exploration Lab은 게임 개발에 필요한 기술을 공부하고, 실행
 
 | 주제 | 확인하는 내용 | 코드와 기록 |
 |---|---|---|
+| Unity 카메라 | FF7 리소스로 구도 계산과 전환을 분리한 추적, 락온과 캐릭터 교체 | [Camera Lab](experiments/unity/ff7-camera-lab/README.md) / [로컬 실행 패키지](releases/ff7-camera-lab/README.md) |
 | 렌더러 구조 | DLL 교체 경계와 런타임 렌더러 구조 | [Q004](docs/questions/game-development/q004-runtime-renderer-dll-swap/README.md) / [실행 프로젝트](experiments/cpp/runtime-renderer-swap/README.md) |
 | 병렬 처리 | 작은 Update 작업에서 CPU 단일 스레드, 작업 스레드와 Compute Shader의 비용 비교 | [Q005](docs/questions/game-development/q005-update-parallel-break-even/README.md) / [DX11 실험](experiments/cpp/dx11-update-break-even/README.md) |
 | 머신러닝과 제작 설정 | 이펙트 메타데이터로 기존 WBOIT 설정 선택을 재현할 수 있는지, 데이터 분할에 따라 평가가 어떻게 달라지는지 | [기준 실험 코드](experiments/python/wboit-mode-recommender/README.md) / [질문과 토론](https://github.com/Cocode96/Dev-Exploration-Lab/discussions/19) |
