@@ -1,0 +1,32 @@
+[
+  {
+    "run": "049_fastapi_echo_n64_r30_room8_rep2",
+    "max_monitor_gap_s": 0.9098614000249654,
+    "input_p95_ms": 468.0315050412895,
+    "server_tick_max_ms": 346.20479995012283
+  },
+  {
+    "run": "078_fastapi_game_n256_r20_room32_rep2",
+    "max_monitor_gap_s": 0.7604179999907501,
+    "input_p95_ms": 381.2089000130072,
+    "server_tick_max_ms": 305.5726999640465
+  },
+  {
+    "run": "105_csharp_game_n128_r10_room8_rep3",
+    "max_monitor_gap_s": 1.0611215000390075,
+    "input_p95_ms": 8.550725030363536,
+    "server_tick_max_ms": 9.324799954891205
+  },
+  {
+    "run": "106_csharp_game_n256_r10_room8_rep3",
+    "max_monitor_gap_s": 1.2233924000174738,
+    "input_p95_ms": 165.06291996920478,
+    "server_tick_max_ms": 132.8600999712944
+  },
+  {
+    "run": "107_fastapi_game_n256_r10_room8_rep3",
+    "max_monitor_gap_s": 2.344984699971974,
+    "input_p95_ms": 1661.5345399914077,
+    "server_tick_max_ms": 1203.9652000665665
+  }
+]

@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+csharp/bin/
+csharp/obj/
+publish/
+reports/local/

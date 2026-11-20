@@ -1,0 +1,1082 @@
+[
+  {
+    "scenario": "echo",
+    "clients": 16,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "fastapi",
+    "repeat": 1
+  },
+  {
+    "scenario": "echo",
+    "clients": 16,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "csharp",
+    "repeat": 1
+  },
+  {
+    "scenario": "echo",
+    "clients": 64,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "csharp",
+    "repeat": 1
+  },
+  {
+    "scenario": "echo",
+    "clients": 64,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "fastapi",
+    "repeat": 1
+  },
+  {
+    "scenario": "echo",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "fastapi",
+    "repeat": 1
+  },
+  {
+    "scenario": "echo",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "csharp",
+    "repeat": 1
+  },
+  {
+    "scenario": "echo",
+    "clients": 256,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "csharp",
+    "repeat": 1
+  },
+  {
+    "scenario": "echo",
+    "clients": 256,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "fastapi",
+    "repeat": 1
+  },
+  {
+    "scenario": "echo",
+    "clients": 64,
+    "rate": 30,
+    "room_size": 8,
+    "axis": "rate",
+    "variant": "fastapi",
+    "repeat": 1
+  },
+  {
+    "scenario": "echo",
+    "clients": 64,
+    "rate": 30,
+    "room_size": 8,
+    "axis": "rate",
+    "variant": "csharp",
+    "repeat": 1
+  },
+  {
+    "scenario": "echo",
+    "clients": 64,
+    "rate": 60,
+    "room_size": 8,
+    "axis": "rate",
+    "variant": "csharp",
+    "repeat": 1
+  },
+  {
+    "scenario": "echo",
+    "clients": 64,
+    "rate": 60,
+    "room_size": 8,
+    "axis": "rate",
+    "variant": "fastapi",
+    "repeat": 1
+  },
+  {
+    "scenario": "echo",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 1,
+    "axis": "room",
+    "variant": "fastapi",
+    "repeat": 1
+  },
+  {
+    "scenario": "echo",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 1,
+    "axis": "room",
+    "variant": "csharp",
+    "repeat": 1
+  },
+  {
+    "scenario": "echo",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 32,
+    "axis": "room",
+    "variant": "csharp",
+    "repeat": 1
+  },
+  {
+    "scenario": "echo",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 32,
+    "axis": "room",
+    "variant": "fastapi",
+    "repeat": 1
+  },
+  {
+    "scenario": "echo",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 128,
+    "axis": "room",
+    "variant": "fastapi",
+    "repeat": 1
+  },
+  {
+    "scenario": "echo",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 128,
+    "axis": "room",
+    "variant": "csharp",
+    "repeat": 1
+  },
+  {
+    "scenario": "echo",
+    "clients": 256,
+    "rate": 20,
+    "room_size": 32,
+    "axis": "stress",
+    "variant": "csharp",
+    "repeat": 1
+  },
+  {
+    "scenario": "echo",
+    "clients": 256,
+    "rate": 20,
+    "room_size": 32,
+    "axis": "stress",
+    "variant": "fastapi",
+    "repeat": 1
+  },
+  {
+    "scenario": "game",
+    "clients": 16,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "fastapi",
+    "repeat": 1
+  },
+  {
+    "scenario": "game",
+    "clients": 16,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "csharp",
+    "repeat": 1
+  },
+  {
+    "scenario": "game",
+    "clients": 64,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "csharp",
+    "repeat": 1
+  },
+  {
+    "scenario": "game",
+    "clients": 64,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "fastapi",
+    "repeat": 1
+  },
+  {
+    "scenario": "game",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "fastapi",
+    "repeat": 1
+  },
+  {
+    "scenario": "game",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "csharp",
+    "repeat": 1
+  },
+  {
+    "scenario": "game",
+    "clients": 256,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "csharp",
+    "repeat": 1
+  },
+  {
+    "scenario": "game",
+    "clients": 256,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "fastapi",
+    "repeat": 1
+  },
+  {
+    "scenario": "game",
+    "clients": 64,
+    "rate": 30,
+    "room_size": 8,
+    "axis": "rate",
+    "variant": "fastapi",
+    "repeat": 1
+  },
+  {
+    "scenario": "game",
+    "clients": 64,
+    "rate": 30,
+    "room_size": 8,
+    "axis": "rate",
+    "variant": "csharp",
+    "repeat": 1
+  },
+  {
+    "scenario": "game",
+    "clients": 64,
+    "rate": 60,
+    "room_size": 8,
+    "axis": "rate",
+    "variant": "csharp",
+    "repeat": 1
+  },
+  {
+    "scenario": "game",
+    "clients": 64,
+    "rate": 60,
+    "room_size": 8,
+    "axis": "rate",
+    "variant": "fastapi",
+    "repeat": 1
+  },
+  {
+    "scenario": "game",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 1,
+    "axis": "room",
+    "variant": "fastapi",
+    "repeat": 1
+  },
+  {
+    "scenario": "game",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 1,
+    "axis": "room",
+    "variant": "csharp",
+    "repeat": 1
+  },
+  {
+    "scenario": "game",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 32,
+    "axis": "room",
+    "variant": "csharp",
+    "repeat": 1
+  },
+  {
+    "scenario": "game",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 32,
+    "axis": "room",
+    "variant": "fastapi",
+    "repeat": 1
+  },
+  {
+    "scenario": "game",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 128,
+    "axis": "room",
+    "variant": "fastapi",
+    "repeat": 1
+  },
+  {
+    "scenario": "game",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 128,
+    "axis": "room",
+    "variant": "csharp",
+    "repeat": 1
+  },
+  {
+    "scenario": "game",
+    "clients": 256,
+    "rate": 20,
+    "room_size": 32,
+    "axis": "stress",
+    "variant": "csharp",
+    "repeat": 1
+  },
+  {
+    "scenario": "game",
+    "clients": 256,
+    "rate": 20,
+    "room_size": 32,
+    "axis": "stress",
+    "variant": "fastapi",
+    "repeat": 1
+  },
+  {
+    "scenario": "echo",
+    "clients": 16,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "csharp",
+    "repeat": 2
+  },
+  {
+    "scenario": "echo",
+    "clients": 16,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "fastapi",
+    "repeat": 2
+  },
+  {
+    "scenario": "echo",
+    "clients": 64,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "fastapi",
+    "repeat": 2
+  },
+  {
+    "scenario": "echo",
+    "clients": 64,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "csharp",
+    "repeat": 2
+  },
+  {
+    "scenario": "echo",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "csharp",
+    "repeat": 2
+  },
+  {
+    "scenario": "echo",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "fastapi",
+    "repeat": 2
+  },
+  {
+    "scenario": "echo",
+    "clients": 256,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "fastapi",
+    "repeat": 2
+  },
+  {
+    "scenario": "echo",
+    "clients": 256,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "csharp",
+    "repeat": 2
+  },
+  {
+    "scenario": "echo",
+    "clients": 64,
+    "rate": 30,
+    "room_size": 8,
+    "axis": "rate",
+    "variant": "csharp",
+    "repeat": 2
+  },
+  {
+    "scenario": "echo",
+    "clients": 64,
+    "rate": 30,
+    "room_size": 8,
+    "axis": "rate",
+    "variant": "fastapi",
+    "repeat": 2
+  },
+  {
+    "scenario": "echo",
+    "clients": 64,
+    "rate": 60,
+    "room_size": 8,
+    "axis": "rate",
+    "variant": "fastapi",
+    "repeat": 2
+  },
+  {
+    "scenario": "echo",
+    "clients": 64,
+    "rate": 60,
+    "room_size": 8,
+    "axis": "rate",
+    "variant": "csharp",
+    "repeat": 2
+  },
+  {
+    "scenario": "echo",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 1,
+    "axis": "room",
+    "variant": "csharp",
+    "repeat": 2
+  },
+  {
+    "scenario": "echo",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 1,
+    "axis": "room",
+    "variant": "fastapi",
+    "repeat": 2
+  },
+  {
+    "scenario": "echo",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 32,
+    "axis": "room",
+    "variant": "fastapi",
+    "repeat": 2
+  },
+  {
+    "scenario": "echo",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 32,
+    "axis": "room",
+    "variant": "csharp",
+    "repeat": 2
+  },
+  {
+    "scenario": "echo",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 128,
+    "axis": "room",
+    "variant": "csharp",
+    "repeat": 2
+  },
+  {
+    "scenario": "echo",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 128,
+    "axis": "room",
+    "variant": "fastapi",
+    "repeat": 2
+  },
+  {
+    "scenario": "echo",
+    "clients": 256,
+    "rate": 20,
+    "room_size": 32,
+    "axis": "stress",
+    "variant": "fastapi",
+    "repeat": 2
+  },
+  {
+    "scenario": "echo",
+    "clients": 256,
+    "rate": 20,
+    "room_size": 32,
+    "axis": "stress",
+    "variant": "csharp",
+    "repeat": 2
+  },
+  {
+    "scenario": "game",
+    "clients": 16,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "csharp",
+    "repeat": 2
+  },
+  {
+    "scenario": "game",
+    "clients": 16,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "fastapi",
+    "repeat": 2
+  },
+  {
+    "scenario": "game",
+    "clients": 64,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "fastapi",
+    "repeat": 2
+  },
+  {
+    "scenario": "game",
+    "clients": 64,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "csharp",
+    "repeat": 2
+  },
+  {
+    "scenario": "game",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "csharp",
+    "repeat": 2
+  },
+  {
+    "scenario": "game",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "fastapi",
+    "repeat": 2
+  },
+  {
+    "scenario": "game",
+    "clients": 256,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "fastapi",
+    "repeat": 2
+  },
+  {
+    "scenario": "game",
+    "clients": 256,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "csharp",
+    "repeat": 2
+  },
+  {
+    "scenario": "game",
+    "clients": 64,
+    "rate": 30,
+    "room_size": 8,
+    "axis": "rate",
+    "variant": "csharp",
+    "repeat": 2
+  },
+  {
+    "scenario": "game",
+    "clients": 64,
+    "rate": 30,
+    "room_size": 8,
+    "axis": "rate",
+    "variant": "fastapi",
+    "repeat": 2
+  },
+  {
+    "scenario": "game",
+    "clients": 64,
+    "rate": 60,
+    "room_size": 8,
+    "axis": "rate",
+    "variant": "fastapi",
+    "repeat": 2
+  },
+  {
+    "scenario": "game",
+    "clients": 64,
+    "rate": 60,
+    "room_size": 8,
+    "axis": "rate",
+    "variant": "csharp",
+    "repeat": 2
+  },
+  {
+    "scenario": "game",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 1,
+    "axis": "room",
+    "variant": "csharp",
+    "repeat": 2
+  },
+  {
+    "scenario": "game",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 1,
+    "axis": "room",
+    "variant": "fastapi",
+    "repeat": 2
+  },
+  {
+    "scenario": "game",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 32,
+    "axis": "room",
+    "variant": "fastapi",
+    "repeat": 2
+  },
+  {
+    "scenario": "game",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 32,
+    "axis": "room",
+    "variant": "csharp",
+    "repeat": 2
+  },
+  {
+    "scenario": "game",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 128,
+    "axis": "room",
+    "variant": "csharp",
+    "repeat": 2
+  },
+  {
+    "scenario": "game",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 128,
+    "axis": "room",
+    "variant": "fastapi",
+    "repeat": 2
+  },
+  {
+    "scenario": "game",
+    "clients": 256,
+    "rate": 20,
+    "room_size": 32,
+    "axis": "stress",
+    "variant": "fastapi",
+    "repeat": 2
+  },
+  {
+    "scenario": "game",
+    "clients": 256,
+    "rate": 20,
+    "room_size": 32,
+    "axis": "stress",
+    "variant": "csharp",
+    "repeat": 2
+  },
+  {
+    "scenario": "echo",
+    "clients": 16,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "fastapi",
+    "repeat": 3
+  },
+  {
+    "scenario": "echo",
+    "clients": 16,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "csharp",
+    "repeat": 3
+  },
+  {
+    "scenario": "echo",
+    "clients": 64,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "csharp",
+    "repeat": 3
+  },
+  {
+    "scenario": "echo",
+    "clients": 64,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "fastapi",
+    "repeat": 3
+  },
+  {
+    "scenario": "echo",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "fastapi",
+    "repeat": 3
+  },
+  {
+    "scenario": "echo",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "csharp",
+    "repeat": 3
+  },
+  {
+    "scenario": "echo",
+    "clients": 256,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "csharp",
+    "repeat": 3
+  },
+  {
+    "scenario": "echo",
+    "clients": 256,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "fastapi",
+    "repeat": 3
+  },
+  {
+    "scenario": "echo",
+    "clients": 64,
+    "rate": 30,
+    "room_size": 8,
+    "axis": "rate",
+    "variant": "fastapi",
+    "repeat": 3
+  },
+  {
+    "scenario": "echo",
+    "clients": 64,
+    "rate": 30,
+    "room_size": 8,
+    "axis": "rate",
+    "variant": "csharp",
+    "repeat": 3
+  },
+  {
+    "scenario": "echo",
+    "clients": 64,
+    "rate": 60,
+    "room_size": 8,
+    "axis": "rate",
+    "variant": "csharp",
+    "repeat": 3
+  },
+  {
+    "scenario": "echo",
+    "clients": 64,
+    "rate": 60,
+    "room_size": 8,
+    "axis": "rate",
+    "variant": "fastapi",
+    "repeat": 3
+  },
+  {
+    "scenario": "echo",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 1,
+    "axis": "room",
+    "variant": "fastapi",
+    "repeat": 3
+  },
+  {
+    "scenario": "echo",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 1,
+    "axis": "room",
+    "variant": "csharp",
+    "repeat": 3
+  },
+  {
+    "scenario": "echo",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 32,
+    "axis": "room",
+    "variant": "csharp",
+    "repeat": 3
+  },
+  {
+    "scenario": "echo",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 32,
+    "axis": "room",
+    "variant": "fastapi",
+    "repeat": 3
+  },
+  {
+    "scenario": "echo",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 128,
+    "axis": "room",
+    "variant": "fastapi",
+    "repeat": 3
+  },
+  {
+    "scenario": "echo",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 128,
+    "axis": "room",
+    "variant": "csharp",
+    "repeat": 3
+  },
+  {
+    "scenario": "echo",
+    "clients": 256,
+    "rate": 20,
+    "room_size": 32,
+    "axis": "stress",
+    "variant": "csharp",
+    "repeat": 3
+  },
+  {
+    "scenario": "echo",
+    "clients": 256,
+    "rate": 20,
+    "room_size": 32,
+    "axis": "stress",
+    "variant": "fastapi",
+    "repeat": 3
+  },
+  {
+    "scenario": "game",
+    "clients": 16,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "fastapi",
+    "repeat": 3
+  },
+  {
+    "scenario": "game",
+    "clients": 16,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "csharp",
+    "repeat": 3
+  },
+  {
+    "scenario": "game",
+    "clients": 64,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "csharp",
+    "repeat": 3
+  },
+  {
+    "scenario": "game",
+    "clients": 64,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "fastapi",
+    "repeat": 3
+  },
+  {
+    "scenario": "game",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "fastapi",
+    "repeat": 3
+  },
+  {
+    "scenario": "game",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "csharp",
+    "repeat": 3
+  },
+  {
+    "scenario": "game",
+    "clients": 256,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "csharp",
+    "repeat": 3
+  },
+  {
+    "scenario": "game",
+    "clients": 256,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "clients",
+    "variant": "fastapi",
+    "repeat": 3
+  },
+  {
+    "scenario": "game",
+    "clients": 64,
+    "rate": 30,
+    "room_size": 8,
+    "axis": "rate",
+    "variant": "fastapi",
+    "repeat": 3
+  },
+  {
+    "scenario": "game",
+    "clients": 64,
+    "rate": 30,
+    "room_size": 8,
+    "axis": "rate",
+    "variant": "csharp",
+    "repeat": 3
+  },
+  {
+    "scenario": "game",
+    "clients": 64,
+    "rate": 60,
+    "room_size": 8,
+    "axis": "rate",
+    "variant": "csharp",
+    "repeat": 3
+  },
+  {
+    "scenario": "game",
+    "clients": 64,
+    "rate": 60,
+    "room_size": 8,
+    "axis": "rate",
+    "variant": "fastapi",
+    "repeat": 3
+  },
+  {
+    "scenario": "game",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 1,
+    "axis": "room",
+    "variant": "fastapi",
+    "repeat": 3
+  },
+  {
+    "scenario": "game",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 1,
+    "axis": "room",
+    "variant": "csharp",
+    "repeat": 3
+  },
+  {
+    "scenario": "game",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 32,
+    "axis": "room",
+    "variant": "csharp",
+    "repeat": 3
+  },
+  {
+    "scenario": "game",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 32,
+    "axis": "room",
+    "variant": "fastapi",
+    "repeat": 3
+  },
+  {
+    "scenario": "game",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 128,
+    "axis": "room",
+    "variant": "fastapi",
+    "repeat": 3
+  },
+  {
+    "scenario": "game",
+    "clients": 128,
+    "rate": 10,
+    "room_size": 128,
+    "axis": "room",
+    "variant": "csharp",
+    "repeat": 3
+  },
+  {
+    "scenario": "game",
+    "clients": 256,
+    "rate": 20,
+    "room_size": 32,
+    "axis": "stress",
+    "variant": "csharp",
+    "repeat": 3
+  },
+  {
+    "scenario": "game",
+    "clients": 256,
+    "rate": 20,
+    "room_size": 32,
+    "axis": "stress",
+    "variant": "fastapi",
+    "repeat": 3
+  }
+]

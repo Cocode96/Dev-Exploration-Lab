@@ -1,0 +1,56 @@
+[
+  {
+    "variant": "csharp",
+    "repeat": 1,
+    "scenario": "game",
+    "clients": 256,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "followup"
+  },
+  {
+    "variant": "fastapi",
+    "repeat": 1,
+    "scenario": "game",
+    "clients": 256,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "followup"
+  },
+  {
+    "variant": "fastapi",
+    "repeat": 2,
+    "scenario": "game",
+    "clients": 256,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "followup"
+  },
+  {
+    "variant": "csharp",
+    "repeat": 2,
+    "scenario": "game",
+    "clients": 256,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "followup"
+  },
+  {
+    "variant": "csharp",
+    "repeat": 3,
+    "scenario": "game",
+    "clients": 256,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "followup"
+  },
+  {
+    "variant": "fastapi",
+    "repeat": 3,
+    "scenario": "game",
+    "clients": 256,
+    "rate": 10,
+    "room_size": 8,
+    "axis": "followup"
+  }
+]

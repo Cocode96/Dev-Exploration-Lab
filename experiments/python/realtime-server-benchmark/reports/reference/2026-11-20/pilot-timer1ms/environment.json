@@ -1,0 +1,48 @@
+{
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.13.14 (main, Aug  5 2026, 16:10:10) [MSC v.1944 64 bit (AMD64)]",
+  "cpu_count": 24,
+  "memory_bytes": 33752997888,
+  "available_memory_bytes": 6444834816,
+  "packages": {
+    "annotated-types": "0.8.0",
+    "anyio": "4.16.0",
+    "click": "8.5.1",
+    "contourpy": "1.4.0",
+    "cycler": "0.12.1",
+    "fastapi": "0.115.12",
+    "fonttools": "4.68.0",
+    "h11": "0.16.0",
+    "idna": "3.20",
+    "kiwisolver": "1.5.1",
+    "matplotlib": "3.10.3",
+    "numpy": "2.5.5",
+    "packaging": "26.3",
+    "pillow": "13.0.0",
+    "psutil": "7.0.0",
+    "pydantic": "2.14.4",
+    "pydantic_core": "2.50.5",
+    "pyparsing": "3.3.3",
+    "python-dateutil": "4.0.0",
+    "starlette": "0.46.2",
+    "typing_extensions": "4.16.0",
+    "typing-inspection": "0.4.5",
+    "tzdata": "2026.6",
+    "uvicorn": "0.34.2",
+    "websockets": "15.0.1"
+  },
+  "dotnet": ".NET SDK:\n Version:           10.0.401\n Commit:            e34a38d2ae\n Workload version:  10.0.400-manifests.b0700452\n MSBuild version:   18.9.11+e34a38d2a\n\n\ub7f0\ud0c0\uc784 \ud658\uacbd:\n OS Name:     Windows\n OS Version:  10.0.26200\n OS Platform: Windows\n RID:         win-x64\n Base Path:   C:\\Program Files\\dotnet\\sdk\\10.0.401\\\n\n\uc124\uce58\ub41c .NET \uc6cc\ud06c\ub85c\ub4dc:\n\ud45c\uc2dc\ud560 \uc124\uce58\ub41c \uc6cc\ud06c\ub85c\ub4dc\uac00 \uc5c6\uc2b5\ub2c8\ub2e4.\n\uc0c8 \ub9e4\ub2c8\ud398\uc2a4\ud2b8\ub97c \uc124\uce58\ud560 \ub54c use workload sets \uc0ac\uc6a9\ud558\ub3c4\ub85d \uad6c\uc131\ub429\ub2c8\ub2e4.\n\uc6cc\ud06c\ub85c\ub4dc \uc9d1\ud569\uc774 \uc124\uce58\ub418\uc5b4 \uc788\uc9c0 \uc54a\uc2b5\ub2c8\ub2e4. \"dotnet workload restore\"\ub97c \uc2e4\ud589\ud558\uc5ec \uc6cc\ud06c\ub85c\ub4dc \uc9d1\ud569\uc744 \uc124\uce58\ud558\uc138\uc694.\n\nHost:\n  Version:      10.0.12\n  Architecture: x64\n  Commit:       95017c711e\n\n.NET SDKs installed:\n  10.0.401 [C:\\Program Files\\dotnet\\sdk]\n\n.NET runtimes installed:\n  Microsoft.AspNetCore.App 10.0.12 [C:\\Program Files\\dotnet\\shared\\Microsoft.AspNetCore.App]\n  Microsoft.NETCore.App 10.0.12 [C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App]\n  Microsoft.WindowsDesktop.App 10.0.12 [C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App]\n\nOther architectures found:\n  x86   [C:\\Program Files (x86)\\dotnet]\n    registered at [HKLM\\SOFTWARE\\dotnet\\Setup\\InstalledVersions\\x86\\InstallLocation]\n\nEnvironment variables:\n  Not set\n\nglobal.json file:\n  C:\\Users\\user\\Desktop\\Code\\Dev-Exploration-Lab\\experiments\\python\\realtime-server-benchmark\\global.json\n\nLearn more:\n  https://aka.ms/dotnet/info\n\nDownload .NET:\n  https://aka.ms/dotnet/download\n",
+  "power_plan": "\ufffd\uc7fe\ufffd\uc35d \u63f4\u044a\uaf66\ufffd\ubab4 GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (\u6d39\uc88f\uc08e \u8b70\uacd7\uc819)",
+  "server_cpus": [
+    2,
+    3
+  ],
+  "generator_cpus": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "timer_request_ms": 1,
+  "note": "Affinity is placement, not exclusive CPU reservation. User programs remain running."
+}

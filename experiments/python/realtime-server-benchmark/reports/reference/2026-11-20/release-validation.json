@@ -1,0 +1,23 @@
+{
+  "version": "1.0.0",
+  "uv": "0.12.2",
+  "powershell": "7.6.9",
+  "release_build_passed": true,
+  "candidate_archive": "dist/realtime-benchmark-validation/RealtimeServerBenchmark-v1.0.0-win64.zip",
+  "candidate_manifest_files_verified": 1104,
+  "packaged_binary_rule_cases": 536,
+  "packaged_binary_websocket_ack_pairs": 8,
+  "packaged_binary_two_player_snapshot_equal": true,
+  "fresh_directory": "dist/realtime-benchmark-clean-install",
+  "fresh_venv_python_packages_installed_with_hashes": 25,
+  "fresh_setup_ps1_passed": true,
+  "fresh_dotnet_locked_restore_and_release_publish_passed": true,
+  "fresh_loadgen_fault_tests_passed": 4,
+  "fresh_rule_cases_passed": 536,
+  "fresh_websocket_ack_pairs_passed": 8,
+  "fresh_clock_bracket_checks_passed": 20,
+  "fresh_matrix_accounting_runs_passed": 120,
+  "followup_accounting_runs_passed": 6,
+  "new_machine_tested": false,
+  "note": "Candidate and final package use the same validated server/load-generator sources and Release binaries. Final package adds validation records and documentation. No AWS, paid services or remote deployment."
+}

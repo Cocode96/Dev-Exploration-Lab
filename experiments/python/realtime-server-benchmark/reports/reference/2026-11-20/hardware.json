@@ -1,0 +1,14 @@
+{
+  "timezone": "Asia/Seoul",
+  "processor": {
+    "Name": "Intel(R) Core(TM) Ultra 9 275HX",
+    "NumberOfCores": 24,
+    "NumberOfLogicalProcessors": 24
+  },
+  "os": {
+    "Caption": "Microsoft Windows 11 Pro",
+    "Version": "10.0.26200",
+    "TotalVisibleMemorySize": 32961912
+  },
+  "date": "2026-11-20"
+}
