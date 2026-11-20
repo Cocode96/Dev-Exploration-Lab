@@ -1,0 +1,16 @@
+{
+  "version": "1.0.2",
+  "graph_pairs": 8,
+  "language": "ko",
+  "font": "Malgun Gothic",
+  "svg_glyphs_embedded_as_paths": true,
+  "unchanged_measurement_and_summary_files": 710,
+  "measurement_rerun": false,
+  "visual_checks_passed": true,
+  "first_echo_panel_y_axis_ms": [
+    0,
+    2
+  ],
+  "input_rtt_threshold_ms": 10,
+  "input_threshold_outside_zoom_label": true
+}

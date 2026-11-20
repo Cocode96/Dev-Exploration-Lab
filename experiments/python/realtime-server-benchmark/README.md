@@ -1,8 +1,10 @@
-# 실시간 게임 서버 로컬 비교 실험 1.0.0
+# 실시간 게임 서버 로컬 비교 실험 1.0.2
 
 FastAPI/Uvicorn과 독립 ASP.NET Core 서버에서 같은 모의 게임을 실행하고 입력 응답, 방 상태 전송, 자원 사용량을 분리해 측정한다. Unity, 실제 게임 백엔드, DB와 경제 시스템은 사용하지 않는다. 서버는 루프백 주소에만 바인딩한다.
 
 결과 해석은 [REPORT.md](REPORT.md), 개별 반복의 수치는 [runs.csv](reports/reference/2026-11-20/matrix/runs.csv), 중앙값과 범위는 [RESULTS.md](reports/reference/2026-11-20/matrix/RESULTS.md)에 둔다. 이 폴더는 독립 실험이며 출시 게임용 SDK가 아니다.
+
+1.0.2에서는 그래프 8종의 제목, 축, 범례와 주석을 한글로 바꿨다. 첫 그래프의 기본 요청/응답 패널은 Y축을 0~2ms로 확대했고, 10ms 기준은 표시 범위 밖이라고 범례에 안내한다. 측정값과 통계는 1.0.0 원본 그대로다. 그래프 생성 시 맑은 고딕, Noto Sans CJK KR, 나눔고딕 또는 AppleGothic 중 설치된 글꼴을 사용하고, SVG의 글자를 도형으로 저장해 보는 PC의 글꼴에 의존하지 않게 했다.
 
 ## 설치와 실행
 
@@ -117,6 +119,6 @@ ACK: `["ack", sequence, code, x, y, phase, fishing_id, success_count]`.
 
 ## 패키지와 복구
 
-`Package.ps1`은 Release publish, 규칙 검증과 결과 계수 검사를 실행한 뒤 저장소 `dist/RealtimeServerBenchmark-v1.0.0-win64.zip`을 생성한다. 소스, 고정 의존성, C# 실행 파일, 원본 결과, 그래프와 문서를 포함한다. Python 환경과 .NET SDK/런타임 자체는 포함하지 않는다. 같은 버전 패키지가 이미 있으면 덮어쓰지 않는다. 새 폴더에 압축을 풀어 설치/검증하고, 문제가 생기면 이전 폴더를 그대로 사용한다. 백업할 영구 게임 데이터는 없다. 원격 push, PR, 공개 릴리즈와 배포는 수행하지 않는다.
+`Package.ps1`은 Release publish, 규칙 검증과 결과 계수 검사를 실행한 뒤 저장소 `dist/RealtimeServerBenchmark-v1.0.2-win64.zip`을 생성한다. 소스, 고정 의존성, C# 실행 파일, 원본 결과, 그래프와 문서를 포함한다. Python 환경과 .NET SDK/런타임 자체는 포함하지 않는다. 같은 버전 패키지가 이미 있으면 덮어쓰지 않는다. 새 폴더에 압축을 풀어 설치/검증하고, 문제가 생기면 이전 폴더를 그대로 사용한다. 백업할 영구 게임 데이터는 없다. 원격 push, PR, 공개 릴리즈와 배포는 수행하지 않는다.
 
 참고: [Uvicorn 설정](https://uvicorn.dev/settings/), [ASP.NET Core WebSocket](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/websockets?view=aspnetcore-10.0), [Python 단조/성능 시계](https://docs.python.org/3.13/library/time.html), [Windows QPC 시계](https://learn.microsoft.com/en-us/windows/win32/sysinfo/acquiring-high-resolution-time-stamps).
