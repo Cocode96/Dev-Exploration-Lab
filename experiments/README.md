@@ -19,6 +19,7 @@
 | 게임 루프 리소스 로딩 | 파일 읽기, 디코딩과 GPU 업로드 | [실험 안내](cpp/game-loop/resource-loading/README.md) |
 | 게임 루프 입력 재생 | 틱 입력과 seed의 기록/재생 | [실험 안내](cpp/game-loop/input-replay/README.md) |
 | Village Scene | DX11 장면, 주민과 카메라 경로 | [소스와 독립 데모](cpp/village-scene/README.md), [모듈 안내](../docs/modules/village-scene/README.md) |
+| Unreal FF7 헤어 맵 | 원본 UV 유지, C/A/N/M/O/NB의 조명 반응 | [실행과 맵 연결](unreal/ff7-hair-lab/README.md). 클라우드 정적 비교이며 원작 셰이더 재현은 아님 |
 
 측정을 반복 실행하는 [Python benchmark runner](../tools/benchmark-runner/README.md)는 공용 도구이므로 `tools/benchmark-runner/`로 이동했습니다.
 
@@ -38,7 +39,7 @@
 
 ## 파일 배치
 
-- 실행 코드와 빌드/실행 스크립트는 `cpp/<실험>/` 또는 `python/<실험>/`에 둡니다.
+- 실행 코드와 빌드/실행 스크립트는 `cpp/<실험>/`, `python/<실험>/` 또는 `unreal/<실험>/`에 둡니다.
 - 반복 생성되는 빌드와 실행 결과는 각 프로젝트의 `.gitignore`로 제외합니다.
 - 검토해 보존할 측정 자료는 해당 실험의 `reports/reference/<실험 조건 또는 기록명>/`에 두고 조건, 해석과 한계를 연결합니다.
 - 화면과 설명 자료는 기존 프로젝트의 `Docs/`, `docs/` 또는 기준 측정 폴더를 사용합니다. 디렉터리 이름만 통일하기 위해 경로를 바꾸지 않습니다.
