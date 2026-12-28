@@ -1,0 +1,9 @@
+[
+  {
+    "title": "이 빌드의 자동 검사와 사람 판정을 따로 찾기",
+    "file": "Records.cpp",
+    "start": "Status Journal::status(",
+    "end": "vector<Record> Journal::verdicts(",
+    "focus": "fingerprint"
+  }
+]

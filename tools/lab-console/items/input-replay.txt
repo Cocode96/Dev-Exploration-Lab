@@ -1,0 +1,28 @@
+kind: module
+title: 입력 기록과 재생
+version: apps/input-replay/VERSION
+question: 입력과 시드만 저장해도, 화면 FPS가 달라졌을 때 똑같은 플레이를 다시 만들 수 있을까?
+source: Glenn Fiedler, Deterministic Lockstep: 결정적이라는 말은 같은 초기 조건과 같은 입력에서 비트까지 똑같은 결과가 나온다는 뜻이라고 설명한다. | https://gafferongames.com/post/deterministic_lockstep/
+source: Glenn Fiedler, Floating Point Determinism: 부동소수점 계산은 컴파일러와 기기가 달라지면 같은 결과를 보장하기 어렵다고 설명한다. | https://gafferongames.com/post/floating_point_determinism/
+claim: 이 모듈의 정수 계산 범위에서는 그렇다. 120 Hz 틱마다 입력을 저장하면 재생 FPS와 관계없이 모든 틱의 상태가 같고, 입력 하나를 바꾸면 처음 달라진 틱을 찾아낸다.
+evidence: 테스트 | 시드 4개, 길이 4개, FPS 5개를 조합한 80번의 틱별 비교와 손상 파일 거부. 아래 자동 검사로 이 빌드에서 다시 돌릴 수 있다. |
+evidence: 측정 | 파일로 저장했다 읽은 9조건 비교 기록. | evidence/input-replay/summary.csv
+image: evidence/input-replay/comparison.png | 2026-10-19에 남긴 이전 화면이다. 지금 빌드의 화면은 직접 실행해서 확인한다.
+run: apps/input-replay/InputReplayLab.exe
+test: apps/input-replay/InputReplayLab.exe | --self-test | PASS
+test: samples/input-replay-attach/InputReplayAttach.exe | | ATTACH PASS
+step: 실행한 뒤 30 FPS, 144 FPS를 차례로 누른다. | 두 경우 모두 '전체 240틱 판정: 모든 상태 일치'라고 나온다.
+step: '발사 입력 한 틱 변경'을 켠다. 변경할 틱은 100으로 둔다. | '차이 발생', '최초 차이: 100틱'이라고 나온다.
+step: 그 체크를 끄고 30 FPS에서 '프레임 입력 재사용'을 켠다. | 입력 파일은 같아도 '차이 발생'이 나온다. 여러 틱에 같은 입력을 쓰는 잘못된 재생이기 때문이다.
+attach: 1) 아래 두 파일을 프로젝트에 넣는다. C++20 표준 라이브러리만 쓴다.
+attach: 2) State와 tick은 데모용이다. 내 게임의 상태와 한 틱 갱신 함수로 바꾸고, checksum과 encode/decode도 내 입력에 맞춘다.
+attach: 3) 매 틱 입력을 Recording에 쌓고 encode로 저장한다. decode한 뒤 replay로 재생하고 first_difference로 비교한다. -1이면 모두 같다.
+attach: 붙인 예제는 samples/input-replay-attach/main.cpp에 있다. 모듈 파일을 고치지 않고 따로 빌드했다.
+attach_file: modules/input-replay/Experiment.h
+attach_file: modules/input-replay/Experiment.cpp
+code: 틱별 재생 | modules/input-replay/Experiment.cpp | vector<Experiment::State> Experiment::replay( | string Experiment::encode( | frame_sampled
+code: 처음 달라진 틱 찾기 | modules/input-replay/Experiment.cpp | int Experiment::first_difference( | void Experiment::self_test() | return
+code: 붙이는 예제 | samples/input-replay-attach/main.cpp | int main() | | Experiment::
+learned: 시간 간격을 고정하는 것만으로는 부족했다. 입력을 틱마다 읽지 않고 프레임마다 재사용하면 같은 입력 파일에서도 결과가 달라진다.
+limit: 다른 컴파일러나 다른 PC, 부동소수점 물리에서는 확인하지 않았다.
+limit: 실제 게임이나 Unity, Unreal에 붙여 보지는 않았다. 기록은 6000틱(50초)까지다.

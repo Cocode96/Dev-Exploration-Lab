@@ -1,0 +1,13 @@
+<Project DefaultTargets="Build">
+  <!-- 서로 의존하지 않는 네 프로젝트를 함께 빌드한다. -->
+  <PropertyGroup><LoopDir>$(MSBuildThisFileDirectory)..\..\experiments\cpp\game-loop\</LoopDir></PropertyGroup>
+  <ItemGroup>
+    <LabProject Include="$(LoopDir)update-order\UpdateOrderLab.vcxproj" />
+    <LabProject Include="$(LoopDir)input-replay\InputReplayLab.vcxproj" />
+    <LabProject Include="$(MSBuildThisFileDirectory)samples\input-replay-attach\InputReplayAttach.vcxproj" />
+    <LabProject Include="$(MSBuildThisFileDirectory)LabConsole.vcxproj" />
+  </ItemGroup>
+  <Target Name="Build">
+    <MSBuild Projects="@(LabProject)" BuildInParallel="true" Properties="Configuration=$(Configuration);Platform=x64" />
+  </Target>
+</Project>

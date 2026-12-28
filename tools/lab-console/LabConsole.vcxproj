@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64"><Configuration>Debug</Configuration><Platform>x64</Platform></ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64"><Configuration>Release</Configuration><Platform>x64</Platform></ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>18.0</VCProjectVersion><Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{6C0B7E52-3D0E-4C39-9B1D-6F1D2C5A7E10}</ProjectGuid>
+    <RootNamespace>LabConsole</RootNamespace><WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType><PlatformToolset>v145</PlatformToolset><CharacterSet>Unicode</CharacterSet>
+    <UseDebugLibraries Condition="'$(Configuration)'=='Debug'">true</UseDebugLibraries>
+    <UseDebugLibraries Condition="'$(Configuration)'=='Release'">false</UseDebugLibraries>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <OutDir>$(ProjectDir)build\$(Configuration)\</OutDir><IntDir>$(ProjectDir)build\obj\$(Configuration)\</IntDir>
+    <TargetName>LabConsole</TargetName>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <WarningLevel>Level4</WarningLevel><TreatWarningAsError>true</TreatWarningAsError><SDLCheck>true</SDLCheck><ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard><AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <PreprocessorDefinitions>NOMINMAX;WIN32_LEAN_AND_MEAN;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)build;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebug</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreaded</RuntimeLibrary>
+      <Optimization Condition="'$(Configuration)'=='Release'">MaxSpeed</Optimization>
+    </ClCompile>
+    <Link><SubSystem>Windows</SubSystem><EntryPointSymbol>wmainCRTStartup</EntryPointSymbol><AdditionalDependencies>user32.lib;gdi32.lib;shell32.lib;ole32.lib;windowscodecs.lib;bcrypt.lib;%(AdditionalDependencies)</AdditionalDependencies></Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="main.cpp" />
+    <ClCompile Include="Catalog.cpp" /><ClInclude Include="Catalog.h" />
+    <ClCompile Include="Records.cpp" /><ClInclude Include="Records.h" />
+    <ClCompile Include="Runner.cpp" /><ClInclude Include="Runner.h" />
+    <ClCompile Include="Image.cpp" /><ClInclude Include="Image.h" />
+    <ClCompile Include="MainApp.cpp" /><ClInclude Include="MainApp.h" />
+    <ClCompile Include="SelfTest.cpp" /><ClInclude Include="SelfTest.h" />
+  </ItemGroup>
+  <Target Name="GenerateVersion" BeforeTargets="PrepareForBuild">
+    <ReadLinesFromFile File="$(ProjectDir)VERSION"><Output TaskParameter="Lines" PropertyName="LabVersion" /></ReadLinesFromFile>
+    <MakeDir Directories="$(ProjectDir)build" />
+    <WriteLinesToFile File="$(ProjectDir)build\define_version.h" Lines="#pragma once%0A#define LAB_VERSION &quot;$(LabVersion)&quot;%0A#define LAB_VERSION_WIDE L&quot;$(LabVersion)&quot;" Overwrite="true" WriteOnlyWhenDifferent="true" />
+  </Target>
+  <Import Project="..\..\experiments\cpp\game-loop\common\LabUi.props" />
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>
+

@@ -1,0 +1,20 @@
+# 한 줄에 '이름: 값' 하나. 같은 이름을 여러 번 쓰면 순서대로 쌓인다. 형식은 README.md를 본다.
+kind: experiment
+title: 게임 루프 갱신 순서
+version: apps/update-order/VERSION
+question: 화면에서 무기가 제자리에 보이면, 무기의 월드 위치도 맞다고 볼 수 있을까?
+source: Unity 공식 문서 MonoBehaviour.LateUpdate: 추적 카메라는 Update에서 움직였을 수 있는 대상을 따라가므로 항상 LateUpdate에 구현하라고 설명한다. | https://docs.unity3d.com/ScriptReference/MonoBehaviour.LateUpdate.html
+claim: 아니다. 무기와 카메라가 똑같이 한 프레임 늦은 플레이어 위치를 읽으면(AWCP 순서) 두 오차가 화면에서 상쇄된다. 30 FPS에서 무기 화면 오차는 0이지만 월드 오차는 6이다.
+evidence: 측정 | 24가지 순서, 3가지 FPS, 2가지 이동을 조합한 144조건. AWCP 30 FPS 등속에서 무기 월드 오차 6.000000, 무기 화면 오차 0.000000. | evidence/update-order/summary.csv
+image: evidence/update-order/comparison.png | 2026-10-19에 남긴 0.2.0 화면이다. 지금 실행하는 0.2.1의 화면은 직접 실행해서 확인한다.
+run: apps/update-order/UpdateOrderLab.exe
+test: apps/update-order/UpdateOrderLab.exe | --self-test | PASS
+step: 실행한 뒤 '선택 순서'가 AWCP, 30 FPS인지 보고 '다음 프레임'을 한 번 누른다. | 무기 월드 위치 오차 6.000000, 무기 화면 위치 오차 0.000000. 화면에서 상쇄됐다는 관찰 문구가 나온다.
+step: '선택 순서'를 PWAC로 바꾸고 '다음 프레임'을 한 번 누른다. | 무기 월드 오차와 화면 오차가 둘 다 약 10.03으로 같다. 이번에는 상쇄되지 않는다.
+step: '선택 순서'를 PAWC로 바꾸고 '끝까지 계산'을 누른다. | 위치 오차 네 줄이 모두 0.000000이고 의존 관계 충족이라고 나온다.
+code: 선택 순서대로 갱신 | apps/update-order/Simulation.cpp | void Simulation::advance( | Simulation::State Simulation::reference() | _frame
+code: 월드 오차와 화면 오차 | apps/update-order/Simulation.cpp | Simulation::Errors Simulation::errors() | std::string Simulation::name( | camera
+learned: 최종 화면만 비교하면 놓치는 오류가 있다. 값과 함께 그 값이 만들어진 프레임 번호도 봐야 한다.
+learned: PAWC만 정답은 아니다. 이 실험의 의존 관계를 지키는 순서는 다섯 가지다.
+limit: 실제 입력 지연이나 CPU/GPU 성능은 재지 않았다. FPS는 계산에 넣은 시간 간격이다.
+limit: Unity나 Unreal 안에서 재현한 것이 아니다. 루트 모션과 카메라 감쇠도 없다.
