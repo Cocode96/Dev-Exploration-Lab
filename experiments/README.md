@@ -19,7 +19,6 @@
 | 게임 루프 리소스 로딩 | 파일 읽기, 디코딩과 GPU 업로드 | [실험 안내](cpp/game-loop/resource-loading/README.md) |
 | 게임 루프 입력 재생 | 틱 입력과 seed의 기록/재생 | [실험 안내](cpp/game-loop/input-replay/README.md) |
 | Village Scene | DX11 장면, 주민과 카메라 경로 | [소스와 독립 데모](cpp/village-scene/README.md), [모듈 안내](../docs/modules/village-scene/README.md) |
-| Unreal FF7 헤어 맵 | 원본 UV 유지, C/A/N/M/O/NB의 조명 반응 | [실행과 맵 연결](unreal/ff7-hair-lab/README.md). 클라우드 정적 비교이며 원작 셰이더 재현은 아님 |
 
 측정을 반복 실행하는 [Python benchmark runner](../tools/benchmark-runner/README.md)는 공용 도구이므로 `tools/benchmark-runner/`로 이동했습니다.
 

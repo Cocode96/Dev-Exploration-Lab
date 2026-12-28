@@ -6,7 +6,6 @@
 |---|---|---|---|
 | Dev Exploration Lab Windows | 1.1.1 | WBOIT, Update/Bone Palette, 렌더러 DLL, 보스 AI와 측정 도구 | [windows](windows/README.md) |
 | Game Loop Labs | 1.0.1 | 시간 간격, 갱신 순서, 객체 수명, 충돌 후보, 로딩과 입력 재생 | [game-loop](game-loop/README.md) |
-| FF7 Camera Lab | 0.5.4 | 게임 내 에디터, 카메라, 캐릭터 헤어 물리와 알파 경계 처리 | [ff7-camera-lab](ff7-camera-lab/README.md) |
 
 각 실험/도구의 단독 패키징은 해당 폴더의 `Package.ps1` 또는 README를 따릅니다. 두 묶음과 개별 앱의 버전은 각각 관리합니다. 패키지는 새 폴더에 풀어 실행하며 이전 버전을 덮어쓰지 않습니다. 로컬 검증과 원격 공개 배포는 별개입니다.
 

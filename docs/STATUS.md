@@ -3,8 +3,8 @@
 2026-12-28에 로컬 `main` 11da35d와 작업 브랜치, GitHub의 브랜치, 릴리즈와 Discussions를 대조했다. 각 실험의 결과는 기존 기록을 옮긴 것이며 이번에 다시 실행한 것은 표시한 두 개뿐이다.
 
 - **상태**: `완료`는 정한 범위의 코드와 검증 기록이 있음. `진행 중`은 남은 작업이 분명함. `멈춤`은 최근 작업이 없고 다음 결정이 필요함.
-- **미공개**: 최신 내용이 GitHub `main`에 없음. 상태와 별개로 적는다.
-- 로컬 `main`은 GitHub보다 163개 커밋 앞서고 2개 뒤에 있다. 뒤의 2개는 #25와 그 되돌림 #26이다.
+- **미공개**: 최신 내용이 GitHub `main`에 없음. 이 브랜치에만 있는 것도 포함한다. 상태와 별개로 적는다.
+- 이 브랜치는 공개용 정리본이다. 공개하지 않는 실험은 표에서 뺐고, 결과 파일의 개인 PC 경로는 가렸다.
 
 ## 실험
 
@@ -17,11 +17,9 @@
 | [Update 병렬 처리](../experiments/cpp/dx11-update-break-even/README.md) | 완료 | 공개. 10월 추가분은 미공개 | #14에 결론을 연결할지 결정 |
 | [런타임 렌더러 DLL](../experiments/cpp/runtime-renderer-swap/README.md) | 완료 | 이전 경로로 공개 | 새 경로 공개 여부 결정 |
 | [WBOIT 설정 추천](../experiments/python/wboit-mode-recommender/README.md) | 멈춤. 안정적인 추천 성능을 얻지 못함 | 미공개 | 실패 결과를 결론으로 닫을지 결정 |
-| [FastAPI / C# 실시간 서버](../experiments/python/realtime-server-benchmark/README.md) | 완료. 모의 게임 기준 | 미공개 | 공개 전 결과 파일의 로컬 경로 정리 |
+| [FastAPI / C# 실시간 서버](../experiments/python/realtime-server-benchmark/README.md) | 완료. 모의 게임 기준 | 미공개 | 유지 |
 | [Qwen 게임 코드 학습](../experiments/python/qwen-game-finetuning/README.md) | 진행 중. 뚜렷한 개선은 미확인 | 미공개 | 평가 문제를 정하고 계속할지 판단 |
 | [개인 작업 기억](../experiments/python/personal-work-context/README.md) | 완료. 로컬 0.1.0 | 미공개 | 공개할 필요가 있는지 결정 |
-| [FF7 카메라와 헤어 (Unity)](../experiments/unity/ff7-camera-lab/README.md) | 진행 중. 0.5.4 | 미공개 | 캐릭터 화면의 공개 가능 여부를 먼저 판단 |
-| [FF7 헤어 맵 (Unreal)](../experiments/unreal/ff7-hair-lab/README.md) | 완료. 정적 비교 범위 | 미공개 | 위와 같음 |
 
 ## 모듈과 도구
 
@@ -46,7 +44,6 @@
 | Realtime Server Benchmark | 1.0.2 | 로컬만 |
 | Qwen Game Finetuning | 0.6.2 | 로컬만 |
 | Personal Work Context | 0.1.0 | 로컬만 |
-| FF7 Camera Lab | 0.5.4 | 로컬만 |
 
 ## 질문
 
@@ -61,6 +58,6 @@
 
 ## 지금 필요한 결정
 
-1. 쌓인 163개 커밋을 어디까지 공개할지. 실시간 서버와 Qwen 기록에는 로컬 경로가 있고, FF7 화면은 저작권 판단이 필요하다.
+1. 이 공개용 브랜치를 검토한 뒤 `main`에 합칠지.
 2. Unity 타일 맵 도구와 보스 AI의 미커밋 변경을 이어갈지.
 3. 멈춘 WBOIT 추천과 Effect Tool을 닫을지, 다음 질문으로 남길지.
