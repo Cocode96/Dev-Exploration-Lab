@@ -14,4 +14,4 @@ FastAPI / C# 실시간 서버 비교는 [독립 실험 패키지 1.0.2](../exper
 
 Qwen C++ 게임 코드 추가 학습/프로젝트 읽기/자동 기억 실험은 [별도 Python 실행 패키지 0.6.2](../experiments/python/qwen-game-finetuning/README.md)로 제공합니다. Windows의 NVIDIA GPU와 uv가 필요하며 모델과 학습 라이브러리는 첫 실행에 내려받습니다.
 
-AI의 주장과 근거를 확인하고 사람 판정을 남기는 [Lab Console 0.1.0](../tools/lab-console/README.md)은 독립 로컬 패키지입니다. 갱신 순서 실험과 입력 재생 모듈만 포함합니다.
+AI의 주장과 근거를 확인하고 사람 판정을 남기는 [Lab Console 0.1.1](../tools/lab-console/README.md)은 독립 로컬 패키지입니다. 갱신 순서 실험과 입력 재생 모듈만 포함합니다.

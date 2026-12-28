@@ -5,7 +5,7 @@ question: 입력과 시드만 저장해도, 화면 FPS가 달라졌을 때 똑�
 source: Glenn Fiedler, Deterministic Lockstep: 결정적이라는 말은 같은 초기 조건과 같은 입력에서 비트까지 똑같은 결과가 나온다는 뜻이라고 설명한다. | https://gafferongames.com/post/deterministic_lockstep/
 source: Glenn Fiedler, Floating Point Determinism: 부동소수점 계산은 컴파일러와 기기가 달라지면 같은 결과를 보장하기 어렵다고 설명한다. | https://gafferongames.com/post/floating_point_determinism/
 claim: 이 모듈의 정수 계산 범위에서는 그렇다. 120 Hz 틱마다 입력을 저장하면 재생 FPS와 관계없이 모든 틱의 상태가 같고, 입력 하나를 바꾸면 처음 달라진 틱을 찾아낸다.
-evidence: 테스트 | 시드 4개, 길이 4개, FPS 5개를 조합한 80번의 틱별 비교와 손상 파일 거부. 아래 자동 검사로 이 빌드에서 다시 돌릴 수 있다. |
+evidence: 테스트 | 시드 4개, 길이 4개, FPS 5개를 조합한 80번의 틱별 비교와 손상 파일 거부. '자동 검사 실행'으로 이 빌드에서 다시 돌릴 수 있다. |
 evidence: 측정 | 파일로 저장했다 읽은 9조건 비교 기록. | evidence/input-replay/summary.csv
 image: evidence/input-replay/comparison.png | 2026-10-19에 남긴 이전 화면이다. 지금 빌드의 화면은 직접 실행해서 확인한다.
 run: apps/input-replay/InputReplayLab.exe

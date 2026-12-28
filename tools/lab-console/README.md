@@ -1,4 +1,4 @@
-# Lab Console 0.1.0
+# Lab Console 0.1.1
 
 AI가 만든 실험과 모듈을 사람이 직접 실행해 보고 판정을 남기는 Windows 프로그램이다. 코드를 먼저 읽는 대신 궁금증, 이미 알려진 설명과 출처, AI의 주장, 근거를 순서대로 보고 같은 화면에서 확인한다. 코드는 `코드 보기`를 누를 때만 나온다.
 
@@ -90,7 +90,7 @@ PowerShell 7, Visual Studio의 C++ 데스크톱 개발 구성(v145)과 Windows S
 ./Build.ps1
 ./build/stage/Release/LabConsole.exe
 ./Package.ps1
-./Verify-Package.ps1 -Archive ./dist/LabConsole-v0.1.0-win64.zip
+./Verify-Package.ps1 -Archive ./dist/LabConsole-v0.1.1-win64.zip
 ```
 
 `Package.ps1`은 같은 버전을 덮어쓰지 않는다. `BUILD_INFO.txt`에 커밋과 미커밋 변경 여부가 남는다.
@@ -106,7 +106,7 @@ PowerShell 7, Visual Studio의 C++ 데스크톱 개발 구성(v145)과 Windows S
 
 ## 현재 범위와 한계
 
-- 0.1.0에는 [갱신 순서 실험](../../experiments/cpp/game-loop/update-order/README.md) 하나와 [입력 기록과 재생 모듈](../../docs/modules/input-replay/README.md) 하나만 연결했다.
+- 0.1.1에는 [갱신 순서 실험](../../experiments/cpp/game-loop/update-order/README.md) 하나와 [입력 기록과 재생 모듈](../../docs/modules/input-replay/README.md) 하나만 연결했다.
 - Windows x64, Direct3D 11과 맑은 고딕이 필요하다. 다른 PC에서는 확인하지 않았다.
 - 자동 검사는 한 프로그램당 60초를 넘기면 실패로 기록한다.
 - 두 창에서 동시에 판정하는 경우와 여러 사람의 판정을 합치는 기능은 다루지 않는다.

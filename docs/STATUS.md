@@ -29,7 +29,7 @@
 |---|---|---|---|
 | [입력 기록과 재생](modules/input-replay/README.md) | 완료. 별도 프로그램에 붙여 자동 검사 통과 | 미공개 | 사람 확인, 실제 게임에 붙여 보기 |
 | [Village Scene](modules/village-scene/README.md) | 완료. 두 프로그램에서 사용 | 미공개 | Lab Console 다음 항목 후보 |
-| [Lab Console](../tools/lab-console/README.md) | 진행 중. 0.1.0 첫 버전 | 미공개 | 직접 써 본 뒤 불편한 점 반영 |
+| [Lab Console](../tools/lab-console/README.md) | 진행 중. 0.1.1 첫 버전 | 미공개 | 직접 써 본 뒤 불편한 점 반영 |
 | [Effect Tool](../tools/effect-tool/README.md) | 멈춤. 외부 엔진 폴더가 있어야 빌드 | 미공개 | 독립 실행이 필요한지 결정 |
 | [Binary Packer](../tools/sb-packer/README.md) | 완료 | 공개, 릴리즈 있음 | 병합하지 않은 이전 브랜치 정리 여부 결정 |
 | [Benchmark runner](../tools/benchmark-runner/README.md) | 완료 | 이전 경로로 공개 | 유지 |
@@ -42,7 +42,7 @@
 | Binary Packer | 1.1.0 | GitHub. 단, 'Latest' 표시는 1.0.0에 있음 |
 | Dev Exploration Lab Windows | 1.1.1 | 로컬만 |
 | Game Loop Labs | 1.0.1 | 로컬만 |
-| Lab Console | 0.1.0 | 로컬만 |
+| Lab Console | 0.1.1 | 로컬만 |
 | Realtime Server Benchmark | 1.0.2 | 로컬만 |
 | Qwen Game Finetuning | 0.6.2 | 로컬만 |
 | Personal Work Context | 0.1.0 | 로컬만 |
